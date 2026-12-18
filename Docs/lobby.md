@@ -67,6 +67,10 @@ Para limpiar una escena que aún los tenga y conectar el marcador: **Tools > Don
 - El ganador del match lo decide `GameManager` (`roundsWon >= RoundsToWin`); entre rondas espera
   `betweenRoundsTime` (2 s) con la cámara en el ganador.
 - Si al cargar el mapa quedan < 2 jugadores (un mando se desenchufó en la transición), vuelve al Lobby.
+- **Modo un jugador (solo testeo, dic 2026):** en el editor y en builds *Development* el mínimo baja a 1
+  (`MatchSetup.SoloTestAllowed` = `Debug.isDebugBuild`), así que P1 puede iniciar solo. La ronda sigue viva
+  mientras el pollo vive, recibe piezas de rango `Neutral` y al morir cuenta como empate: no suma huevo y
+  arranca otra ronda. Se sale desde la pausa. En un build normal (demo, Steam) el mínimo sigue en 2.
 
 ## Dónde vive cada cosa
 

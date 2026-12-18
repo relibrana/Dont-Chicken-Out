@@ -50,6 +50,15 @@ public static class MatchSetup
     public const int MaxSeats          = 4;
     public const int DefaultRoundsToWin = 3;
 
+    /// <summary>
+    /// Solo test (dic 2026, for QA): one chicken may start a match on its own.
+    /// Editor and Development builds only, so it never reaches the demo.
+    /// </summary>
+    public static bool SoloTestAllowed => Debug.isDebugBuild;
+
+    /// <summary>Chickens needed to start a match: 2, or 1 when <see cref="SoloTestAllowed"/>.</summary>
+    public static int MinPlayers => SoloTestAllowed ? 1 : 2;
+
     public static MatchMode        Mode        { get; set; } = MatchMode.Local;
     public static MapDefinitionSO  Map         { get; set; }
     public static int              RoundsToWin { get; set; } = DefaultRoundsToWin;

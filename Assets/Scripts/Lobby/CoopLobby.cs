@@ -32,7 +32,10 @@ public sealed class CoopLobby : LobbyScreen
     [SerializeField] private GameObject       chickenVisualSource;
     [Tooltip("Height of the chicken in the room, world units (the room is ~4.2 tall). 0 = prefab scale.")]
     [SerializeField, Min(0f)]   private float chickenHeight = 2.3f;
+    [Tooltip("Chickens needed to start. Editor and Development builds drop it to 1 (MatchSetup.SoloTestAllowed).")]
     [SerializeField, Min(1)]    private int   minPlayers   = 2;
+
+    private int MinPlayers => MatchSetup.SoloTestAllowed ? 1 : minPlayers;
 
     [Header("Global UI")]
     [SerializeField] private TextMeshProUGUI readyCounter;
@@ -298,7 +301,7 @@ public sealed class CoopLobby : LobbyScreen
             if (!seat.Ready) return false;
             taken++;
         }
-        return taken >= minPlayers;
+        return taken >= MinPlayers;
     }
 
     private void BeginMatch()
@@ -326,8 +329,8 @@ public sealed class CoopLobby : LobbyScreen
         }
 
         if (readyCounter != null)
-            readyCounter.text = taken < minPlayers
-                ? string.Format(needPlayersFmt, minPlayers)
+            readyCounter.text = taken < MinPlayers
+                ? string.Format(needPlayersFmt, MinPlayers)
                 : string.Format(readyCounterFmt, ready, taken);
 
         if (startPrompt != null)
@@ -335,7 +338,7 @@ public sealed class CoopLobby : LobbyScreen
             bool canStart = CanStart() && _hostSlot >= 0;
             startPrompt.text = canStart
                 ? string.Format(hostStartFmt, _hostSlot + 1, _seats[_hostSlot].SelectName)
-                : (taken >= minPlayers ? waitingText : "");
+                : (taken >= MinPlayers ? waitingText : "");
         }
 
         // The host's hint depends on everyone else (start vs. wait).

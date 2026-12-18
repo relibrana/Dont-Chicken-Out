@@ -24,7 +24,7 @@ public class PlayersManager : MonoBehaviour
     [Tooltip("Where to go when the level is opened without players (e.g. Play pressed on the level in the editor).")]
     [SerializeField] private string lobbyScene = "Lobby";
 
-    private const int MinPlayers = 2;
+    private static int MinPlayers => MatchSetup.MinPlayers;
 
     private int _seated;
 

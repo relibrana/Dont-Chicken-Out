@@ -95,6 +95,7 @@ Ningún paso de aquí publica el juego: sin keys repartidas, solo las cuentas de
 
 Hecho: SDK instalado, depot configurado, build `26882905` (v0.10.0) subido y puesto en `default`.
 
+- [x] **Invitar `asgrp` al partner BN TECH CONSULTING (Raymi, id. de asociado 405082):** hecho, con permisos sobre DCO. Ojo para futuros miembros: entrar al partner no da acceso a ninguna app; un admin tiene que asignar permisos **sobre la app DCO** (Administrar usuarios > el usuario > permisos por aplicación, o meter DCO en un grupo del que sea miembro). Historial: el 30-nov falló con "Invite Failed" al usar el Gmail que ya es usuario de Steamworks en otro partner, y Steam bloqueó dar permisos ese día. Reintentar al día siguiente con otro email (el email solo lleva el enlace; se acepta iniciando sesión con `asgrp`) y permisos mínimos: Edit App Metadata, Publish App Changes To Steam, View Error Data. Luego un admin aprueba en Administrar usuarios.
 - [ ] **Probar desde Steam:** cliente con la cuenta raymigames, o invitar la cuenta personal al partner (Usuarios y permisos > Administrar usuarios > Invitar, acceso a DCO con permisos de editar/publicar). Confirmar con quien administra la cuenta raymigames antes de tocar permisos.
 - [ ] Verificar que la launch option `DontChickenOut.exe` (Windows) existe y está **publicada**.
 - [ ] Añadir **autenticador de Steam Mobile** a la cuenta que sube builds: sin él no se puede cambiar `default` de una app lanzada, y añadirlo bloquea 3 días. Hacerlo mucho antes de demo/lanzamiento.

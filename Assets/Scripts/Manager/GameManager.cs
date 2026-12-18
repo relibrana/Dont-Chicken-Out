@@ -69,14 +69,25 @@ public class GameManager : MonoBehaviour
     private Tween winSequence;
     [SerializeField] private int currPlayersAlive;
 
+    /// <summary>
+    /// Solo test round (MatchSetup.SoloTestAllowed, one chicken seated): the
+    /// round is live while that chicken lives, and its death is a tie, so
+    /// rounds repeat until the tester leaves from the pause menu.
+    /// </summary>
+    private bool _soloTest;
+
+    /// <summary>Chickens that keep a round undecided: 2, or 1 in a solo test.</summary>
+    private int MinAliveForLiveRound => _soloTest ? 1 : 2;
+
     public GameState gameState = GameState.Menu;
 
     /// <summary>
     /// True only while the round is being played and still undecided. False
     /// from the moment one chicken is left (the tie window before the win
     /// screen included), through the win screen, until the next round starts.
+    /// In a solo test: while the chicken is alive.
     /// </summary>
-    public bool IsRoundLive => gameState == GameState.Game && currPlayersAlive > 1;
+    public bool IsRoundLive => gameState == GameState.Game && currPlayersAlive >= MinAliveForLiveRound;
 
     /// <summary>
     /// The pause menu may open during a round, its countdown and the win
@@ -409,7 +420,8 @@ public class GameManager : MonoBehaviour
 
         currPlayersAlive = CountJoinedPlayers();
 
-        if (currPlayersAlive < 2) return;
+        if (currPlayersAlive < MatchSetup.MinPlayers) return;
+        _soloTest = currPlayersAlive == 1;
 
         matchWon           = false;
         triggerStartGame   = true;
@@ -433,7 +445,7 @@ public class GameManager : MonoBehaviour
     {
         while (gameState == GameState.Game)
         {
-            if (currPlayersAlive <= 1) break;
+            if (currPlayersAlive < MinAliveForLiveRound) break;
 
             playersPosX.Clear();
 
@@ -480,6 +492,7 @@ public class GameManager : MonoBehaviour
 
     private GameStatus GetPlayerStatus(int playerRank, int totalPlayers)
     {
+        if (totalPlayers == 1)              return GameStatus.Neutral; // solo test: middle-of-the-pack blocks
         if (playerRank == 0)                return GameStatus.Winning;
         if (playerRank == totalPlayers - 1) return GameStatus.Losing;
         return GameStatus.Neutral;
