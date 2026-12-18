@@ -1,0 +1,8080 @@
+{
+ "generated": "2026-12-18T00:58:58.346Z",
+ "commit": "5412e51",
+ "files": [
+  {
+   "file": "Camera/CinemachineVerticalRig2D.cs",
+   "module": "Camera",
+   "sub": "",
+   "lines": 398,
+   "types": [
+    "CinemachineVerticalRig2D"
+   ],
+   "methods": [
+    "Awake",
+    "Update",
+    "UpdateMaxHeightFromPlayers",
+    "FollowUpOnly",
+    "FollowWinner",
+    "ZoomTo",
+    "UpdateShake",
+    "DoShake",
+    "DoDeathShake",
+    "DoPunchShake",
+    "FocusWinner",
+    "ResetToGameplay",
+    "StopFocusWinner",
+    "OnDrawGizmos"
+   ],
+   "lifecycle": [
+    "Awake",
+    "Update"
+   ],
+   "signals": {
+    "findObject": 1,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Camera/GameplayCamera.cs",
+   "module": "Camera",
+   "sub": "",
+   "lines": 35,
+   "types": [
+    "GameplayCamera"
+   ],
+   "methods": [
+    "Get",
+    "TopY",
+    "BottomY",
+    "ViewThird"
+   ],
+   "lifecycle": [],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Camera/ScreenShake.cs",
+   "module": "Camera",
+   "sub": "",
+   "lines": 30,
+   "types": [
+    "ScreenShake"
+   ],
+   "methods": [
+    "Punch",
+    "Default"
+   ],
+   "lifecycle": [],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Controllers/ChickenSkin.cs",
+   "module": "Controllers",
+   "sub": "",
+   "lines": 410,
+   "types": [
+    "ChickenSkin"
+   ],
+   "methods": [
+    "DisplayColor",
+    "ColorLabel",
+    "Awake",
+    "OnEnable",
+    "OnDisable",
+    "LateUpdate",
+    "SetColor",
+    "SetMetal",
+    "SpawnDeathCopy",
+    "OnSimEvent",
+    "DeathRoutine",
+    "Build",
+    "HideStrayVariants",
+    "HideAllWear",
+    "ApplyHeadwear",
+    "PrepareSwap",
+    "SameBones",
+    "HasEntry"
+   ],
+   "lifecycle": [
+    "Awake",
+    "OnEnable",
+    "LateUpdate",
+    "OnDisable"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 1,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Controllers/FeatherVFXController.cs",
+   "module": "Controllers",
+   "sub": "",
+   "lines": 125,
+   "types": [
+    "FeatherVFXController"
+   ],
+   "methods": [
+    "Awake",
+    "OnDestroy",
+    "EmitJump",
+    "EmitFlap",
+    "EmitKickDealt",
+    "EmitKickReceived",
+    "EmitDeath",
+    "Emit",
+    "RandomDirectionInCone"
+   ],
+   "lifecycle": [
+    "Awake",
+    "OnDestroy"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": true,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Controllers/KickCollider.cs",
+   "module": "Controllers",
+   "sub": "",
+   "lines": 86,
+   "types": [
+    "KickCollider"
+   ],
+   "methods": [
+    "OnEnable",
+    "OnTriggerEnter2D"
+   ],
+   "lifecycle": [
+    "OnEnable",
+    "OnTriggerEnter2D"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Controllers/KickResponse.cs",
+   "module": "Controllers",
+   "sub": "",
+   "lines": 25,
+   "types": [
+    "KickResponse"
+   ],
+   "methods": [
+    "Awake",
+    "ReceiveKick"
+   ],
+   "lifecycle": [
+    "Awake"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Controllers/PlayerAnimController.cs",
+   "module": "Controllers",
+   "sub": "",
+   "lines": 173,
+   "types": [
+    "PlayerAnimController"
+   ],
+   "methods": [
+    "Awake",
+    "ResolveState",
+    "PlayState",
+    "SetGrounded",
+    "SetSpeed",
+    "SetVelocityY",
+    "SetGliding",
+    "SetTouchingBlock",
+    "PlayKick",
+    "PlayPlace",
+    "PlayHitBack",
+    "PlayHitFront",
+    "KeepStunned",
+    "EndStun",
+    "ResetToIdle",
+    "PlayAnimEvent",
+    "PlaySFX",
+    "PlayBGM"
+   ],
+   "lifecycle": [
+    "Awake"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Controllers/PlayerController.cs",
+   "module": "Controllers",
+   "sub": "",
+   "lines": 731,
+   "types": [
+    "PlayerController"
+   ],
+   "methods": [
+    "ResolveLabelColor",
+    "PushMovementLock",
+    "PopMovementLock",
+    "Awake",
+    "OnDestroy",
+    "OnEnable",
+    "OnDisable",
+    "ResetRegistry",
+    "Update",
+    "TickFlapVFX",
+    "SubscribeToInputEvents",
+    "UnsubscribeFromInputEvents",
+    "SubscribeToMovementEvents",
+    "UnsubscribeFromMovementEvents",
+    "HandleKick",
+    "HandleMovePress",
+    "HandlePlaceBlock",
+    "HandleJumpPress",
+    "HandleUseItem",
+    "ResetVisuals",
+    "StoreItem",
+    "HandleCluck",
+    "HandlePause",
+    "HandleBackUI",
+    "IsOnPause",
+    "ReceiveKick",
+    "HandleJumpVFX",
+    "HandleGlideStateChanged",
+    "OnPlayerIndexAssigned",
+    "CreateNameTag",
+    "SetDisplayName",
+    "ShowStateLabel",
+    "HideStateLabel",
+    "RefreshStateTag",
+    "OnDeath",
+    "SetAlive",
+    "SetInTransit",
+    "SetRenderersVisible",
+    "AddImpulse",
+    "SetMaterials",
+    "SetGameRank",
+    "GetBlockPosition",
+    "TeleportTo",
+    "GrantAirJump",
+    "Rumble",
+    "StopRumble",
+    "FindGamepad",
+    "DropBlock",
+    "SwapBlock",
+    "OnAssignedScheme",
+    "StepSound",
+    "OnDrawGizmos"
+   ],
+   "lifecycle": [
+    "Awake",
+    "OnEnable",
+    "Update",
+    "OnDisable",
+    "OnDestroy"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 1,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Editor/ChickenRigInstaller.cs",
+   "module": "Editor",
+   "sub": "",
+   "lines": 261,
+   "types": [
+    "ChickenRigInstaller"
+   ],
+   "methods": [
+    "Run",
+    "CreateChickenPrefab",
+    "FindRig",
+    "MountInPlayerPrefab",
+    "WearSprites",
+    "Wire",
+    "TryGetBounds",
+    "Fail",
+    "FailText"
+   ],
+   "lifecycle": [],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Editor/GameFontApplier.cs",
+   "module": "Editor",
+   "sub": "",
+   "lines": 151,
+   "types": [
+    "GameFontApplier"
+   ],
+   "methods": [
+    "Run",
+    "ApplyTo",
+    "PresetFor",
+    "Material",
+    "SetTmpDefaultFont"
+   ],
+   "lifecycle": [],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Editor/GameManagerEditor.cs",
+   "module": "Editor",
+   "sub": "",
+   "lines": 144,
+   "types": [],
+   "methods": [],
+   "lifecycle": [],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Editor/LevelCleanupTool.cs",
+   "module": "Editor",
+   "sub": "",
+   "lines": 149,
+   "types": [
+    "LevelCleanupTool"
+   ],
+   "methods": [
+    "Run",
+    "WireScoreboard",
+    "FindDeep"
+   ],
+   "lifecycle": [],
+   "signals": {
+    "findObject": 4,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Editor/LobbySceneBuilder.cs",
+   "module": "Editor",
+   "sub": "",
+   "lines": 695,
+   "types": [
+    "LobbySceneBuilder"
+   ],
+   "methods": [
+    "BuildFromMenu",
+    "BuildBatch",
+    "Build",
+    "EnsureCatalog",
+    "RefreshBarnPreviewFromMenu",
+    "RenderBarnPreview",
+    "AddToBuildSettings",
+    "BuildCamera",
+    "GameObject",
+    "BuildHenHouse",
+    "BuildCanvas",
+    "BuildEventSystem",
+    "BuildModeScreen",
+    "BuildMapScreen",
+    "BuildMapCard",
+    "BuildConfigScreen",
+    "BuildCoopScreen",
+    "BuildRoomHud",
+    "PxToWorld",
+    "LoadSprite",
+    "NewSprite",
+    "AddFocusBar",
+    "Inset",
+    "Dim",
+    "FindDeep",
+    "Assign"
+   ],
+   "lifecycle": [],
+   "signals": {
+    "findObject": 3,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Editor/MenuPanelBuilderKit.cs",
+   "module": "Editor",
+   "sub": "",
+   "lines": 280,
+   "types": [
+    "MenuPanelBuilderKit"
+   ],
+   "methods": [
+    "DefaultResources",
+    "NewRect",
+    "Stretch",
+    "Place",
+    "NewWindowPanel",
+    "Plank",
+    "PlankImage",
+    "PlankButton",
+    "BorderScale",
+    "GameFont",
+    "Label",
+    "NewSlider",
+    "NewButton",
+    "SetNavigation",
+    "Emphasize",
+    "FindFont"
+   ],
+   "lifecycle": [],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Editor/SettingsPanelBuilder.cs",
+   "module": "Editor",
+   "sub": "",
+   "lines": 419,
+   "types": [
+    "SettingsPanelBuilder"
+   ],
+   "methods": [
+    "Build",
+    "UpdateDisplayTab",
+    "Field",
+    "AddResolutionControls",
+    "DisplayRow",
+    "AutoSize",
+    "RemoveOldPanels",
+    "Section",
+    "Tab",
+    "Row",
+    "SetTab",
+    "Assign"
+   ],
+   "lifecycle": [],
+   "signals": {
+    "findObject": 2,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Editor/SteamBuildTool.cs",
+   "module": "Editor",
+   "sub": "",
+   "lines": 139,
+   "types": [
+    "SteamBuildTool"
+   ],
+   "methods": [
+    "BuildFromMenu",
+    "ChooseDepotFolder",
+    "BuildFromCommandLine",
+    "Build",
+    "IsInsideContentBuilder",
+    "MirrorFolder"
+   ],
+   "lifecycle": [],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Items/Anvil/AnvilFall.cs",
+   "module": "Items",
+   "sub": "Anvil",
+   "lines": 174,
+   "types": [
+    "AnvilFall"
+   ],
+   "methods": [
+    "Awake",
+    "Begin",
+    "StartFalling",
+    "FixedUpdate",
+    "OnEnable",
+    "OnDisable",
+    "HandleRoundEnded",
+    "OnTriggerEnter2D"
+   ],
+   "lifecycle": [
+    "Awake",
+    "OnEnable",
+    "FixedUpdate",
+    "OnDisable",
+    "OnTriggerEnter2D"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Items/Anvil/AnvilPickup.cs",
+   "module": "Items",
+   "sub": "Anvil",
+   "lines": 57,
+   "types": [
+    "AnvilPickup"
+   ],
+   "methods": [
+    "Apply"
+   ],
+   "lifecycle": [],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Items/Anvil/AnvilZone.cs",
+   "module": "Items",
+   "sub": "Anvil",
+   "lines": 200,
+   "types": [
+    "AnvilZone"
+   ],
+   "methods": [
+    "Spawn",
+    "Open",
+    "Close",
+    "Awake",
+    "LateUpdate",
+    "FollowCamera",
+    "ScrollArrows",
+    "CreateIcon",
+    "OpenRoutine",
+    "CloseRoutine",
+    "SetColumnWidth",
+    "SetAlpha"
+   ],
+   "lifecycle": [
+    "Awake",
+    "LateUpdate"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 2,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Items/Bomb/BombItem.cs",
+   "module": "Items",
+   "sub": "Bomb",
+   "lines": 627,
+   "types": [
+    "BombItem"
+   ],
+   "methods": [
+    "Awake",
+    "PhysicsMaterial2D",
+    "FixedUpdate",
+    "Update",
+    "PlaceHoldable",
+    "Launch",
+    "OnProjectileHit",
+    "Fix",
+    "OnKicked",
+    "Defuse",
+    "TryStartFuse",
+    "StartFuse",
+    "Prepare",
+    "RenderFuse",
+    "Explosion",
+    "BreakItemsInBlast",
+    "DisableBlock",
+    "SetSpriteColor",
+    "PlayExplosionFx",
+    "OnEnable",
+    "HandleRoundEnded",
+    "OnDisable",
+    "TickBreathing",
+    "ResetBreathing",
+    "EnsureFuseLine",
+    "TickFuse",
+    "HideFuse",
+    "OnDrawGizmosSelected"
+   ],
+   "lifecycle": [
+    "Awake",
+    "OnEnable",
+    "Update",
+    "FixedUpdate",
+    "OnDisable"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 1
+   }
+  },
+  {
+   "file": "Items/DoubleJump/DoubleJumpPickup.cs",
+   "module": "Items",
+   "sub": "DoubleJump",
+   "lines": 29,
+   "types": [
+    "DoubleJumpPickup"
+   ],
+   "methods": [
+    "Apply"
+   ],
+   "lifecycle": [],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Items/DoubleJump/DoubleJumpState.cs",
+   "module": "Items",
+   "sub": "DoubleJump",
+   "lines": 55,
+   "types": [
+    "DoubleJumpState"
+   ],
+   "methods": [
+    "Activate",
+    "OnStateStarted",
+    "OnStateEnded",
+    "HandleGroundedChanged"
+   ],
+   "lifecycle": [],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Items/HorizontalSpawner.cs",
+   "module": "Items",
+   "sub": "",
+   "lines": 84,
+   "types": [
+    "HorizontalSpawner"
+   ],
+   "methods": [
+    "Start",
+    "StartSpawn",
+    "ScheduleNextSpawn",
+    "StopSpawn",
+    "GetRandomModifier",
+    "Spawn",
+    "OnDrawGizmos"
+   ],
+   "lifecycle": [
+    "Start"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 1,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Items/HotPotato/HotPotatoPickup.cs",
+   "module": "Items",
+   "sub": "HotPotato",
+   "lines": 51,
+   "types": [
+    "HotPotatoPickup"
+   ],
+   "methods": [
+    "Apply"
+   ],
+   "lifecycle": [],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Items/HotPotato/HotPotatoState.cs",
+   "module": "Items",
+   "sub": "HotPotato",
+   "lines": 240,
+   "types": [
+    "HotPotatoState"
+   ],
+   "methods": [
+    "Activate",
+    "Begin",
+    "OnStateStarted",
+    "OnStateEnded",
+    "OnRender",
+    "OnStateExpired",
+    "DetonateOnCarrierDeath",
+    "TryTransferByKick",
+    "TransferTo",
+    "TakeVisual",
+    "Explode"
+   ],
+   "lifecycle": [],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 1
+   }
+  },
+  {
+   "file": "Items/HotPotato/HotPotatoVisual.cs",
+   "module": "Items",
+   "sub": "HotPotato",
+   "lines": 118,
+   "types": [
+    "HotPotatoVisual"
+   ],
+   "methods": [
+    "Spawn",
+    "Awake",
+    "LateUpdate",
+    "FollowCarrier",
+    "Pulse",
+    "Detonate",
+    "Discard",
+    "PlayExplosion"
+   ],
+   "lifecycle": [
+    "Awake",
+    "LateUpdate"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 1,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Items/MetalChicken/MetalChickenPickup.cs",
+   "module": "Items",
+   "sub": "MetalChicken",
+   "lines": 48,
+   "types": [
+    "MetalChickenPickup"
+   ],
+   "methods": [
+    "Apply"
+   ],
+   "lifecycle": [],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Items/MetalChicken/MetalChickenState.cs",
+   "module": "Items",
+   "sub": "MetalChicken",
+   "lines": 101,
+   "types": [
+    "MetalChickenState"
+   ],
+   "methods": [
+    "Activate",
+    "OnStateStarted",
+    "OnRender",
+    "OnStateEnded"
+   ],
+   "lifecycle": [],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Items/Moco/MocoPiece.cs",
+   "module": "Items",
+   "sub": "Moco",
+   "lines": 142,
+   "types": [
+    "MocoPiece"
+   ],
+   "methods": [
+    "Apply",
+    "Catch",
+    "OnCollisionEnter2D",
+    "OnCollisionStay2D",
+    "TryCatch",
+    "Clear",
+    "OnDisable",
+    "TryVisibleBox",
+    "Slice"
+   ],
+   "lifecycle": [
+    "OnDisable",
+    "OnCollisionEnter2D",
+    "OnCollisionStay2D"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Items/Moco/MocoProjectile.cs",
+   "module": "Items",
+   "sub": "Moco",
+   "lines": 192,
+   "types": [
+    "MocoProjectile"
+   ],
+   "methods": [
+    "Awake",
+    "FixedUpdate",
+    "Launch",
+    "OnProjectileHit",
+    "OnKicked",
+    "CoverPiece",
+    "StickPlayer",
+    "Finish",
+    "OnDisable"
+   ],
+   "lifecycle": [
+    "Awake",
+    "FixedUpdate",
+    "OnDisable"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Items/Moco/MocoStuckState.cs",
+   "module": "Items",
+   "sub": "Moco",
+   "lines": 148,
+   "types": [
+    "MocoStuckState"
+   ],
+   "methods": [
+    "Activate",
+    "OnStrugglePress",
+    "Release",
+    "OnStateStarted",
+    "OnTick",
+    "OnRender",
+    "TickYank",
+    "OnStateEnded"
+   ],
+   "lifecycle": [],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Items/PlayerItemState.cs",
+   "module": "Items",
+   "sub": "",
+   "lines": 217,
+   "types": [
+    "PlayerItemState"
+   ],
+   "methods": [
+    "BeginState",
+    "EndState",
+    "FixedUpdate",
+    "Update",
+    "OnDisable",
+    "EndAll",
+    "OnStateExpired",
+    "OnStateStarted",
+    "OnTick",
+    "OnRender",
+    "OnStateEnded",
+    "SetTintVisible",
+    "SetTintColor",
+    "CacheRenderers",
+    "FindOtherTintingState",
+    "TryGetOriginalColor"
+   ],
+   "lifecycle": [
+    "Update",
+    "FixedUpdate",
+    "OnDisable"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Items/Pow/PowPickup.cs",
+   "module": "Items",
+   "sub": "Pow",
+   "lines": 63,
+   "types": [
+    "PowPickup"
+   ],
+   "methods": [
+    "PlaceHoldable"
+   ],
+   "lifecycle": [],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Items/Pow/PowSequence.cs",
+   "module": "Items",
+   "sub": "Pow",
+   "lines": 256,
+   "types": [
+    "PowSequence"
+   ],
+   "methods": [
+    "Run",
+    "Create",
+    "OnDestroy",
+    "Cancel",
+    "Show",
+    "Begin",
+    "FixedUpdate",
+    "Update",
+    "ShowNumber",
+    "Blast",
+    "Finish",
+    "StunGroundedPlayers"
+   ],
+   "lifecycle": [
+    "Update",
+    "FixedUpdate",
+    "OnDestroy"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Items/Pow/StunState.cs",
+   "module": "Items",
+   "sub": "Pow",
+   "lines": 47,
+   "types": [
+    "StunState"
+   ],
+   "methods": [
+    "Activate",
+    "OnStateStarted",
+    "OnRender",
+    "KeepStunned",
+    "OnStateEnded"
+   ],
+   "lifecycle": [],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Items/SuperKick/SuperKickPickup.cs",
+   "module": "Items",
+   "sub": "SuperKick",
+   "lines": 28,
+   "types": [
+    "SuperKickPickup"
+   ],
+   "methods": [
+    "Apply"
+   ],
+   "lifecycle": [],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Items/SuperKick/SuperKickState.cs",
+   "module": "Items",
+   "sub": "SuperKick",
+   "lines": 39,
+   "types": [
+    "SuperKickState"
+   ],
+   "methods": [
+    "Activate",
+    "OnRender"
+   ],
+   "lifecycle": [],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Items/Teleport/TeleportPickup.cs",
+   "module": "Items",
+   "sub": "Teleport",
+   "lines": 224,
+   "types": [
+    "TeleportPickup"
+   ],
+   "methods": [
+    "PlaceHoldable",
+    "Activate",
+    "OpenHole",
+    "FindDestination",
+    "PickHighestTarget"
+   ],
+   "lifecycle": [],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 3,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 1
+   }
+  },
+  {
+   "file": "Items/Teleport/TeleportState.cs",
+   "module": "Items",
+   "sub": "Teleport",
+   "lines": 138,
+   "types": [
+    "TeleportState"
+   ],
+   "methods": [
+    "Activate",
+    "OnStateStarted",
+    "OnTick",
+    "OnRender",
+    "OnStateExpired",
+    "OnStateEnded",
+    "Arrive",
+    "LeaveTransit",
+    "SetVisualScale",
+    "EaseIn",
+    "EaseOut"
+   ],
+   "lifecycle": [],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Items/Throwing/ExplosionBlast.cs",
+   "module": "Items",
+   "sub": "Throwing",
+   "lines": 48,
+   "types": [
+    "ExplosionBlast"
+   ],
+   "methods": [
+    "BreakItems",
+    "IsMetal"
+   ],
+   "lifecycle": [],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 1
+   }
+  },
+  {
+   "file": "Items/Throwing/ThrowableItem.cs",
+   "module": "Items",
+   "sub": "Throwing",
+   "lines": 77,
+   "types": [
+    "ThrowableItem"
+   ],
+   "methods": [
+    "PlaceHoldable",
+    "Launch",
+    "OnDisable",
+    "OnCollisionEnter2D",
+    "IsOwnerCollider",
+    "OnPlaceSfx"
+   ],
+   "lifecycle": [
+    "OnDisable",
+    "OnCollisionEnter2D"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Items/Tire/Tire.cs",
+   "module": "Items",
+   "sub": "Tire",
+   "lines": 196,
+   "types": [
+    "Tire"
+   ],
+   "methods": [
+    "Awake",
+    "PhysicsMaterial2D",
+    "FixedUpdate",
+    "Break",
+    "OnKicked",
+    "OnCollisionEnter2D",
+    "OnProjectileHit",
+    "Stick",
+    "Bounce",
+    "BounceVelocity",
+    "OnDisable",
+    "TriggerAnimation"
+   ],
+   "lifecycle": [
+    "Awake",
+    "FixedUpdate",
+    "OnDisable",
+    "OnCollisionEnter2D"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 3,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Lobby/CoopLobby.cs",
+   "module": "Lobby",
+   "sub": "",
+   "lines": 496,
+   "types": [
+    "CoopLobby",
+    "Seat"
+   ],
+   "methods": [
+    "Enter",
+    "Exit",
+    "OnDestroy",
+    "Update",
+    "OnSelect",
+    "OnBack",
+    "OnAnyButton",
+    "TryJoin",
+    "Leave",
+    "ReleaseSeat",
+    "OnDeviceChange",
+    "SetReady",
+    "CanStart",
+    "BeginMatch",
+    "RefreshGlobal",
+    "HintFor",
+    "ColorFor",
+    "SpawnChicken",
+    "TryGetBounds",
+    "IsSeated",
+    "FirstFreeSlot",
+    "FirstTakenSlot",
+    "ButtonName"
+   ],
+   "lifecycle": [
+    "Update",
+    "OnDestroy"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Lobby/LobbyAnimEventSink.cs",
+   "module": "Lobby",
+   "sub": "",
+   "lines": 16,
+   "types": [
+    "LobbyAnimEventSink"
+   ],
+   "methods": [
+    "PlayAnimEvent",
+    "PlaySFX",
+    "PlayBGM"
+   ],
+   "lifecycle": [],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Lobby/LobbyFlow.cs",
+   "module": "Lobby",
+   "sub": "",
+   "lines": 111,
+   "types": [
+    "LobbyFlow"
+   ],
+   "methods": [
+    "Awake",
+    "Start",
+    "Update",
+    "Show",
+    "StartMatch",
+    "Load"
+   ],
+   "lifecycle": [
+    "Awake",
+    "Start",
+    "Update"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Lobby/LobbyRoom.cs",
+   "module": "Lobby",
+   "sub": "",
+   "lines": 150,
+   "types": [
+    "LobbyRoom"
+   ],
+   "methods": [
+    "ShowEmpty",
+    "ShowTaken",
+    "SetReady",
+    "SetHost",
+    "SetHint",
+    "SetDoor",
+    "ClearChicken",
+    "SetActive",
+    "OnDestroy"
+   ],
+   "lifecycle": [
+    "OnDestroy"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 11,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Lobby/LobbyScreen.cs",
+   "module": "Lobby",
+   "sub": "",
+   "lines": 62,
+   "types": [
+    "LobbyScreen"
+   ],
+   "methods": [
+    "Enter",
+    "Exit",
+    "OnCancel",
+    "EnsureSelection",
+    "SelectNextFrame",
+    "PlayUISound"
+   ],
+   "lifecycle": [],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 1,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Lobby/LockedFeedback.cs",
+   "module": "Lobby",
+   "sub": "",
+   "lines": 20,
+   "types": [
+    "LockedFeedback"
+   ],
+   "methods": [
+    "Play"
+   ],
+   "lifecycle": [],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 3,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Lobby/MapCard.cs",
+   "module": "Lobby",
+   "sub": "",
+   "lines": 84,
+   "types": [
+    "MapCard"
+   ],
+   "methods": [
+    "Awake",
+    "MaskPreview",
+    "Bind",
+    "OnSelect"
+   ],
+   "lifecycle": [
+    "Awake"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Lobby/MapSelectScreen.cs",
+   "module": "Lobby",
+   "sub": "",
+   "lines": 75,
+   "types": [
+    "MapSelectScreen"
+   ],
+   "methods": [
+    "Awake",
+    "Enter",
+    "AddCard",
+    "OnFocused",
+    "OnClicked",
+    "OnCancel"
+   ],
+   "lifecycle": [
+    "Awake"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Lobby/MatchConfigScreen.cs",
+   "module": "Lobby",
+   "sub": "",
+   "lines": 52,
+   "types": [
+    "MatchConfigScreen"
+   ],
+   "methods": [
+    "Awake",
+    "Enter",
+    "OnCancel"
+   ],
+   "lifecycle": [
+    "Awake"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Lobby/ModeSelectScreen.cs",
+   "module": "Lobby",
+   "sub": "",
+   "lines": 44,
+   "types": [
+    "ModeSelectScreen"
+   ],
+   "methods": [
+    "Awake",
+    "Enter",
+    "Choose",
+    "OnCancel"
+   ],
+   "lifecycle": [
+    "Awake"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Lobby/OptionGroup.cs",
+   "module": "Lobby",
+   "sub": "",
+   "lines": 76,
+   "types": [
+    "OptionGroup"
+   ],
+   "methods": [
+    "Awake",
+    "SetValue",
+    "Choose",
+    "Refresh"
+   ],
+   "lifecycle": [
+    "Awake"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Manager/AudioManager.cs",
+   "module": "Manager",
+   "sub": "",
+   "lines": 492,
+   "types": [
+    "SoundsType (enum)",
+    "AudioManager",
+    "MixerHandle"
+   ],
+   "methods": [
+    "Awake",
+    "OnDestroy",
+    "InitializeFmod",
+    "SetVolume",
+    "TryResolve",
+    "Warn",
+    "PlayMusic",
+    "ApplyGameState",
+    "PlayMusicWithIntro",
+    "StopMusic",
+    "SetProgressionPhase",
+    "ReleaseMusicInstance",
+    "PlaySound",
+    "PlaySoundAt",
+    "PlaySoundFor",
+    "StopSoundFor",
+    "StopSound",
+    "StopAllSfxs",
+    "OwnerKey",
+    "PlaySfx",
+    "ApplyValue",
+    "ApplyPan",
+    "StopSustained",
+    "ReleaseAllSustained",
+    "WarnUnmapped",
+    "ScreenSideOf",
+    "ChangeVolume",
+    "ApplyVcaVolumes",
+    "GetMusicVolume",
+    "GetSFXsVolume",
+    "MakeStepSound",
+    "MakeDeathSound",
+    "MakeJoinSound",
+    "MakeButtonSelectedSound",
+    "MakeButtonHoverSound"
+   ],
+   "lifecycle": [
+    "Awake",
+    "OnDestroy"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": true,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Manager/DisplaySettings.cs",
+   "module": "Manager",
+   "sub": "",
+   "lines": 376,
+   "types": [
+    "DisplaySettings"
+   ],
+   "methods": [
+    "LoadAndApply",
+    "SetVSync",
+    "SetFrameCap",
+    "SetMode",
+    "GetResolutions",
+    "GetSizes",
+    "GetRefreshRates",
+    "BestResolution",
+    "PreviewResolution",
+    "KeepResolution",
+    "RevertResolution",
+    "GetDisplays",
+    "CurrentDisplayIndex",
+    "MoveToDisplay",
+    "ApplyFrameTiming",
+    "ApplyMode",
+    "Better",
+    "FindListed",
+    "SameMode",
+    "LoadResolution",
+    "WindowedSize",
+    "FindDisplay",
+    "IndexOfMode"
+   ],
+   "lifecycle": [],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Manager/GameManager.cs",
+   "module": "Manager",
+   "sub": "",
+   "lines": 600,
+   "types": [
+    "GameState (enum)",
+    "GameManager",
+    "GameStatus (enum)"
+   ],
+   "methods": [
+    "Awake",
+    "OnDestroy",
+    "Start",
+    "Update",
+    "ChangeGameState",
+    "EndRoundEffects",
+    "ResetRoundEvents",
+    "OnMenuState",
+    "OnPrepareState",
+    "OnGameState",
+    "OnWinState",
+    "ResetCameraSpeed",
+    "TickCameraAutoMove",
+    "AddPlayer",
+    "FirstFreeSlotIndex",
+    "AddInGamePlayer",
+    "ResetPlayer",
+    "OnPlayersDeath",
+    "TriggerStartSequence",
+    "BeginStartSequence",
+    "CountJoinedPlayers",
+    "CheckPlayersInGame",
+    "OrderPlayers",
+    "GetPlayerStatus",
+    "CheckWinner",
+    "DoWin",
+    "CheckGameWon",
+    "StopCheckerCoroutine"
+   ],
+   "lifecycle": [
+    "Awake",
+    "Start",
+    "Update",
+    "OnDestroy"
+   ],
+   "signals": {
+    "findObject": 1,
+    "getComponentInUpdate": 0,
+    "coroutines": 1,
+    "tweens": 4,
+    "singleton": true,
+    "staticEvents": 1,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Manager/PauseManager.cs",
+   "module": "Manager",
+   "sub": "",
+   "lines": 95,
+   "types": [
+    "PauseManager"
+   ],
+   "methods": [
+    "Awake",
+    "TogglePauseMenu",
+    "Resume",
+    "Pause",
+    "GoToMenu",
+    "RestartGame"
+   ],
+   "lifecycle": [
+    "Awake"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": true,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Manager/PlayersManager.cs",
+   "module": "Manager",
+   "sub": "",
+   "lines": 107,
+   "types": [
+    "PlayersManager"
+   ],
+   "methods": [
+    "Awake",
+    "Start",
+    "StartMatchWhenVisible",
+    "Seat"
+   ],
+   "lifecycle": [
+    "Awake",
+    "Start"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 1,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 1,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Manager/PoolingManager.cs",
+   "module": "Manager",
+   "sub": "",
+   "lines": 327,
+   "types": [
+    "PoolingManager",
+    "PooledObject (struct)"
+   ],
+   "methods": [
+    "Awake",
+    "Initialize",
+    "SetBlock",
+    "ResetPool",
+    "ResetSingleBlocks",
+    "GetPooledBlock",
+    "GetPooledItem",
+    "GetCapsule",
+    "InitializePoolObject",
+    "InitializePoolObjects"
+   ],
+   "lifecycle": [
+    "Awake"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Manager/UIManager.cs",
+   "module": "Manager",
+   "sub": "",
+   "lines": 83,
+   "types": [
+    "UIManager"
+   ],
+   "methods": [
+    "Awake",
+    "OnDestroy",
+    "StartInitialGameSequence",
+    "StopInitialGameSequence"
+   ],
+   "lifecycle": [
+    "Awake",
+    "OnDestroy"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 1,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Match/MatchSetup.cs",
+   "module": "Match",
+   "sub": "",
+   "lines": 94,
+   "types": [
+    "MatchMode (enum)",
+    "PlayerLoadout (struct)",
+    "LobbySeat",
+    "MatchSetup"
+   ],
+   "methods": [
+    "SetSeats",
+    "ClearSeats",
+    "Clear",
+    "ResetStatics"
+   ],
+   "lifecycle": [],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Objects/BlockDamageable.cs",
+   "module": "Objects",
+   "sub": "",
+   "lines": 124,
+   "types": [
+    "BlockDamageable"
+   ],
+   "methods": [
+    "Awake",
+    "OnDisable",
+    "TakeDamage",
+    "RemoveFromPlay",
+    "Die",
+    "ResetState",
+    "SetTint",
+    "RefreshColor"
+   ],
+   "lifecycle": [
+    "Awake",
+    "OnDisable"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Objects/BlockOverlapCheck.cs",
+   "module": "Objects",
+   "sub": "",
+   "lines": 52,
+   "types": [
+    "BlockOverlapCheck"
+   ],
+   "methods": [
+    "Awake",
+    "OverlapCheck",
+    "DisableBlock"
+   ],
+   "lifecycle": [
+    "Awake"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 1
+   }
+  },
+  {
+   "file": "Objects/BlockScript.cs",
+   "module": "Objects",
+   "sub": "",
+   "lines": 292,
+   "types": [
+    "BlockScript"
+   ],
+   "methods": [
+    "PushGroup",
+    "EnqueueTouching",
+    "RequestPush",
+    "FixedUpdate",
+    "OnKicked",
+    "Awake",
+    "TakeHit",
+    "Break",
+    "OnDisable",
+    "OnChildBlockDied",
+    "SetBlockSprite",
+    "OnPlaceSfx",
+    "AnimateAppear",
+    "AnimateAppearRoutine"
+   ],
+   "lifecycle": [
+    "Awake",
+    "FixedUpdate",
+    "OnDisable"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 1,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Objects/CloudScript.cs",
+   "module": "Objects",
+   "sub": "",
+   "lines": 20,
+   "types": [
+    "CloudScript"
+   ],
+   "methods": [
+    "Start",
+    "Update"
+   ],
+   "lifecycle": [
+    "Start",
+    "Update"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Objects/HoldableItem.cs",
+   "module": "Objects",
+   "sub": "",
+   "lines": 118,
+   "types": [
+    "HoldableItem"
+   ],
+   "methods": [
+    "SetOwner",
+    "OnDisable",
+    "StartHold",
+    "PlaceHoldable",
+    "GetColliders",
+    "OnPlaceSfx",
+    "Update",
+    "SetColor",
+    "AnimateAppear"
+   ],
+   "lifecycle": [
+    "Update",
+    "OnDisable"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Objects/IDamageable.cs",
+   "module": "Objects",
+   "sub": "",
+   "lines": 4,
+   "types": [
+    "IDamageable (interface)"
+   ],
+   "methods": [
+    "TakeDamage"
+   ],
+   "lifecycle": [],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Objects/IInstantItem.cs",
+   "module": "Objects",
+   "sub": "",
+   "lines": 11,
+   "types": [
+    "IInstantItem (interface)"
+   ],
+   "methods": [
+    "Apply"
+   ],
+   "lifecycle": [],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Objects/IKickable.cs",
+   "module": "Objects",
+   "sub": "",
+   "lines": 6,
+   "types": [
+    "IKickable (interface)"
+   ],
+   "methods": [
+    "ReceiveKick"
+   ],
+   "lifecycle": [],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Objects/ItemCapsule.cs",
+   "module": "Objects",
+   "sub": "",
+   "lines": 81,
+   "types": [
+    "ItemCapsule"
+   ],
+   "methods": [
+    "Awake",
+    "OnEnable",
+    "FixedUpdate",
+    "TakeDamage",
+    "BreakLost",
+    "Break"
+   ],
+   "lifecycle": [
+    "Awake",
+    "OnEnable",
+    "FixedUpdate"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Objects/PlayerKiller.cs",
+   "module": "Objects",
+   "sub": "",
+   "lines": 16,
+   "types": [
+    "PlayerKiller"
+   ],
+   "methods": [
+    "OnTriggerEnter2D"
+   ],
+   "lifecycle": [
+    "OnTriggerEnter2D"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Player/CluckSystem.cs",
+   "module": "Player",
+   "sub": "",
+   "lines": 60,
+   "types": [
+    "CluckSystem"
+   ],
+   "methods": [
+    "Update",
+    "OnCluckPressed",
+    "SetPlayerIndex",
+    "ResetState"
+   ],
+   "lifecycle": [
+    "Update"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Player/HeadCollider.cs",
+   "module": "Player",
+   "sub": "",
+   "lines": 64,
+   "types": [
+    "HeadCollider"
+   ],
+   "methods": [
+    "Awake",
+    "OnEnable",
+    "OnDisable",
+    "OnTriggerEnter2D",
+    "HandleGroundedChanged"
+   ],
+   "lifecycle": [
+    "Awake",
+    "OnEnable",
+    "OnDisable",
+    "OnTriggerEnter2D"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Player/PlayerBlockHandler.cs",
+   "module": "Player",
+   "sub": "",
+   "lines": 348,
+   "types": [
+    "PlayerBlockHandler"
+   ],
+   "methods": [
+    "Awake",
+    "Update",
+    "FixedUpdate",
+    "SwapBlock",
+    "TryPlaceBlock",
+    "DropBlock",
+    "Initialize",
+    "HandleBlockLogic",
+    "FetchNewBlock",
+    "StartGenerationDelay",
+    "UpdateBlockTransform",
+    "UpdateBlockAvailability",
+    "CheckOverlapping",
+    "CheckPushing",
+    "TickPush",
+    "GetBlockSpawnPosition"
+   ],
+   "lifecycle": [
+    "Awake",
+    "Update",
+    "FixedUpdate"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 2
+   }
+  },
+  {
+   "file": "Player/PlayerInputHandler.cs",
+   "module": "Player",
+   "sub": "",
+   "lines": 283,
+   "types": [
+    "PlayerInputHandler"
+   ],
+   "methods": [
+    "Awake",
+    "OnEnable",
+    "OnDisable",
+    "OnDestroy",
+    "Update",
+    "BindActions",
+    "UnbindActions",
+    "EnableActions",
+    "DisableActions",
+    "OnMovePerformed",
+    "OnMoveCanceled",
+    "FilterStick",
+    "OnJumpStarted",
+    "OnJumpPerformed",
+    "OnJumpCanceled",
+    "OnPlaceBlockStarted",
+    "OnKickStarted",
+    "OnUseItemStarted",
+    "OnCluckStarted",
+    "OnPauseStarted",
+    "OnBackUIStarted"
+   ],
+   "lifecycle": [
+    "Awake",
+    "OnEnable",
+    "Update",
+    "OnDisable",
+    "OnDestroy"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Player/PlayerItemSlot.cs",
+   "module": "Player",
+   "sub": "",
+   "lines": 131,
+   "types": [
+    "PlayerItemSlot"
+   ],
+   "methods": [
+    "Awake",
+    "OnDestroy",
+    "LateUpdate",
+    "TryStore",
+    "TryUse",
+    "Clear",
+    "ShowIcon",
+    "VisibleSize"
+   ],
+   "lifecycle": [
+    "Awake",
+    "LateUpdate",
+    "OnDestroy"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Player/PlayerMovement.cs",
+   "module": "Player",
+   "sub": "",
+   "lines": 566,
+   "types": [
+    "PlayerMovement"
+   ],
+   "methods": [
+    "Awake",
+    "OnDisable",
+    "SetAnimController",
+    "FixedUpdate",
+    "ProcessInput",
+    "AddImpulse",
+    "StopHorizontal",
+    "Teleport",
+    "CalculateJumpValues",
+    "HandleHorizontalMovement",
+    "HandleJump",
+    "HandleGravity",
+    "ApplyVelocityToRigidbody",
+    "PickGroundBody",
+    "ApplyCornerCorrection",
+    "CapsuleBlocked",
+    "CheckGround",
+    "RaycastNonTrigger",
+    "IsPlayerCollider",
+    "UpdateTimers",
+    "NotifyGroundedChange",
+    "OnDrawGizmos"
+   ],
+   "lifecycle": [
+    "Awake",
+    "FixedUpdate",
+    "OnDisable"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 6
+   }
+  },
+  {
+   "file": "Player/PlayerPayloads.cs",
+   "module": "Player",
+   "sub": "",
+   "lines": 26,
+   "types": [
+    "InputPayload (struct)",
+    "StatePayload (struct)"
+   ],
+   "methods": [],
+   "lifecycle": [],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Presentation/GameplayAudio.cs",
+   "module": "Presentation",
+   "sub": "",
+   "lines": 70,
+   "types": [
+    "GameplayAudio"
+   ],
+   "methods": [
+    "Subscribe",
+    "OnSimEvent",
+    "OwnerOf"
+   ],
+   "lifecycle": [],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Presentation/SimEvents.cs",
+   "module": "Presentation",
+   "sub": "",
+   "lines": 86,
+   "types": [
+    "SimEvent (enum)",
+    "SimEventData (struct)",
+    "SimEvents"
+   ],
+   "methods": [
+    "SimEventData",
+    "Raise",
+    "EndsSomething",
+    "ResetStatics"
+   ],
+   "lifecycle": [],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 1,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Progression/ProgressionManager.cs",
+   "module": "Progression",
+   "sub": "",
+   "lines": 439,
+   "types": [
+    "ProgressionManager"
+   ],
+   "methods": [
+    "Awake",
+    "OnDestroy",
+    "Update",
+    "Tick",
+    "ResetForRound",
+    "WarnIfDebugOverridesActive",
+    "ApplyPhase",
+    "RecalculateScalars",
+    "SpawnRibbon",
+    "HandleRibbonBroken",
+    "CheckRibbonSafetyNet",
+    "EnsureRibbonExists",
+    "Scalar",
+    "Get",
+    "PlaySfx",
+    "ReportPhaseToAudio",
+    "ForceSpawnRibbon",
+    "ForceBreakRibbon",
+    "LogCurrentScalars"
+   ],
+   "lifecycle": [
+    "Awake",
+    "Update",
+    "OnDestroy"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": true,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Progression/ProgressionRibbon.cs",
+   "module": "Progression",
+   "sub": "",
+   "lines": 204,
+   "types": [
+    "ProgressionRibbon"
+   ],
+   "methods": [
+    "Update",
+    "OnTriggerEnter2D",
+    "Spawn",
+    "ForceBreak",
+    "Despawn",
+    "Break",
+    "SetAlpha",
+    "CreatePlaceholder"
+   ],
+   "lifecycle": [
+    "Update",
+    "OnTriggerEnter2D"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Progression/ProgressionVar.cs",
+   "module": "Progression",
+   "sub": "",
+   "lines": 35,
+   "types": [
+    "ProgressionVar (enum)"
+   ],
+   "methods": [],
+   "lifecycle": [],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "SOs/AudioEventTableSO.cs",
+   "module": "SOs",
+   "sub": "",
+   "lines": 135,
+   "types": [
+    "AudioEventTableSO",
+    "Binding (struct)"
+   ],
+   "methods": [
+    "TryGetSfx",
+    "TryGetMusic",
+    "TryGet",
+    "OnValidate",
+    "ListUnmappedIds"
+   ],
+   "lifecycle": [],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "SOs/BlocksPoolSO.cs",
+   "module": "SOs",
+   "sub": "",
+   "lines": 16,
+   "types": [
+    "BlocksPoolSO",
+    "BlockData"
+   ],
+   "methods": [],
+   "lifecycle": [],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "SOs/BlocksValuesSO.cs",
+   "module": "SOs",
+   "sub": "",
+   "lines": 11,
+   "types": [
+    "BlocksValuesSO"
+   ],
+   "methods": [],
+   "lifecycle": [],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "SOs/FeatherVFXConfigSO.cs",
+   "module": "SOs",
+   "sub": "",
+   "lines": 59,
+   "types": [
+    "FeatherVFXConfigSO",
+    "QuantityPreset (struct)",
+    "EventConfig (struct)"
+   ],
+   "methods": [],
+   "lifecycle": [],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "SOs/ItemsPoolSO.cs",
+   "module": "SOs",
+   "sub": "",
+   "lines": 102,
+   "types": [
+    "ItemsPoolSO",
+    "ItemData"
+   ],
+   "methods": [
+    "GetWeightedPrefab",
+    "GetFiltered",
+    "Weight"
+   ],
+   "lifecycle": [],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "SOs/MapCatalogSO.cs",
+   "module": "SOs",
+   "sub": "",
+   "lines": 19,
+   "types": [
+    "MapCatalogSO"
+   ],
+   "methods": [],
+   "lifecycle": [],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "SOs/MapDefinitionSO.cs",
+   "module": "SOs",
+   "sub": "",
+   "lines": 27,
+   "types": [
+    "MapDefinitionSO"
+   ],
+   "methods": [],
+   "lifecycle": [],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "SOs/MaterialsSO.cs",
+   "module": "SOs",
+   "sub": "",
+   "lines": 23,
+   "types": [
+    "MaterialsSO",
+    "PlayerMaterial"
+   ],
+   "methods": [],
+   "lifecycle": [],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "SOs/MelodySO.cs",
+   "module": "SOs",
+   "sub": "",
+   "lines": 27,
+   "types": [
+    "MelodySO"
+   ],
+   "methods": [
+    "GetNote"
+   ],
+   "lifecycle": [],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "SOs/PlatformerValuesSO.cs",
+   "module": "SOs",
+   "sub": "",
+   "lines": 53,
+   "types": [
+    "PlatformerValuesSO"
+   ],
+   "methods": [],
+   "lifecycle": [],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "SOs/ProgressionValuesSO.cs",
+   "module": "SOs",
+   "sub": "",
+   "lines": 347,
+   "types": [
+    "ScalingRate (struct)",
+    "ProgressionValuesSO"
+   ],
+   "methods": [
+    "ScalingRate",
+    "IntervalForPhase",
+    "PercentForPhase",
+    "ScalarForPhase",
+    "GetRate",
+    "LogSafetyCheck",
+    "LogAbsoluteValues",
+    "OnValidate"
+   ],
+   "lifecycle": [],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "SOs/SoundData.cs",
+   "module": "SOs",
+   "sub": "",
+   "lines": 11,
+   "types": [
+    "SoundData"
+   ],
+   "methods": [],
+   "lifecycle": [],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "SceneChange/API_Service/SceneTransitionService.cs",
+   "module": "SceneChange",
+   "sub": "API_Service",
+   "lines": 160,
+   "types": [
+    "SceneTransitionService"
+   ],
+   "methods": [
+    "Awake",
+    "LoadMenu",
+    "LoadSpecificScene",
+    "LoadMinigame",
+    "StartTransition",
+    "MenuToMinigameRoutine",
+    "MinigameToMenuRoutine",
+    "OnDestroy"
+   ],
+   "lifecycle": [
+    "Awake",
+    "OnDestroy"
+   ],
+   "signals": {
+    "findObject": 1,
+    "getComponentInUpdate": 0,
+    "coroutines": 1,
+    "tweens": 0,
+    "singleton": true,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "SceneChange/CircleTransitionController.cs",
+   "module": "SceneChange",
+   "sub": "",
+   "lines": 71,
+   "types": [
+    "CircleTransitionController"
+   ],
+   "methods": [
+    "Awake",
+    "SetSizeImmediate",
+    "Close",
+    "Open",
+    "Animate"
+   ],
+   "lifecycle": [
+    "Awake"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "SceneChange/LoadMinigame/MinigameDefinition.cs",
+   "module": "SceneChange",
+   "sub": "LoadMinigame",
+   "lines": 25,
+   "types": [
+    "MinigameDefinition"
+   ],
+   "methods": [],
+   "lifecycle": [],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "SceneChange/LoadingScreenController.cs",
+   "module": "SceneChange",
+   "sub": "",
+   "lines": 201,
+   "types": [
+    "LoadingScreenController",
+    "Payload (struct)"
+   ],
+   "methods": [
+    "Payload",
+    "Awake",
+    "Show",
+    "Hide",
+    "FadeOnly",
+    "ApplyPayload",
+    "StopVideo",
+    "FadeTo",
+    "FadeRoutine",
+    "SetVisibleImmediate"
+   ],
+   "lifecycle": [
+    "Awake"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 1,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "SceneChange/MenuContol/MainMenuController.cs",
+   "module": "SceneChange",
+   "sub": "MenuContol",
+   "lines": 106,
+   "types": [
+    "MainMenuController"
+   ],
+   "methods": [
+    "Start",
+    "OnEnable",
+    "OnDisable",
+    "EnsureSelection",
+    "PlayButton",
+    "ExitButton",
+    "OpenSupportLink",
+    "StartSelectRoutine",
+    "SelectOnEnableRoutine"
+   ],
+   "lifecycle": [
+    "OnEnable",
+    "Start",
+    "OnDisable"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 1,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "SceneChange/MenuInputRouter.cs",
+   "module": "SceneChange",
+   "sub": "",
+   "lines": 130,
+   "types": [
+    "MenuInputRouter",
+    "InputObserver"
+   ],
+   "methods": [
+    "Awake",
+    "OnEnable",
+    "OnDisable",
+    "HandlePress",
+    "ResolveScheme",
+    "InputObserver",
+    "OnNext",
+    "OnError",
+    "OnCompleted"
+   ],
+   "lifecycle": [
+    "Awake",
+    "OnEnable",
+    "OnDisable"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "SceneChange/SessionData.cs",
+   "module": "SceneChange",
+   "sub": "",
+   "lines": 29,
+   "types": [
+    "SessionData"
+   ],
+   "methods": [
+    "Clear"
+   ],
+   "lifecycle": [],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Timer.cs",
+   "module": "(raíz)",
+   "sub": "",
+   "lines": 49,
+   "types": [
+    "Timer"
+   ],
+   "methods": [
+    "OnEnable",
+    "Update"
+   ],
+   "lifecycle": [
+    "OnEnable",
+    "Update"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "UI/AudioSettingsPanel.cs",
+   "module": "UI",
+   "sub": "",
+   "lines": 49,
+   "types": [
+    "AudioSettingsPanel"
+   ],
+   "methods": [
+    "Awake",
+    "OnShown",
+    "RefreshLabels",
+    "Percent",
+    "SetVolume"
+   ],
+   "lifecycle": [
+    "Awake"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "UI/ChickenPortraitStudio.cs",
+   "module": "UI",
+   "sub": "",
+   "lines": 154,
+   "types": [
+    "ChickenPortraitStudio",
+    "Booth"
+   ],
+   "methods": [
+    "PortraitOf",
+    "SetLive",
+    "OnDestroy",
+    "Get",
+    "Build",
+    "RenderTexture",
+    "Clear"
+   ],
+   "lifecycle": [
+    "OnDestroy"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "UI/DisplaySettingsPanel.cs",
+   "module": "UI",
+   "sub": "",
+   "lines": 339,
+   "types": [
+    "DisplaySettingsPanel"
+   ],
+   "methods": [
+    "Awake",
+    "OnShown",
+    "OnCancel",
+    "OnDisable",
+    "Update",
+    "PickSize",
+    "PickRate",
+    "Pick",
+    "Try",
+    "Keep",
+    "Revert",
+    "CloseConfirm",
+    "ShowCountdown",
+    "Refresh",
+    "RefreshResolution",
+    "RefreshWarning",
+    "IndexOf",
+    "Setup",
+    "SetText",
+    "Select",
+    "SubmitPressed"
+   ],
+   "lifecycle": [
+    "Awake",
+    "Update",
+    "OnDisable"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "UI/PlayerNameTag.cs",
+   "module": "UI",
+   "sub": "",
+   "lines": 159,
+   "types": [
+    "PlayerNameTag"
+   ],
+   "methods": [
+    "ResolveColor",
+    "Create",
+    "CreateBackdrop",
+    "FitBackdrop",
+    "SetLabel",
+    "SetColor",
+    "LateUpdate"
+   ],
+   "lifecycle": [
+    "LateUpdate"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "UI/ProgressionUI.cs",
+   "module": "UI",
+   "sub": "",
+   "lines": 115,
+   "types": [
+    "ProgressionUI"
+   ],
+   "methods": [
+    "Start",
+    "OnDestroy",
+    "Update",
+    "HandlePhaseChanged",
+    "HandleRibbonSpawned",
+    "HandleRibbonBroken"
+   ],
+   "lifecycle": [
+    "Start",
+    "Update",
+    "OnDestroy"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 2,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "UI/RoundScoreboard.cs",
+   "module": "UI",
+   "sub": "",
+   "lines": 187,
+   "types": [
+    "RoundScoreboard",
+    "Row"
+   ],
+   "methods": [
+    "Awake",
+    "OnDestroy",
+    "Show",
+    "Hide",
+    "ShowPortrait",
+    "FindStill",
+    "Init",
+    "EnsureEggs"
+   ],
+   "lifecycle": [
+    "Awake",
+    "OnDestroy"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 2,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "UI/SelectionHighlight.cs",
+   "module": "UI",
+   "sub": "",
+   "lines": 93,
+   "types": [
+    "SelectionHighlight"
+   ],
+   "methods": [
+    "OnEnable",
+    "OnDisable",
+    "LateUpdate",
+    "SetRow"
+   ],
+   "lifecycle": [
+    "OnEnable",
+    "LateUpdate",
+    "OnDisable"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 1,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "UI/SettingsPanel.cs",
+   "module": "UI",
+   "sub": "",
+   "lines": 210,
+   "types": [
+    "SettingsPanel",
+    "Tab (struct)"
+   ],
+   "methods": [
+    "Awake",
+    "Open",
+    "Close",
+    "Update",
+    "Show",
+    "LinkNavigation",
+    "SetNav",
+    "TabStep",
+    "CancelPressed",
+    "Select"
+   ],
+   "lifecycle": [
+    "Awake",
+    "Update"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "UI/SettingsRow.cs",
+   "module": "UI",
+   "sub": "",
+   "lines": 29,
+   "types": [
+    "SettingsRow"
+   ],
+   "methods": [
+    "SetFocused"
+   ],
+   "lifecycle": [],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "UI/SettingsSection.cs",
+   "module": "UI",
+   "sub": "",
+   "lines": 31,
+   "types": [
+    "SettingsSection"
+   ],
+   "methods": [
+    "OnShown",
+    "OnCancel"
+   ],
+   "lifecycle": [],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "UI/UIButtonSFX.cs",
+   "module": "UI",
+   "sub": "",
+   "lines": 65,
+   "types": [
+    "UIButtonSFX"
+   ],
+   "methods": [
+    "OnPointerEnter",
+    "OnSelect",
+    "OnDeselect",
+    "OnPointerClick",
+    "OnSubmit"
+   ],
+   "lifecycle": [],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Utility/CursorAutoHide.cs",
+   "module": "Utility",
+   "sub": "",
+   "lines": 40,
+   "types": [
+    "CursorAutoHide"
+   ],
+   "methods": [
+    "Install",
+    "Update"
+   ],
+   "lifecycle": [
+    "Update"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Utility/DebugOverlay.cs",
+   "module": "Utility",
+   "sub": "",
+   "lines": 112,
+   "types": [
+    "DebugOverlay"
+   ],
+   "methods": [
+    "Create",
+    "Update",
+    "TogglePressed",
+    "OnGUI",
+    "GUIStyle"
+   ],
+   "lifecycle": [
+    "Update"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Utility/ItemTestFilter.cs",
+   "module": "Utility",
+   "sub": "",
+   "lines": 193,
+   "types": [
+    "ItemTestFilter",
+    "ItemTestFilterPanel"
+   ],
+   "methods": [
+    "Allows",
+    "Set",
+    "AllowAll",
+    "Save",
+    "FindPool",
+    "CreatePanel",
+    "Update",
+    "OnGUI",
+    "DrawPanel",
+    "DrawReminder",
+    "OnlyThis",
+    "AllowedCount",
+    "EnsureStyles",
+    "GUIStyle"
+   ],
+   "lifecycle": [
+    "Update"
+   ],
+   "signals": {
+    "findObject": 1,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Utility/LerpClass.cs",
+   "module": "Utility",
+   "sub": "",
+   "lines": 74,
+   "types": [
+    "LerpClass"
+   ],
+   "methods": [
+    "LerpClass",
+    "ActivateLerp",
+    "ResetLerpValues",
+    "LerpValues"
+   ],
+   "lifecycle": [],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  },
+  {
+   "file": "Utility/SpriteFlipbook.cs",
+   "module": "Utility",
+   "sub": "",
+   "lines": 124,
+   "types": [
+    "SpriteFlipbook"
+   ],
+   "methods": [
+    "Play",
+    "SpawnOnce",
+    "SpawnSprite",
+    "Stop",
+    "Update",
+    "Show"
+   ],
+   "lifecycle": [
+    "Update"
+   ],
+   "signals": {
+    "findObject": 0,
+    "getComponentInUpdate": 0,
+    "coroutines": 0,
+    "tweens": 0,
+    "singleton": false,
+    "staticEvents": 0,
+    "sendMessage": 0,
+    "physicsQueries": 0
+   }
+  }
+ ],
+ "edges": [
+  {
+   "from": "Camera/CinemachineVerticalRig2D.cs",
+   "to": "Controllers/PlayerController.cs",
+   "weight": 4,
+   "types": [
+    "PlayerController"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Camera/ScreenShake.cs",
+   "to": "Camera/CinemachineVerticalRig2D.cs",
+   "weight": 2,
+   "types": [
+    "CinemachineVerticalRig2D"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Camera/ScreenShake.cs",
+   "to": "Manager/GameManager.cs",
+   "weight": 2,
+   "types": [
+    "GameManager"
+   ],
+   "kinds": [
+    "singleton"
+   ]
+  },
+  {
+   "from": "Controllers/ChickenSkin.cs",
+   "to": "Controllers/PlayerController.cs",
+   "weight": 2,
+   "types": [
+    "PlayerController"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Controllers/ChickenSkin.cs",
+   "to": "Presentation/SimEvents.cs",
+   "weight": 5,
+   "types": [
+    "SimEvents",
+    "SimEventData",
+    "SimEvent"
+   ],
+   "kinds": [
+    "estático",
+    "enum"
+   ]
+  },
+  {
+   "from": "Controllers/ChickenSkin.cs",
+   "to": "Controllers/PlayerAnimController.cs",
+   "weight": 2,
+   "types": [
+    "PlayerAnimController"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Controllers/ChickenSkin.cs",
+   "to": "Lobby/LobbyAnimEventSink.cs",
+   "weight": 2,
+   "types": [
+    "LobbyAnimEventSink"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Controllers/FeatherVFXController.cs",
+   "to": "SOs/FeatherVFXConfigSO.cs",
+   "weight": 5,
+   "types": [
+    "FeatherVFXConfigSO",
+    "EventConfig",
+    "QuantityPreset"
+   ],
+   "kinds": [
+    "referencia"
+   ]
+  },
+  {
+   "from": "Controllers/KickCollider.cs",
+   "to": "Controllers/PlayerController.cs",
+   "weight": 3,
+   "types": [
+    "PlayerController"
+   ],
+   "kinds": [
+    "referencia"
+   ]
+  },
+  {
+   "from": "Controllers/KickCollider.cs",
+   "to": "Items/Moco/MocoPiece.cs",
+   "weight": 1,
+   "types": [
+    "MocoPiece"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Controllers/KickCollider.cs",
+   "to": "Items/SuperKick/SuperKickState.cs",
+   "weight": 2,
+   "types": [
+    "SuperKickState"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Controllers/KickCollider.cs",
+   "to": "Items/MetalChicken/MetalChickenState.cs",
+   "weight": 1,
+   "types": [
+    "MetalChickenState"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Controllers/KickCollider.cs",
+   "to": "Objects/IKickable.cs",
+   "weight": 1,
+   "types": [
+    "IKickable"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Controllers/KickCollider.cs",
+   "to": "Items/Moco/MocoStuckState.cs",
+   "weight": 1,
+   "types": [
+    "MocoStuckState"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Controllers/KickCollider.cs",
+   "to": "Items/HotPotato/HotPotatoState.cs",
+   "weight": 1,
+   "types": [
+    "HotPotatoState"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Controllers/KickCollider.cs",
+   "to": "Objects/IDamageable.cs",
+   "weight": 1,
+   "types": [
+    "IDamageable"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Controllers/KickCollider.cs",
+   "to": "Objects/BlockDamageable.cs",
+   "weight": 1,
+   "types": [
+    "BlockDamageable"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Controllers/KickResponse.cs",
+   "to": "Objects/IKickable.cs",
+   "weight": 1,
+   "types": [
+    "IKickable"
+   ],
+   "kinds": [
+    "implementa"
+   ]
+  },
+  {
+   "from": "Controllers/PlayerAnimController.cs",
+   "to": "Manager/AudioManager.cs",
+   "weight": 2,
+   "types": [
+    "AudioManager"
+   ],
+   "kinds": [
+    "singleton"
+   ]
+  },
+  {
+   "from": "Controllers/PlayerController.cs",
+   "to": "Objects/IKickable.cs",
+   "weight": 1,
+   "types": [
+    "IKickable"
+   ],
+   "kinds": [
+    "implementa"
+   ]
+  },
+  {
+   "from": "Controllers/PlayerController.cs",
+   "to": "SOs/PlatformerValuesSO.cs",
+   "weight": 1,
+   "types": [
+    "PlatformerValuesSO"
+   ],
+   "kinds": [
+    "referencia"
+   ]
+  },
+  {
+   "from": "Controllers/PlayerController.cs",
+   "to": "Controllers/KickCollider.cs",
+   "weight": 1,
+   "types": [
+    "KickCollider"
+   ],
+   "kinds": [
+    "referencia"
+   ]
+  },
+  {
+   "from": "Controllers/PlayerController.cs",
+   "to": "Controllers/PlayerAnimController.cs",
+   "weight": 2,
+   "types": [
+    "PlayerAnimController"
+   ],
+   "kinds": [
+    "referencia"
+   ]
+  },
+  {
+   "from": "Controllers/PlayerController.cs",
+   "to": "Manager/GameManager.cs",
+   "weight": 10,
+   "types": [
+    "GameStatus",
+    "GameManager"
+   ],
+   "kinds": [
+    "enum",
+    "singleton"
+   ]
+  },
+  {
+   "from": "Controllers/PlayerController.cs",
+   "to": "UI/PlayerNameTag.cs",
+   "weight": 5,
+   "types": [
+    "PlayerNameTag"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Controllers/PlayerController.cs",
+   "to": "SOs/MaterialsSO.cs",
+   "weight": 2,
+   "types": [
+    "PlayerMaterial"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Controllers/PlayerController.cs",
+   "to": "Controllers/ChickenSkin.cs",
+   "weight": 7,
+   "types": [
+    "ChickenSkin"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Controllers/PlayerController.cs",
+   "to": "Player/PlayerInputHandler.cs",
+   "weight": 2,
+   "types": [
+    "PlayerInputHandler"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Controllers/PlayerController.cs",
+   "to": "Player/PlayerMovement.cs",
+   "weight": 2,
+   "types": [
+    "PlayerMovement"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Controllers/PlayerController.cs",
+   "to": "Player/PlayerBlockHandler.cs",
+   "weight": 2,
+   "types": [
+    "PlayerBlockHandler"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Controllers/PlayerController.cs",
+   "to": "Player/CluckSystem.cs",
+   "weight": 2,
+   "types": [
+    "CluckSystem"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Controllers/PlayerController.cs",
+   "to": "Controllers/FeatherVFXController.cs",
+   "weight": 6,
+   "types": [
+    "FeatherVFXController"
+   ],
+   "kinds": [
+    "singleton"
+   ]
+  },
+  {
+   "from": "Controllers/PlayerController.cs",
+   "to": "Items/Moco/MocoStuckState.cs",
+   "weight": 3,
+   "types": [
+    "MocoStuckState"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Controllers/PlayerController.cs",
+   "to": "Items/SuperKick/SuperKickState.cs",
+   "weight": 1,
+   "types": [
+    "SuperKickState"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Controllers/PlayerController.cs",
+   "to": "Presentation/SimEvents.cs",
+   "weight": 3,
+   "types": [
+    "SimEvents",
+    "SimEvent"
+   ],
+   "kinds": [
+    "estático",
+    "enum"
+   ]
+  },
+  {
+   "from": "Controllers/PlayerController.cs",
+   "to": "Player/PlayerItemSlot.cs",
+   "weight": 3,
+   "types": [
+    "PlayerItemSlot"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Controllers/PlayerController.cs",
+   "to": "Objects/HoldableItem.cs",
+   "weight": 2,
+   "types": [
+    "HoldableItem"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Controllers/PlayerController.cs",
+   "to": "Manager/PauseManager.cs",
+   "weight": 3,
+   "types": [
+    "PauseManager"
+   ],
+   "kinds": [
+    "singleton"
+   ]
+  },
+  {
+   "from": "Controllers/PlayerController.cs",
+   "to": "Objects/BlockScript.cs",
+   "weight": 1,
+   "types": [
+    "BlockScript"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Controllers/PlayerController.cs",
+   "to": "Manager/AudioManager.cs",
+   "weight": 1,
+   "types": [
+    "AudioManager"
+   ],
+   "kinds": [
+    "singleton"
+   ]
+  },
+  {
+   "from": "Editor/ChickenRigInstaller.cs",
+   "to": "Controllers/ChickenSkin.cs",
+   "weight": 2,
+   "types": [
+    "ChickenSkin"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Editor/ChickenRigInstaller.cs",
+   "to": "Controllers/PlayerController.cs",
+   "weight": 3,
+   "types": [
+    "PlayerController"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Editor/ChickenRigInstaller.cs",
+   "to": "Controllers/PlayerAnimController.cs",
+   "weight": 5,
+   "types": [
+    "PlayerAnimController"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Editor/GameFontApplier.cs",
+   "to": "Editor/MenuPanelBuilderKit.cs",
+   "weight": 1,
+   "types": [
+    "MenuPanelBuilderKit"
+   ],
+   "kinds": [
+    "estático"
+   ]
+  },
+  {
+   "from": "Editor/LevelCleanupTool.cs",
+   "to": "Manager/GameManager.cs",
+   "weight": 3,
+   "types": [
+    "GameManager"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Editor/LevelCleanupTool.cs",
+   "to": "Manager/UIManager.cs",
+   "weight": 3,
+   "types": [
+    "UIManager"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Editor/LevelCleanupTool.cs",
+   "to": "UI/RoundScoreboard.cs",
+   "weight": 2,
+   "types": [
+    "RoundScoreboard"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Editor/LobbySceneBuilder.cs",
+   "to": "Editor/MenuPanelBuilderKit.cs",
+   "weight": 1,
+   "types": [
+    "MenuPanelBuilderKit"
+   ],
+   "kinds": [
+    "estático"
+   ]
+  },
+  {
+   "from": "Editor/LobbySceneBuilder.cs",
+   "to": "SOs/MapCatalogSO.cs",
+   "weight": 5,
+   "types": [
+    "MapCatalogSO"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Editor/LobbySceneBuilder.cs",
+   "to": "Lobby/LobbyRoom.cs",
+   "weight": 6,
+   "types": [
+    "LobbyRoom"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Editor/LobbySceneBuilder.cs",
+   "to": "Lobby/ModeSelectScreen.cs",
+   "weight": 4,
+   "types": [
+    "ModeSelectScreen"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Editor/LobbySceneBuilder.cs",
+   "to": "Lobby/MapSelectScreen.cs",
+   "weight": 4,
+   "types": [
+    "MapSelectScreen"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Editor/LobbySceneBuilder.cs",
+   "to": "Lobby/MatchConfigScreen.cs",
+   "weight": 4,
+   "types": [
+    "MatchConfigScreen"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Editor/LobbySceneBuilder.cs",
+   "to": "Lobby/CoopLobby.cs",
+   "weight": 4,
+   "types": [
+    "CoopLobby"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Editor/LobbySceneBuilder.cs",
+   "to": "Lobby/LobbyFlow.cs",
+   "weight": 2,
+   "types": [
+    "LobbyFlow"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Editor/LobbySceneBuilder.cs",
+   "to": "SOs/MapDefinitionSO.cs",
+   "weight": 5,
+   "types": [
+    "MapDefinitionSO"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Editor/LobbySceneBuilder.cs",
+   "to": "SceneChange/MenuInputRouter.cs",
+   "weight": 1,
+   "types": [
+    "MenuInputRouter"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Editor/LobbySceneBuilder.cs",
+   "to": "Lobby/MapCard.cs",
+   "weight": 4,
+   "types": [
+    "MapCard"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Editor/LobbySceneBuilder.cs",
+   "to": "UI/UIButtonSFX.cs",
+   "weight": 1,
+   "types": [
+    "UIButtonSFX"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Editor/LobbySceneBuilder.cs",
+   "to": "Lobby/OptionGroup.cs",
+   "weight": 2,
+   "types": [
+    "OptionGroup"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Editor/LobbySceneBuilder.cs",
+   "to": "SOs/MaterialsSO.cs",
+   "weight": 1,
+   "types": [
+    "MaterialsSO"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Editor/LobbySceneBuilder.cs",
+   "to": "UI/SelectionHighlight.cs",
+   "weight": 2,
+   "types": [
+    "SelectionHighlight"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Editor/MenuPanelBuilderKit.cs",
+   "to": "UI/UIButtonSFX.cs",
+   "weight": 1,
+   "types": [
+    "UIButtonSFX"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Editor/SettingsPanelBuilder.cs",
+   "to": "Editor/MenuPanelBuilderKit.cs",
+   "weight": 1,
+   "types": [
+    "MenuPanelBuilderKit"
+   ],
+   "kinds": [
+    "estático"
+   ]
+  },
+  {
+   "from": "Editor/SettingsPanelBuilder.cs",
+   "to": "UI/SettingsPanel.cs",
+   "weight": 5,
+   "types": [
+    "Tab",
+    "SettingsPanel"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Editor/SettingsPanelBuilder.cs",
+   "to": "UI/RoundScoreboard.cs",
+   "weight": 4,
+   "types": [
+    "Row"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Editor/SettingsPanelBuilder.cs",
+   "to": "UI/AudioSettingsPanel.cs",
+   "weight": 1,
+   "types": [
+    "AudioSettingsPanel"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Editor/SettingsPanelBuilder.cs",
+   "to": "UI/DisplaySettingsPanel.cs",
+   "weight": 3,
+   "types": [
+    "DisplaySettingsPanel"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Editor/SettingsPanelBuilder.cs",
+   "to": "UI/SelectionHighlight.cs",
+   "weight": 1,
+   "types": [
+    "SelectionHighlight"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Editor/SettingsPanelBuilder.cs",
+   "to": "UI/SettingsSection.cs",
+   "weight": 2,
+   "types": [
+    "SettingsSection"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Editor/SettingsPanelBuilder.cs",
+   "to": "UI/SettingsRow.cs",
+   "weight": 1,
+   "types": [
+    "SettingsRow"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Items/Anvil/AnvilFall.cs",
+   "to": "Items/Anvil/AnvilZone.cs",
+   "weight": 2,
+   "types": [
+    "AnvilZone"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Items/Anvil/AnvilFall.cs",
+   "to": "Presentation/SimEvents.cs",
+   "weight": 6,
+   "types": [
+    "SimEvents",
+    "SimEvent"
+   ],
+   "kinds": [
+    "estático",
+    "enum"
+   ]
+  },
+  {
+   "from": "Items/Anvil/AnvilFall.cs",
+   "to": "Camera/GameplayCamera.cs",
+   "weight": 2,
+   "types": [
+    "GameplayCamera"
+   ],
+   "kinds": [
+    "estático"
+   ]
+  },
+  {
+   "from": "Items/Anvil/AnvilFall.cs",
+   "to": "Manager/GameManager.cs",
+   "weight": 2,
+   "types": [
+    "GameManager"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Items/Anvil/AnvilFall.cs",
+   "to": "Objects/ItemCapsule.cs",
+   "weight": 2,
+   "types": [
+    "ItemCapsule"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Items/Anvil/AnvilFall.cs",
+   "to": "Items/Tire/Tire.cs",
+   "weight": 2,
+   "types": [
+    "Tire"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Items/Anvil/AnvilFall.cs",
+   "to": "Items/Bomb/BombItem.cs",
+   "weight": 2,
+   "types": [
+    "BombItem"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Items/Anvil/AnvilFall.cs",
+   "to": "Objects/BlockDamageable.cs",
+   "weight": 1,
+   "types": [
+    "BlockDamageable"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Items/Anvil/AnvilFall.cs",
+   "to": "Controllers/PlayerController.cs",
+   "weight": 1,
+   "types": [
+    "PlayerController"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Items/Anvil/AnvilFall.cs",
+   "to": "Items/Throwing/ExplosionBlast.cs",
+   "weight": 1,
+   "types": [
+    "ExplosionBlast"
+   ],
+   "kinds": [
+    "estático"
+   ]
+  },
+  {
+   "from": "Items/Anvil/AnvilPickup.cs",
+   "to": "Objects/IInstantItem.cs",
+   "weight": 1,
+   "types": [
+    "IInstantItem"
+   ],
+   "kinds": [
+    "implementa"
+   ]
+  },
+  {
+   "from": "Items/Anvil/AnvilPickup.cs",
+   "to": "Items/Anvil/AnvilZone.cs",
+   "weight": 2,
+   "types": [
+    "AnvilZone"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Items/Anvil/AnvilPickup.cs",
+   "to": "Controllers/PlayerController.cs",
+   "weight": 1,
+   "types": [
+    "PlayerController"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Items/Anvil/AnvilPickup.cs",
+   "to": "Camera/GameplayCamera.cs",
+   "weight": 1,
+   "types": [
+    "GameplayCamera"
+   ],
+   "kinds": [
+    "estático"
+   ]
+  },
+  {
+   "from": "Items/Anvil/AnvilPickup.cs",
+   "to": "Manager/GameManager.cs",
+   "weight": 1,
+   "types": [
+    "GameManager"
+   ],
+   "kinds": [
+    "singleton"
+   ]
+  },
+  {
+   "from": "Items/Anvil/AnvilPickup.cs",
+   "to": "Items/Anvil/AnvilFall.cs",
+   "weight": 1,
+   "types": [
+    "AnvilFall"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Items/Anvil/AnvilZone.cs",
+   "to": "Camera/GameplayCamera.cs",
+   "weight": 1,
+   "types": [
+    "GameplayCamera"
+   ],
+   "kinds": [
+    "estático"
+   ]
+  },
+  {
+   "from": "Items/Bomb/BombItem.cs",
+   "to": "Items/Throwing/ThrowableItem.cs",
+   "weight": 1,
+   "types": [
+    "ThrowableItem"
+   ],
+   "kinds": [
+    "hereda"
+   ]
+  },
+  {
+   "from": "Items/Bomb/BombItem.cs",
+   "to": "Controllers/KickResponse.cs",
+   "weight": 1,
+   "types": [
+    "KickResponse"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Items/Bomb/BombItem.cs",
+   "to": "Camera/GameplayCamera.cs",
+   "weight": 1,
+   "types": [
+    "GameplayCamera"
+   ],
+   "kinds": [
+    "estático"
+   ]
+  },
+  {
+   "from": "Items/Bomb/BombItem.cs",
+   "to": "Controllers/PlayerController.cs",
+   "weight": 2,
+   "types": [
+    "PlayerController"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Items/Bomb/BombItem.cs",
+   "to": "Items/Tire/Tire.cs",
+   "weight": 1,
+   "types": [
+    "Tire"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Items/Bomb/BombItem.cs",
+   "to": "Presentation/SimEvents.cs",
+   "weight": 8,
+   "types": [
+    "SimEvents",
+    "SimEvent"
+   ],
+   "kinds": [
+    "estático",
+    "enum"
+   ]
+  },
+  {
+   "from": "Items/Bomb/BombItem.cs",
+   "to": "Camera/ScreenShake.cs",
+   "weight": 1,
+   "types": [
+    "ScreenShake"
+   ],
+   "kinds": [
+    "estático"
+   ]
+  },
+  {
+   "from": "Items/Bomb/BombItem.cs",
+   "to": "Items/Throwing/ExplosionBlast.cs",
+   "weight": 2,
+   "types": [
+    "ExplosionBlast"
+   ],
+   "kinds": [
+    "estático"
+   ]
+  },
+  {
+   "from": "Items/Bomb/BombItem.cs",
+   "to": "Objects/BlockDamageable.cs",
+   "weight": 1,
+   "types": [
+    "BlockDamageable"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Items/Bomb/BombItem.cs",
+   "to": "Manager/GameManager.cs",
+   "weight": 2,
+   "types": [
+    "GameManager"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Items/DoubleJump/DoubleJumpPickup.cs",
+   "to": "Objects/IInstantItem.cs",
+   "weight": 1,
+   "types": [
+    "IInstantItem"
+   ],
+   "kinds": [
+    "implementa"
+   ]
+  },
+  {
+   "from": "Items/DoubleJump/DoubleJumpPickup.cs",
+   "to": "Controllers/PlayerController.cs",
+   "weight": 1,
+   "types": [
+    "PlayerController"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Items/DoubleJump/DoubleJumpPickup.cs",
+   "to": "Items/DoubleJump/DoubleJumpState.cs",
+   "weight": 2,
+   "types": [
+    "DoubleJumpState"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Items/DoubleJump/DoubleJumpState.cs",
+   "to": "Items/PlayerItemState.cs",
+   "weight": 1,
+   "types": [
+    "PlayerItemState"
+   ],
+   "kinds": [
+    "hereda"
+   ]
+  },
+  {
+   "from": "Items/HorizontalSpawner.cs",
+   "to": "Manager/GameManager.cs",
+   "weight": 6,
+   "types": [
+    "GameManager"
+   ],
+   "kinds": [
+    "singleton"
+   ]
+  },
+  {
+   "from": "Items/HotPotato/HotPotatoPickup.cs",
+   "to": "Objects/IInstantItem.cs",
+   "weight": 1,
+   "types": [
+    "IInstantItem"
+   ],
+   "kinds": [
+    "implementa"
+   ]
+  },
+  {
+   "from": "Items/HotPotato/HotPotatoPickup.cs",
+   "to": "Items/HotPotato/HotPotatoVisual.cs",
+   "weight": 1,
+   "types": [
+    "HotPotatoVisual"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Items/HotPotato/HotPotatoPickup.cs",
+   "to": "Controllers/PlayerController.cs",
+   "weight": 1,
+   "types": [
+    "PlayerController"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Items/HotPotato/HotPotatoPickup.cs",
+   "to": "Items/HotPotato/HotPotatoState.cs",
+   "weight": 2,
+   "types": [
+    "HotPotatoState"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Items/HotPotato/HotPotatoState.cs",
+   "to": "Items/PlayerItemState.cs",
+   "weight": 1,
+   "types": [
+    "PlayerItemState"
+   ],
+   "kinds": [
+    "hereda"
+   ]
+  },
+  {
+   "from": "Items/HotPotato/HotPotatoState.cs",
+   "to": "Items/HotPotato/HotPotatoVisual.cs",
+   "weight": 10,
+   "types": [
+    "HotPotatoVisual"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Items/HotPotato/HotPotatoState.cs",
+   "to": "Items/Throwing/ExplosionBlast.cs",
+   "weight": 2,
+   "types": [
+    "ExplosionBlast"
+   ],
+   "kinds": [
+    "estático"
+   ]
+  },
+  {
+   "from": "Items/HotPotato/HotPotatoState.cs",
+   "to": "Controllers/PlayerController.cs",
+   "weight": 3,
+   "types": [
+    "PlayerController"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Items/HotPotato/HotPotatoState.cs",
+   "to": "Presentation/SimEvents.cs",
+   "weight": 2,
+   "types": [
+    "SimEvents",
+    "SimEvent"
+   ],
+   "kinds": [
+    "estático",
+    "enum"
+   ]
+  },
+  {
+   "from": "Items/HotPotato/HotPotatoState.cs",
+   "to": "Objects/BlockDamageable.cs",
+   "weight": 1,
+   "types": [
+    "BlockDamageable"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Items/HotPotato/HotPotatoVisual.cs",
+   "to": "Camera/ScreenShake.cs",
+   "weight": 1,
+   "types": [
+    "ScreenShake"
+   ],
+   "kinds": [
+    "estático"
+   ]
+  },
+  {
+   "from": "Items/MetalChicken/MetalChickenPickup.cs",
+   "to": "Objects/IInstantItem.cs",
+   "weight": 1,
+   "types": [
+    "IInstantItem"
+   ],
+   "kinds": [
+    "implementa"
+   ]
+  },
+  {
+   "from": "Items/MetalChicken/MetalChickenPickup.cs",
+   "to": "Controllers/PlayerController.cs",
+   "weight": 1,
+   "types": [
+    "PlayerController"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Items/MetalChicken/MetalChickenPickup.cs",
+   "to": "Items/MetalChicken/MetalChickenState.cs",
+   "weight": 2,
+   "types": [
+    "MetalChickenState"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Items/MetalChicken/MetalChickenState.cs",
+   "to": "Items/PlayerItemState.cs",
+   "weight": 1,
+   "types": [
+    "PlayerItemState"
+   ],
+   "kinds": [
+    "hereda"
+   ]
+  },
+  {
+   "from": "Items/MetalChicken/MetalChickenState.cs",
+   "to": "Controllers/ChickenSkin.cs",
+   "weight": 3,
+   "types": [
+    "ChickenSkin"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Items/Moco/MocoPiece.cs",
+   "to": "Controllers/PlayerController.cs",
+   "weight": 5,
+   "types": [
+    "PlayerController"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Items/Moco/MocoPiece.cs",
+   "to": "Objects/BlockDamageable.cs",
+   "weight": 2,
+   "types": [
+    "BlockDamageable"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Items/Moco/MocoPiece.cs",
+   "to": "Utility/SpriteFlipbook.cs",
+   "weight": 1,
+   "types": [
+    "SpriteFlipbook"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Items/Moco/MocoPiece.cs",
+   "to": "Items/Moco/MocoStuckState.cs",
+   "weight": 1,
+   "types": [
+    "MocoStuckState"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Items/Moco/MocoProjectile.cs",
+   "to": "Items/Throwing/ThrowableItem.cs",
+   "weight": 1,
+   "types": [
+    "ThrowableItem"
+   ],
+   "kinds": [
+    "hereda"
+   ]
+  },
+  {
+   "from": "Items/Moco/MocoProjectile.cs",
+   "to": "Controllers/KickResponse.cs",
+   "weight": 1,
+   "types": [
+    "KickResponse"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Items/Moco/MocoProjectile.cs",
+   "to": "Camera/GameplayCamera.cs",
+   "weight": 1,
+   "types": [
+    "GameplayCamera"
+   ],
+   "kinds": [
+    "estático"
+   ]
+  },
+  {
+   "from": "Items/Moco/MocoProjectile.cs",
+   "to": "Controllers/PlayerController.cs",
+   "weight": 2,
+   "types": [
+    "PlayerController"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Items/Moco/MocoProjectile.cs",
+   "to": "Objects/BlockScript.cs",
+   "weight": 3,
+   "types": [
+    "BlockScript"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Items/Moco/MocoProjectile.cs",
+   "to": "Items/Moco/MocoPiece.cs",
+   "weight": 2,
+   "types": [
+    "MocoPiece"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Items/Moco/MocoProjectile.cs",
+   "to": "Items/Moco/MocoStuckState.cs",
+   "weight": 2,
+   "types": [
+    "MocoStuckState"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Items/Moco/MocoStuckState.cs",
+   "to": "Items/PlayerItemState.cs",
+   "weight": 1,
+   "types": [
+    "PlayerItemState"
+   ],
+   "kinds": [
+    "hereda"
+   ]
+  },
+  {
+   "from": "Items/PlayerItemState.cs",
+   "to": "Controllers/PlayerController.cs",
+   "weight": 2,
+   "types": [
+    "PlayerController"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Items/PlayerItemState.cs",
+   "to": "Player/PlayerMovement.cs",
+   "weight": 2,
+   "types": [
+    "PlayerMovement"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Items/Pow/PowPickup.cs",
+   "to": "Objects/HoldableItem.cs",
+   "weight": 1,
+   "types": [
+    "HoldableItem"
+   ],
+   "kinds": [
+    "hereda"
+   ]
+  },
+  {
+   "from": "Items/Pow/PowPickup.cs",
+   "to": "Items/Pow/PowSequence.cs",
+   "weight": 1,
+   "types": [
+    "PowSequence"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Items/Pow/PowSequence.cs",
+   "to": "Manager/GameManager.cs",
+   "weight": 2,
+   "types": [
+    "GameManager"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Items/Pow/PowSequence.cs",
+   "to": "Presentation/SimEvents.cs",
+   "weight": 4,
+   "types": [
+    "SimEvents",
+    "SimEvent"
+   ],
+   "kinds": [
+    "estático",
+    "enum"
+   ]
+  },
+  {
+   "from": "Items/Pow/PowSequence.cs",
+   "to": "Camera/ScreenShake.cs",
+   "weight": 1,
+   "types": [
+    "ScreenShake"
+   ],
+   "kinds": [
+    "estático"
+   ]
+  },
+  {
+   "from": "Items/Pow/PowSequence.cs",
+   "to": "Controllers/PlayerController.cs",
+   "weight": 2,
+   "types": [
+    "PlayerController"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Items/Pow/PowSequence.cs",
+   "to": "Items/Pow/StunState.cs",
+   "weight": 2,
+   "types": [
+    "StunState"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Items/Pow/PowSequence.cs",
+   "to": "Controllers/FeatherVFXController.cs",
+   "weight": 1,
+   "types": [
+    "FeatherVFXController"
+   ],
+   "kinds": [
+    "singleton"
+   ]
+  },
+  {
+   "from": "Items/Pow/StunState.cs",
+   "to": "Items/PlayerItemState.cs",
+   "weight": 1,
+   "types": [
+    "PlayerItemState"
+   ],
+   "kinds": [
+    "hereda"
+   ]
+  },
+  {
+   "from": "Items/Pow/StunState.cs",
+   "to": "Controllers/PlayerAnimController.cs",
+   "weight": 2,
+   "types": [
+    "PlayerAnimController"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Items/SuperKick/SuperKickPickup.cs",
+   "to": "Objects/IInstantItem.cs",
+   "weight": 1,
+   "types": [
+    "IInstantItem"
+   ],
+   "kinds": [
+    "implementa"
+   ]
+  },
+  {
+   "from": "Items/SuperKick/SuperKickPickup.cs",
+   "to": "Controllers/PlayerController.cs",
+   "weight": 1,
+   "types": [
+    "PlayerController"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Items/SuperKick/SuperKickPickup.cs",
+   "to": "Items/SuperKick/SuperKickState.cs",
+   "weight": 2,
+   "types": [
+    "SuperKickState"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Items/SuperKick/SuperKickState.cs",
+   "to": "Items/PlayerItemState.cs",
+   "weight": 1,
+   "types": [
+    "PlayerItemState"
+   ],
+   "kinds": [
+    "hereda"
+   ]
+  },
+  {
+   "from": "Items/Teleport/TeleportPickup.cs",
+   "to": "Objects/HoldableItem.cs",
+   "weight": 1,
+   "types": [
+    "HoldableItem"
+   ],
+   "kinds": [
+    "hereda"
+   ]
+  },
+  {
+   "from": "Items/Teleport/TeleportPickup.cs",
+   "to": "Controllers/PlayerController.cs",
+   "weight": 9,
+   "types": [
+    "PlayerController"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Items/Teleport/TeleportPickup.cs",
+   "to": "Presentation/SimEvents.cs",
+   "weight": 2,
+   "types": [
+    "SimEvents",
+    "SimEvent"
+   ],
+   "kinds": [
+    "estático",
+    "enum"
+   ]
+  },
+  {
+   "from": "Items/Teleport/TeleportPickup.cs",
+   "to": "Items/Teleport/TeleportState.cs",
+   "weight": 2,
+   "types": [
+    "TeleportState"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Items/Teleport/TeleportPickup.cs",
+   "to": "Utility/SpriteFlipbook.cs",
+   "weight": 3,
+   "types": [
+    "SpriteFlipbook"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Items/Teleport/TeleportPickup.cs",
+   "to": "Camera/ScreenShake.cs",
+   "weight": 1,
+   "types": [
+    "ScreenShake"
+   ],
+   "kinds": [
+    "estático"
+   ]
+  },
+  {
+   "from": "Items/Teleport/TeleportState.cs",
+   "to": "Items/PlayerItemState.cs",
+   "weight": 1,
+   "types": [
+    "PlayerItemState"
+   ],
+   "kinds": [
+    "hereda"
+   ]
+  },
+  {
+   "from": "Items/Throwing/ExplosionBlast.cs",
+   "to": "Objects/ItemCapsule.cs",
+   "weight": 2,
+   "types": [
+    "ItemCapsule"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Items/Throwing/ExplosionBlast.cs",
+   "to": "Items/Tire/Tire.cs",
+   "weight": 2,
+   "types": [
+    "Tire"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Items/Throwing/ExplosionBlast.cs",
+   "to": "Items/Bomb/BombItem.cs",
+   "weight": 2,
+   "types": [
+    "BombItem"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Items/Throwing/ExplosionBlast.cs",
+   "to": "Controllers/PlayerController.cs",
+   "weight": 1,
+   "types": [
+    "PlayerController"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Items/Throwing/ExplosionBlast.cs",
+   "to": "Items/MetalChicken/MetalChickenState.cs",
+   "weight": 1,
+   "types": [
+    "MetalChickenState"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Items/Throwing/ThrowableItem.cs",
+   "to": "Objects/HoldableItem.cs",
+   "weight": 1,
+   "types": [
+    "HoldableItem"
+   ],
+   "kinds": [
+    "hereda"
+   ]
+  },
+  {
+   "from": "Items/Tire/Tire.cs",
+   "to": "Items/Throwing/ThrowableItem.cs",
+   "weight": 1,
+   "types": [
+    "ThrowableItem"
+   ],
+   "kinds": [
+    "hereda"
+   ]
+  },
+  {
+   "from": "Items/Tire/Tire.cs",
+   "to": "Controllers/KickResponse.cs",
+   "weight": 1,
+   "types": [
+    "KickResponse"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Items/Tire/Tire.cs",
+   "to": "Controllers/PlayerController.cs",
+   "weight": 3,
+   "types": [
+    "PlayerController"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Items/Tire/Tire.cs",
+   "to": "Presentation/SimEvents.cs",
+   "weight": 2,
+   "types": [
+    "SimEvents",
+    "SimEvent"
+   ],
+   "kinds": [
+    "estático",
+    "enum"
+   ]
+  },
+  {
+   "from": "Lobby/CoopLobby.cs",
+   "to": "Lobby/LobbyScreen.cs",
+   "weight": 1,
+   "types": [
+    "LobbyScreen"
+   ],
+   "kinds": [
+    "hereda"
+   ]
+  },
+  {
+   "from": "Lobby/CoopLobby.cs",
+   "to": "Lobby/LobbyRoom.cs",
+   "weight": 2,
+   "types": [
+    "LobbyRoom"
+   ],
+   "kinds": [
+    "referencia"
+   ]
+  },
+  {
+   "from": "Lobby/CoopLobby.cs",
+   "to": "Match/MatchSetup.cs",
+   "weight": 7,
+   "types": [
+    "MatchSetup",
+    "LobbySeat"
+   ],
+   "kinds": [
+    "estático",
+    "referencia"
+   ]
+  },
+  {
+   "from": "Lobby/CoopLobby.cs",
+   "to": "SOs/MaterialsSO.cs",
+   "weight": 2,
+   "types": [
+    "MaterialsSO",
+    "PlayerMaterial"
+   ],
+   "kinds": [
+    "referencia"
+   ]
+  },
+  {
+   "from": "Lobby/CoopLobby.cs",
+   "to": "SceneChange/SessionData.cs",
+   "weight": 4,
+   "types": [
+    "SessionData"
+   ],
+   "kinds": [
+    "estático"
+   ]
+  },
+  {
+   "from": "Lobby/CoopLobby.cs",
+   "to": "Controllers/ChickenSkin.cs",
+   "weight": 4,
+   "types": [
+    "ChickenSkin"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Lobby/CoopLobby.cs",
+   "to": "Controllers/PlayerController.cs",
+   "weight": 1,
+   "types": [
+    "PlayerController"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Lobby/CoopLobby.cs",
+   "to": "UI/PlayerNameTag.cs",
+   "weight": 1,
+   "types": [
+    "PlayerNameTag"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Lobby/CoopLobby.cs",
+   "to": "Lobby/LobbyAnimEventSink.cs",
+   "weight": 1,
+   "types": [
+    "LobbyAnimEventSink"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Lobby/LobbyFlow.cs",
+   "to": "Lobby/ModeSelectScreen.cs",
+   "weight": 1,
+   "types": [
+    "ModeSelectScreen"
+   ],
+   "kinds": [
+    "referencia"
+   ]
+  },
+  {
+   "from": "Lobby/LobbyFlow.cs",
+   "to": "Lobby/MapSelectScreen.cs",
+   "weight": 1,
+   "types": [
+    "MapSelectScreen"
+   ],
+   "kinds": [
+    "referencia"
+   ]
+  },
+  {
+   "from": "Lobby/LobbyFlow.cs",
+   "to": "Lobby/MatchConfigScreen.cs",
+   "weight": 1,
+   "types": [
+    "MatchConfigScreen"
+   ],
+   "kinds": [
+    "referencia"
+   ]
+  },
+  {
+   "from": "Lobby/LobbyFlow.cs",
+   "to": "Lobby/CoopLobby.cs",
+   "weight": 1,
+   "types": [
+    "CoopLobby"
+   ],
+   "kinds": [
+    "referencia"
+   ]
+  },
+  {
+   "from": "Lobby/LobbyFlow.cs",
+   "to": "Lobby/LobbyScreen.cs",
+   "weight": 4,
+   "types": [
+    "LobbyScreen"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Lobby/LobbyFlow.cs",
+   "to": "Match/MatchSetup.cs",
+   "weight": 7,
+   "types": [
+    "MatchSetup",
+    "LobbySeat"
+   ],
+   "kinds": [
+    "estático"
+   ]
+  },
+  {
+   "from": "Lobby/LobbyFlow.cs",
+   "to": "SceneChange/API_Service/SceneTransitionService.cs",
+   "weight": 2,
+   "types": [
+    "SceneTransitionService"
+   ],
+   "kinds": [
+    "singleton"
+   ]
+  },
+  {
+   "from": "Lobby/LobbyScreen.cs",
+   "to": "Manager/AudioManager.cs",
+   "weight": 2,
+   "types": [
+    "AudioManager"
+   ],
+   "kinds": [
+    "singleton"
+   ]
+  },
+  {
+   "from": "Lobby/LockedFeedback.cs",
+   "to": "Manager/AudioManager.cs",
+   "weight": 2,
+   "types": [
+    "AudioManager"
+   ],
+   "kinds": [
+    "singleton"
+   ]
+  },
+  {
+   "from": "Lobby/MapCard.cs",
+   "to": "SOs/MapDefinitionSO.cs",
+   "weight": 2,
+   "types": [
+    "MapDefinitionSO"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Lobby/MapSelectScreen.cs",
+   "to": "Lobby/LobbyScreen.cs",
+   "weight": 1,
+   "types": [
+    "LobbyScreen"
+   ],
+   "kinds": [
+    "hereda"
+   ]
+  },
+  {
+   "from": "Lobby/MapSelectScreen.cs",
+   "to": "SOs/MapCatalogSO.cs",
+   "weight": 1,
+   "types": [
+    "MapCatalogSO"
+   ],
+   "kinds": [
+    "referencia"
+   ]
+  },
+  {
+   "from": "Lobby/MapSelectScreen.cs",
+   "to": "Lobby/MapCard.cs",
+   "weight": 6,
+   "types": [
+    "MapCard"
+   ],
+   "kinds": [
+    "referencia"
+   ]
+  },
+  {
+   "from": "Lobby/MapSelectScreen.cs",
+   "to": "SOs/MapDefinitionSO.cs",
+   "weight": 3,
+   "types": [
+    "MapDefinitionSO"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Lobby/MapSelectScreen.cs",
+   "to": "Match/MatchSetup.cs",
+   "weight": 1,
+   "types": [
+    "MatchSetup"
+   ],
+   "kinds": [
+    "estático"
+   ]
+  },
+  {
+   "from": "Lobby/MapSelectScreen.cs",
+   "to": "Lobby/LockedFeedback.cs",
+   "weight": 1,
+   "types": [
+    "LockedFeedback"
+   ],
+   "kinds": [
+    "estático"
+   ]
+  },
+  {
+   "from": "Lobby/MatchConfigScreen.cs",
+   "to": "Lobby/LobbyScreen.cs",
+   "weight": 1,
+   "types": [
+    "LobbyScreen"
+   ],
+   "kinds": [
+    "hereda"
+   ]
+  },
+  {
+   "from": "Lobby/MatchConfigScreen.cs",
+   "to": "Lobby/OptionGroup.cs",
+   "weight": 1,
+   "types": [
+    "OptionGroup"
+   ],
+   "kinds": [
+    "referencia"
+   ]
+  },
+  {
+   "from": "Lobby/MatchConfigScreen.cs",
+   "to": "Match/MatchSetup.cs",
+   "weight": 6,
+   "types": [
+    "MatchSetup"
+   ],
+   "kinds": [
+    "estático"
+   ]
+  },
+  {
+   "from": "Lobby/ModeSelectScreen.cs",
+   "to": "Lobby/LobbyScreen.cs",
+   "weight": 1,
+   "types": [
+    "LobbyScreen"
+   ],
+   "kinds": [
+    "hereda"
+   ]
+  },
+  {
+   "from": "Lobby/ModeSelectScreen.cs",
+   "to": "Match/MatchSetup.cs",
+   "weight": 4,
+   "types": [
+    "MatchMode"
+   ],
+   "kinds": [
+    "enum"
+   ]
+  },
+  {
+   "from": "Lobby/ModeSelectScreen.cs",
+   "to": "Lobby/LockedFeedback.cs",
+   "weight": 1,
+   "types": [
+    "LockedFeedback"
+   ],
+   "kinds": [
+    "estático"
+   ]
+  },
+  {
+   "from": "Manager/AudioManager.cs",
+   "to": "SOs/AudioEventTableSO.cs",
+   "weight": 9,
+   "types": [
+    "AudioEventTableSO",
+    "Binding"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Manager/AudioManager.cs",
+   "to": "Camera/GameplayCamera.cs",
+   "weight": 1,
+   "types": [
+    "GameplayCamera"
+   ],
+   "kinds": [
+    "estático"
+   ]
+  },
+  {
+   "from": "Manager/GameManager.cs",
+   "to": "Manager/PoolingManager.cs",
+   "weight": 1,
+   "types": [
+    "PoolingManager"
+   ],
+   "kinds": [
+    "referencia"
+   ]
+  },
+  {
+   "from": "Manager/GameManager.cs",
+   "to": "Manager/PlayersManager.cs",
+   "weight": 1,
+   "types": [
+    "PlayersManager"
+   ],
+   "kinds": [
+    "referencia"
+   ]
+  },
+  {
+   "from": "Manager/GameManager.cs",
+   "to": "Manager/UIManager.cs",
+   "weight": 1,
+   "types": [
+    "UIManager"
+   ],
+   "kinds": [
+    "referencia"
+   ]
+  },
+  {
+   "from": "Manager/GameManager.cs",
+   "to": "UI/RoundScoreboard.cs",
+   "weight": 2,
+   "types": [
+    "RoundScoreboard"
+   ],
+   "kinds": [
+    "referencia"
+   ]
+  },
+  {
+   "from": "Manager/GameManager.cs",
+   "to": "Camera/CinemachineVerticalRig2D.cs",
+   "weight": 1,
+   "types": [
+    "CinemachineVerticalRig2D"
+   ],
+   "kinds": [
+    "referencia"
+   ]
+  },
+  {
+   "from": "Manager/GameManager.cs",
+   "to": "Progression/ProgressionManager.cs",
+   "weight": 2,
+   "types": [
+    "ProgressionManager"
+   ],
+   "kinds": [
+    "referencia"
+   ]
+  },
+  {
+   "from": "Manager/GameManager.cs",
+   "to": "Controllers/PlayerController.cs",
+   "weight": 16,
+   "types": [
+    "PlayerController"
+   ],
+   "kinds": [
+    "referencia"
+   ]
+  },
+  {
+   "from": "Manager/GameManager.cs",
+   "to": "Items/PlayerItemState.cs",
+   "weight": 3,
+   "types": [
+    "PlayerItemState"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Manager/GameManager.cs",
+   "to": "Manager/AudioManager.cs",
+   "weight": 4,
+   "types": [
+    "AudioManager"
+   ],
+   "kinds": [
+    "singleton"
+   ]
+  },
+  {
+   "from": "Manager/GameManager.cs",
+   "to": "SOs/ProgressionValuesSO.cs",
+   "weight": 1,
+   "types": [
+    "ProgressionValuesSO"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Manager/GameManager.cs",
+   "to": "Progression/ProgressionVar.cs",
+   "weight": 1,
+   "types": [
+    "ProgressionVar"
+   ],
+   "kinds": [
+    "enum"
+   ]
+  },
+  {
+   "from": "Manager/GameManager.cs",
+   "to": "Match/MatchSetup.cs",
+   "weight": 2,
+   "types": [
+    "MatchSetup"
+   ],
+   "kinds": [
+    "estático"
+   ]
+  },
+  {
+   "from": "Manager/GameManager.cs",
+   "to": "SOs/MaterialsSO.cs",
+   "weight": 1,
+   "types": [
+    "PlayerMaterial"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Manager/GameManager.cs",
+   "to": "Presentation/SimEvents.cs",
+   "weight": 4,
+   "types": [
+    "SimEvents",
+    "SimEvent"
+   ],
+   "kinds": [
+    "estático",
+    "enum"
+   ]
+  },
+  {
+   "from": "Manager/GameManager.cs",
+   "to": "Items/HotPotato/HotPotatoState.cs",
+   "weight": 1,
+   "types": [
+    "HotPotatoState"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Manager/GameManager.cs",
+   "to": "Controllers/FeatherVFXController.cs",
+   "weight": 1,
+   "types": [
+    "FeatherVFXController"
+   ],
+   "kinds": [
+    "singleton"
+   ]
+  },
+  {
+   "from": "Manager/GameManager.cs",
+   "to": "SceneChange/API_Service/SceneTransitionService.cs",
+   "weight": 2,
+   "types": [
+    "SceneTransitionService"
+   ],
+   "kinds": [
+    "singleton"
+   ]
+  },
+  {
+   "from": "Manager/PauseManager.cs",
+   "to": "Controllers/PlayerController.cs",
+   "weight": 2,
+   "types": [
+    "PlayerController"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Manager/PauseManager.cs",
+   "to": "Manager/AudioManager.cs",
+   "weight": 5,
+   "types": [
+    "AudioManager"
+   ],
+   "kinds": [
+    "singleton"
+   ]
+  },
+  {
+   "from": "Manager/PauseManager.cs",
+   "to": "SceneChange/API_Service/SceneTransitionService.cs",
+   "weight": 2,
+   "types": [
+    "SceneTransitionService"
+   ],
+   "kinds": [
+    "singleton"
+   ]
+  },
+  {
+   "from": "Manager/PlayersManager.cs",
+   "to": "SOs/MaterialsSO.cs",
+   "weight": 1,
+   "types": [
+    "MaterialsSO"
+   ],
+   "kinds": [
+    "referencia"
+   ]
+  },
+  {
+   "from": "Manager/PlayersManager.cs",
+   "to": "Match/MatchSetup.cs",
+   "weight": 4,
+   "types": [
+    "MatchSetup",
+    "LobbySeat"
+   ],
+   "kinds": [
+    "estático"
+   ]
+  },
+  {
+   "from": "Manager/PlayersManager.cs",
+   "to": "Lobby/CoopLobby.cs",
+   "weight": 2,
+   "types": [
+    "Seat"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Manager/PlayersManager.cs",
+   "to": "SceneChange/API_Service/SceneTransitionService.cs",
+   "weight": 2,
+   "types": [
+    "SceneTransitionService"
+   ],
+   "kinds": [
+    "singleton"
+   ]
+  },
+  {
+   "from": "Manager/PlayersManager.cs",
+   "to": "Manager/GameManager.cs",
+   "weight": 2,
+   "types": [
+    "GameManager"
+   ],
+   "kinds": [
+    "singleton"
+   ]
+  },
+  {
+   "from": "Manager/PlayersManager.cs",
+   "to": "Controllers/PlayerController.cs",
+   "weight": 2,
+   "types": [
+    "PlayerController"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Manager/PoolingManager.cs",
+   "to": "SOs/BlocksValuesSO.cs",
+   "weight": 1,
+   "types": [
+    "BlocksValuesSO"
+   ],
+   "kinds": [
+    "referencia"
+   ]
+  },
+  {
+   "from": "Manager/PoolingManager.cs",
+   "to": "SOs/BlocksPoolSO.cs",
+   "weight": 6,
+   "types": [
+    "BlocksPoolSO",
+    "BlockData"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Manager/PoolingManager.cs",
+   "to": "SOs/ItemsPoolSO.cs",
+   "weight": 1,
+   "types": [
+    "ItemsPoolSO"
+   ],
+   "kinds": [
+    "referencia"
+   ]
+  },
+  {
+   "from": "Manager/PoolingManager.cs",
+   "to": "Progression/ProgressionManager.cs",
+   "weight": 1,
+   "types": [
+    "ProgressionManager"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Manager/PoolingManager.cs",
+   "to": "Progression/ProgressionVar.cs",
+   "weight": 1,
+   "types": [
+    "ProgressionVar"
+   ],
+   "kinds": [
+    "enum"
+   ]
+  },
+  {
+   "from": "Manager/UIManager.cs",
+   "to": "Manager/AudioManager.cs",
+   "weight": 1,
+   "types": [
+    "AudioManager"
+   ],
+   "kinds": [
+    "singleton"
+   ]
+  },
+  {
+   "from": "Match/MatchSetup.cs",
+   "to": "SOs/MapDefinitionSO.cs",
+   "weight": 1,
+   "types": [
+    "MapDefinitionSO"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Objects/BlockDamageable.cs",
+   "to": "Objects/IDamageable.cs",
+   "weight": 1,
+   "types": [
+    "IDamageable"
+   ],
+   "kinds": [
+    "implementa"
+   ]
+  },
+  {
+   "from": "Objects/BlockDamageable.cs",
+   "to": "Objects/BlockScript.cs",
+   "weight": 3,
+   "types": [
+    "BlockScript"
+   ],
+   "kinds": [
+    "componente",
+    "referencia"
+   ]
+  },
+  {
+   "from": "Objects/BlockDamageable.cs",
+   "to": "Controllers/PlayerController.cs",
+   "weight": 1,
+   "types": [
+    "PlayerController"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Objects/BlockOverlapCheck.cs",
+   "to": "Objects/BlockDamageable.cs",
+   "weight": 1,
+   "types": [
+    "BlockDamageable"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Objects/BlockScript.cs",
+   "to": "Objects/HoldableItem.cs",
+   "weight": 1,
+   "types": [
+    "HoldableItem"
+   ],
+   "kinds": [
+    "hereda"
+   ]
+  },
+  {
+   "from": "Objects/BlockScript.cs",
+   "to": "Objects/BlockOverlapCheck.cs",
+   "weight": 2,
+   "types": [
+    "BlockOverlapCheck"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Objects/BlockScript.cs",
+   "to": "Objects/BlockDamageable.cs",
+   "weight": 4,
+   "types": [
+    "BlockDamageable"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Objects/BlockScript.cs",
+   "to": "Progression/ProgressionManager.cs",
+   "weight": 1,
+   "types": [
+    "ProgressionManager"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Objects/BlockScript.cs",
+   "to": "Progression/ProgressionVar.cs",
+   "weight": 1,
+   "types": [
+    "ProgressionVar"
+   ],
+   "kinds": [
+    "enum"
+   ]
+  },
+  {
+   "from": "Objects/BlockScript.cs",
+   "to": "Controllers/KickResponse.cs",
+   "weight": 1,
+   "types": [
+    "KickResponse"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Objects/BlockScript.cs",
+   "to": "Controllers/PlayerController.cs",
+   "weight": 1,
+   "types": [
+    "PlayerController"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Objects/BlockScript.cs",
+   "to": "Presentation/SimEvents.cs",
+   "weight": 2,
+   "types": [
+    "SimEvents",
+    "SimEvent"
+   ],
+   "kinds": [
+    "estático",
+    "enum"
+   ]
+  },
+  {
+   "from": "Objects/HoldableItem.cs",
+   "to": "Controllers/PlayerController.cs",
+   "weight": 2,
+   "types": [
+    "PlayerController"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Objects/HoldableItem.cs",
+   "to": "Presentation/SimEvents.cs",
+   "weight": 2,
+   "types": [
+    "SimEvents",
+    "SimEvent"
+   ],
+   "kinds": [
+    "estático",
+    "enum"
+   ]
+  },
+  {
+   "from": "Objects/IDamageable.cs",
+   "to": "Controllers/PlayerController.cs",
+   "weight": 1,
+   "types": [
+    "PlayerController"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Objects/IInstantItem.cs",
+   "to": "Controllers/PlayerController.cs",
+   "weight": 1,
+   "types": [
+    "PlayerController"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Objects/ItemCapsule.cs",
+   "to": "Objects/IDamageable.cs",
+   "weight": 1,
+   "types": [
+    "IDamageable"
+   ],
+   "kinds": [
+    "implementa"
+   ]
+  },
+  {
+   "from": "Objects/ItemCapsule.cs",
+   "to": "Controllers/PlayerController.cs",
+   "weight": 2,
+   "types": [
+    "PlayerController"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Objects/ItemCapsule.cs",
+   "to": "Presentation/SimEvents.cs",
+   "weight": 4,
+   "types": [
+    "SimEvents",
+    "SimEvent"
+   ],
+   "kinds": [
+    "estático",
+    "enum"
+   ]
+  },
+  {
+   "from": "Objects/ItemCapsule.cs",
+   "to": "Manager/PoolingManager.cs",
+   "weight": 1,
+   "types": [
+    "PoolingManager"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Objects/ItemCapsule.cs",
+   "to": "Manager/GameManager.cs",
+   "weight": 1,
+   "types": [
+    "GameManager"
+   ],
+   "kinds": [
+    "singleton"
+   ]
+  },
+  {
+   "from": "Objects/ItemCapsule.cs",
+   "to": "Camera/GameplayCamera.cs",
+   "weight": 1,
+   "types": [
+    "GameplayCamera"
+   ],
+   "kinds": [
+    "estático"
+   ]
+  },
+  {
+   "from": "Objects/ItemCapsule.cs",
+   "to": "Objects/IInstantItem.cs",
+   "weight": 1,
+   "types": [
+    "IInstantItem"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Objects/ItemCapsule.cs",
+   "to": "Objects/HoldableItem.cs",
+   "weight": 2,
+   "types": [
+    "HoldableItem"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Objects/PlayerKiller.cs",
+   "to": "Manager/GameManager.cs",
+   "weight": 2,
+   "types": [
+    "GameManager",
+    "GameState"
+   ],
+   "kinds": [
+    "singleton",
+    "enum"
+   ]
+  },
+  {
+   "from": "Objects/PlayerKiller.cs",
+   "to": "Controllers/PlayerController.cs",
+   "weight": 2,
+   "types": [
+    "PlayerController"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Player/HeadCollider.cs",
+   "to": "Controllers/PlayerController.cs",
+   "weight": 1,
+   "types": [
+    "PlayerController"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Player/HeadCollider.cs",
+   "to": "Player/PlayerMovement.cs",
+   "weight": 2,
+   "types": [
+    "PlayerMovement"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Player/HeadCollider.cs",
+   "to": "Objects/IDamageable.cs",
+   "weight": 1,
+   "types": [
+    "IDamageable"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Player/PlayerBlockHandler.cs",
+   "to": "Player/PlayerInputHandler.cs",
+   "weight": 2,
+   "types": [
+    "PlayerInputHandler"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Player/PlayerBlockHandler.cs",
+   "to": "Objects/HoldableItem.cs",
+   "weight": 3,
+   "types": [
+    "HoldableItem"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Player/PlayerBlockHandler.cs",
+   "to": "Player/PlayerMovement.cs",
+   "weight": 2,
+   "types": [
+    "PlayerMovement"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Player/PlayerBlockHandler.cs",
+   "to": "Controllers/PlayerAnimController.cs",
+   "weight": 2,
+   "types": [
+    "PlayerAnimController"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Player/PlayerBlockHandler.cs",
+   "to": "Controllers/PlayerController.cs",
+   "weight": 2,
+   "types": [
+    "PlayerController"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Player/PlayerBlockHandler.cs",
+   "to": "SOs/PlatformerValuesSO.cs",
+   "weight": 2,
+   "types": [
+    "PlatformerValuesSO"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Player/PlayerBlockHandler.cs",
+   "to": "Progression/ProgressionManager.cs",
+   "weight": 3,
+   "types": [
+    "ProgressionManager"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Player/PlayerBlockHandler.cs",
+   "to": "Progression/ProgressionVar.cs",
+   "weight": 3,
+   "types": [
+    "ProgressionVar"
+   ],
+   "kinds": [
+    "enum"
+   ]
+  },
+  {
+   "from": "Player/PlayerBlockHandler.cs",
+   "to": "Presentation/SimEvents.cs",
+   "weight": 2,
+   "types": [
+    "SimEvents",
+    "SimEvent"
+   ],
+   "kinds": [
+    "estático",
+    "enum"
+   ]
+  },
+  {
+   "from": "Player/PlayerBlockHandler.cs",
+   "to": "Manager/PoolingManager.cs",
+   "weight": 1,
+   "types": [
+    "PoolingManager"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Player/PlayerBlockHandler.cs",
+   "to": "Manager/GameManager.cs",
+   "weight": 1,
+   "types": [
+    "GameManager"
+   ],
+   "kinds": [
+    "singleton"
+   ]
+  },
+  {
+   "from": "Player/PlayerBlockHandler.cs",
+   "to": "Camera/GameplayCamera.cs",
+   "weight": 1,
+   "types": [
+    "GameplayCamera"
+   ],
+   "kinds": [
+    "estático"
+   ]
+  },
+  {
+   "from": "Player/PlayerBlockHandler.cs",
+   "to": "Objects/BlockScript.cs",
+   "weight": 4,
+   "types": [
+    "BlockScript"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Player/PlayerBlockHandler.cs",
+   "to": "Items/MetalChicken/MetalChickenState.cs",
+   "weight": 1,
+   "types": [
+    "MetalChickenState"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Player/PlayerInputHandler.cs",
+   "to": "Player/PlayerPayloads.cs",
+   "weight": 2,
+   "types": [
+    "InputPayload"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Player/PlayerItemSlot.cs",
+   "to": "Controllers/PlayerController.cs",
+   "weight": 2,
+   "types": [
+    "PlayerController"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Player/PlayerItemSlot.cs",
+   "to": "Objects/HoldableItem.cs",
+   "weight": 3,
+   "types": [
+    "HoldableItem"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Player/PlayerMovement.cs",
+   "to": "SOs/PlatformerValuesSO.cs",
+   "weight": 1,
+   "types": [
+    "PlatformerValuesSO"
+   ],
+   "kinds": [
+    "referencia"
+   ]
+  },
+  {
+   "from": "Player/PlayerMovement.cs",
+   "to": "Player/PlayerPayloads.cs",
+   "weight": 4,
+   "types": [
+    "StatePayload",
+    "InputPayload"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Player/PlayerMovement.cs",
+   "to": "Controllers/PlayerAnimController.cs",
+   "weight": 2,
+   "types": [
+    "PlayerAnimController"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Player/PlayerMovement.cs",
+   "to": "Progression/ProgressionManager.cs",
+   "weight": 1,
+   "types": [
+    "ProgressionManager"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Player/PlayerMovement.cs",
+   "to": "Progression/ProgressionVar.cs",
+   "weight": 1,
+   "types": [
+    "ProgressionVar"
+   ],
+   "kinds": [
+    "enum"
+   ]
+  },
+  {
+   "from": "Player/PlayerMovement.cs",
+   "to": "Presentation/SimEvents.cs",
+   "weight": 9,
+   "types": [
+    "SimEvents",
+    "SimEvent"
+   ],
+   "kinds": [
+    "estático",
+    "enum"
+   ]
+  },
+  {
+   "from": "Presentation/GameplayAudio.cs",
+   "to": "Presentation/SimEvents.cs",
+   "weight": 26,
+   "types": [
+    "SimEvents",
+    "SimEventData",
+    "SimEvent"
+   ],
+   "kinds": [
+    "estático",
+    "enum"
+   ]
+  },
+  {
+   "from": "Presentation/GameplayAudio.cs",
+   "to": "Manager/AudioManager.cs",
+   "weight": 2,
+   "types": [
+    "AudioManager"
+   ],
+   "kinds": [
+    "singleton"
+   ]
+  },
+  {
+   "from": "Progression/ProgressionManager.cs",
+   "to": "SOs/ProgressionValuesSO.cs",
+   "weight": 2,
+   "types": [
+    "ProgressionValuesSO"
+   ],
+   "kinds": [
+    "referencia"
+   ]
+  },
+  {
+   "from": "Progression/ProgressionManager.cs",
+   "to": "Progression/ProgressionRibbon.cs",
+   "weight": 3,
+   "types": [
+    "ProgressionRibbon"
+   ],
+   "kinds": [
+    "referencia"
+   ]
+  },
+  {
+   "from": "Progression/ProgressionManager.cs",
+   "to": "Controllers/PlayerController.cs",
+   "weight": 2,
+   "types": [
+    "PlayerController"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Progression/ProgressionManager.cs",
+   "to": "Progression/ProgressionVar.cs",
+   "weight": 5,
+   "types": [
+    "ProgressionVar"
+   ],
+   "kinds": [
+    "enum"
+   ]
+  },
+  {
+   "from": "Progression/ProgressionManager.cs",
+   "to": "Manager/AudioManager.cs",
+   "weight": 2,
+   "types": [
+    "AudioManager"
+   ],
+   "kinds": [
+    "singleton"
+   ]
+  },
+  {
+   "from": "Progression/ProgressionManager.cs",
+   "to": "Camera/GameplayCamera.cs",
+   "weight": 1,
+   "types": [
+    "GameplayCamera"
+   ],
+   "kinds": [
+    "estático"
+   ]
+  },
+  {
+   "from": "Progression/ProgressionRibbon.cs",
+   "to": "Controllers/PlayerController.cs",
+   "weight": 6,
+   "types": [
+    "PlayerController"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "SOs/ItemsPoolSO.cs",
+   "to": "Utility/ItemTestFilter.cs",
+   "weight": 3,
+   "types": [
+    "ItemTestFilter"
+   ],
+   "kinds": [
+    "estático"
+   ]
+  },
+  {
+   "from": "SOs/MapCatalogSO.cs",
+   "to": "SOs/MapDefinitionSO.cs",
+   "weight": 2,
+   "types": [
+    "MapDefinitionSO"
+   ],
+   "kinds": [
+    "referencia"
+   ]
+  },
+  {
+   "from": "SOs/ProgressionValuesSO.cs",
+   "to": "SOs/PlatformerValuesSO.cs",
+   "weight": 1,
+   "types": [
+    "PlatformerValuesSO"
+   ],
+   "kinds": [
+    "referencia"
+   ]
+  },
+  {
+   "from": "SOs/ProgressionValuesSO.cs",
+   "to": "SOs/BlocksValuesSO.cs",
+   "weight": 1,
+   "types": [
+    "BlocksValuesSO"
+   ],
+   "kinds": [
+    "referencia"
+   ]
+  },
+  {
+   "from": "SOs/ProgressionValuesSO.cs",
+   "to": "Progression/ProgressionVar.cs",
+   "weight": 15,
+   "types": [
+    "ProgressionVar"
+   ],
+   "kinds": [
+    "enum"
+   ]
+  },
+  {
+   "from": "SceneChange/API_Service/SceneTransitionService.cs",
+   "to": "SceneChange/LoadingScreenController.cs",
+   "weight": 5,
+   "types": [
+    "LoadingScreenController",
+    "Payload"
+   ],
+   "kinds": [
+    "referencia"
+   ]
+  },
+  {
+   "from": "SceneChange/API_Service/SceneTransitionService.cs",
+   "to": "SceneChange/CircleTransitionController.cs",
+   "weight": 1,
+   "types": [
+    "CircleTransitionController"
+   ],
+   "kinds": [
+    "referencia"
+   ]
+  },
+  {
+   "from": "SceneChange/API_Service/SceneTransitionService.cs",
+   "to": "SceneChange/LoadMinigame/MinigameDefinition.cs",
+   "weight": 1,
+   "types": [
+    "MinigameDefinition"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "SceneChange/API_Service/SceneTransitionService.cs",
+   "to": "Manager/AudioManager.cs",
+   "weight": 2,
+   "types": [
+    "AudioManager"
+   ],
+   "kinds": [
+    "singleton"
+   ]
+  },
+  {
+   "from": "SceneChange/MenuContol/MainMenuController.cs",
+   "to": "SceneChange/LoadMinigame/MinigameDefinition.cs",
+   "weight": 1,
+   "types": [
+    "MinigameDefinition"
+   ],
+   "kinds": [
+    "referencia"
+   ]
+  },
+  {
+   "from": "SceneChange/MenuContol/MainMenuController.cs",
+   "to": "Manager/AudioManager.cs",
+   "weight": 5,
+   "types": [
+    "AudioManager"
+   ],
+   "kinds": [
+    "singleton"
+   ]
+  },
+  {
+   "from": "SceneChange/MenuContol/MainMenuController.cs",
+   "to": "SceneChange/API_Service/SceneTransitionService.cs",
+   "weight": 1,
+   "types": [
+    "SceneTransitionService"
+   ],
+   "kinds": [
+    "singleton"
+   ]
+  },
+  {
+   "from": "SceneChange/MenuInputRouter.cs",
+   "to": "SceneChange/SessionData.cs",
+   "weight": 3,
+   "types": [
+    "SessionData"
+   ],
+   "kinds": [
+    "estático"
+   ]
+  },
+  {
+   "from": "UI/AudioSettingsPanel.cs",
+   "to": "UI/SettingsSection.cs",
+   "weight": 1,
+   "types": [
+    "SettingsSection"
+   ],
+   "kinds": [
+    "hereda"
+   ]
+  },
+  {
+   "from": "UI/AudioSettingsPanel.cs",
+   "to": "Manager/AudioManager.cs",
+   "weight": 6,
+   "types": [
+    "SoundsType",
+    "AudioManager"
+   ],
+   "kinds": [
+    "enum",
+    "singleton"
+   ]
+  },
+  {
+   "from": "UI/ChickenPortraitStudio.cs",
+   "to": "Controllers/PlayerController.cs",
+   "weight": 4,
+   "types": [
+    "PlayerController"
+   ],
+   "kinds": [
+    "referencia"
+   ]
+  },
+  {
+   "from": "UI/ChickenPortraitStudio.cs",
+   "to": "Controllers/ChickenSkin.cs",
+   "weight": 5,
+   "types": [
+    "ChickenSkin"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "UI/ChickenPortraitStudio.cs",
+   "to": "Lobby/LobbyAnimEventSink.cs",
+   "weight": 1,
+   "types": [
+    "LobbyAnimEventSink"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "UI/DisplaySettingsPanel.cs",
+   "to": "UI/SettingsSection.cs",
+   "weight": 1,
+   "types": [
+    "SettingsSection"
+   ],
+   "kinds": [
+    "hereda"
+   ]
+  },
+  {
+   "from": "UI/DisplaySettingsPanel.cs",
+   "to": "Manager/DisplaySettings.cs",
+   "weight": 36,
+   "types": [
+    "DisplaySettings"
+   ],
+   "kinds": [
+    "estático"
+   ]
+  },
+  {
+   "from": "UI/PlayerNameTag.cs",
+   "to": "Controllers/PlayerController.cs",
+   "weight": 2,
+   "types": [
+    "PlayerController"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "UI/ProgressionUI.cs",
+   "to": "Progression/ProgressionManager.cs",
+   "weight": 10,
+   "types": [
+    "ProgressionManager"
+   ],
+   "kinds": [
+    "singleton"
+   ]
+  },
+  {
+   "from": "UI/ProgressionUI.cs",
+   "to": "Controllers/PlayerController.cs",
+   "weight": 1,
+   "types": [
+    "PlayerController"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "UI/RoundScoreboard.cs",
+   "to": "Controllers/PlayerController.cs",
+   "weight": 3,
+   "types": [
+    "PlayerController"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "UI/RoundScoreboard.cs",
+   "to": "UI/ChickenPortraitStudio.cs",
+   "weight": 3,
+   "types": [
+    "ChickenPortraitStudio"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "UI/SelectionHighlight.cs",
+   "to": "UI/SettingsRow.cs",
+   "weight": 3,
+   "types": [
+    "SettingsRow"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "UI/SettingsPanel.cs",
+   "to": "UI/SettingsSection.cs",
+   "weight": 4,
+   "types": [
+    "SettingsSection"
+   ],
+   "kinds": [
+    "referencia"
+   ]
+  },
+  {
+   "from": "UI/SettingsPanel.cs",
+   "to": "Manager/AudioManager.cs",
+   "weight": 3,
+   "types": [
+    "AudioManager"
+   ],
+   "kinds": [
+    "singleton"
+   ]
+  },
+  {
+   "from": "UI/UIButtonSFX.cs",
+   "to": "Manager/AudioManager.cs",
+   "weight": 4,
+   "types": [
+    "AudioManager"
+   ],
+   "kinds": [
+    "singleton"
+   ]
+  },
+  {
+   "from": "Utility/ItemTestFilter.cs",
+   "to": "SOs/ItemsPoolSO.cs",
+   "weight": 6,
+   "types": [
+    "ItemsPoolSO",
+    "ItemData"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  },
+  {
+   "from": "Utility/ItemTestFilter.cs",
+   "to": "Lobby/MatchConfigScreen.cs",
+   "weight": 2,
+   "types": [
+    "MatchConfigScreen"
+   ],
+   "kinds": [
+    "usa"
+   ]
+  }
+ ],
+ "moduleEdges": [
+  {
+   "from": "Camera",
+   "to": "Controllers",
+   "count": 1
+  },
+  {
+   "from": "Camera",
+   "to": "Manager",
+   "count": 1
+  },
+  {
+   "from": "Controllers",
+   "to": "Presentation",
+   "count": 2
+  },
+  {
+   "from": "Controllers",
+   "to": "Lobby",
+   "count": 1
+  },
+  {
+   "from": "Controllers",
+   "to": "SOs",
+   "count": 3
+  },
+  {
+   "from": "Controllers",
+   "to": "Items",
+   "count": 7
+  },
+  {
+   "from": "Controllers",
+   "to": "Objects",
+   "count": 7
+  },
+  {
+   "from": "Controllers",
+   "to": "Manager",
+   "count": 4
+  },
+  {
+   "from": "Controllers",
+   "to": "UI",
+   "count": 1
+  },
+  {
+   "from": "Controllers",
+   "to": "Player",
+   "count": 5
+  },
+  {
+   "from": "Editor",
+   "to": "Controllers",
+   "count": 3
+  },
+  {
+   "from": "Editor",
+   "to": "Manager",
+   "count": 2
+  },
+  {
+   "from": "Editor",
+   "to": "UI",
+   "count": 11
+  },
+  {
+   "from": "Editor",
+   "to": "SOs",
+   "count": 3
+  },
+  {
+   "from": "Editor",
+   "to": "Lobby",
+   "count": 8
+  },
+  {
+   "from": "Editor",
+   "to": "SceneChange",
+   "count": 1
+  },
+  {
+   "from": "Items",
+   "to": "Presentation",
+   "count": 6
+  },
+  {
+   "from": "Items",
+   "to": "Camera",
+   "count": 9
+  },
+  {
+   "from": "Items",
+   "to": "Manager",
+   "count": 5
+  },
+  {
+   "from": "Items",
+   "to": "Objects",
+   "count": 15
+  },
+  {
+   "from": "Items",
+   "to": "Controllers",
+   "count": 21
+  },
+  {
+   "from": "Items",
+   "to": "Utility",
+   "count": 2
+  },
+  {
+   "from": "Items",
+   "to": "Player",
+   "count": 1
+  },
+  {
+   "from": "Lobby",
+   "to": "Match",
+   "count": 4
+  },
+  {
+   "from": "Lobby",
+   "to": "SOs",
+   "count": 4
+  },
+  {
+   "from": "Lobby",
+   "to": "SceneChange",
+   "count": 2
+  },
+  {
+   "from": "Lobby",
+   "to": "Controllers",
+   "count": 2
+  },
+  {
+   "from": "Lobby",
+   "to": "UI",
+   "count": 1
+  },
+  {
+   "from": "Lobby",
+   "to": "Manager",
+   "count": 2
+  },
+  {
+   "from": "Manager",
+   "to": "SOs",
+   "count": 7
+  },
+  {
+   "from": "Manager",
+   "to": "Camera",
+   "count": 2
+  },
+  {
+   "from": "Manager",
+   "to": "UI",
+   "count": 1
+  },
+  {
+   "from": "Manager",
+   "to": "Progression",
+   "count": 2
+  },
+  {
+   "from": "Manager",
+   "to": "Controllers",
+   "count": 4
+  },
+  {
+   "from": "Manager",
+   "to": "Items",
+   "count": 2
+  },
+  {
+   "from": "Manager",
+   "to": "Match",
+   "count": 2
+  },
+  {
+   "from": "Manager",
+   "to": "Presentation",
+   "count": 1
+  },
+  {
+   "from": "Manager",
+   "to": "SceneChange",
+   "count": 3
+  },
+  {
+   "from": "Manager",
+   "to": "Lobby",
+   "count": 1
+  },
+  {
+   "from": "Match",
+   "to": "SOs",
+   "count": 1
+  },
+  {
+   "from": "Objects",
+   "to": "Controllers",
+   "count": 8
+  },
+  {
+   "from": "Objects",
+   "to": "Progression",
+   "count": 1
+  },
+  {
+   "from": "Objects",
+   "to": "Presentation",
+   "count": 3
+  },
+  {
+   "from": "Objects",
+   "to": "Manager",
+   "count": 3
+  },
+  {
+   "from": "Objects",
+   "to": "Camera",
+   "count": 1
+  },
+  {
+   "from": "Player",
+   "to": "Controllers",
+   "count": 5
+  },
+  {
+   "from": "Player",
+   "to": "Objects",
+   "count": 4
+  },
+  {
+   "from": "Player",
+   "to": "SOs",
+   "count": 2
+  },
+  {
+   "from": "Player",
+   "to": "Progression",
+   "count": 2
+  },
+  {
+   "from": "Player",
+   "to": "Presentation",
+   "count": 2
+  },
+  {
+   "from": "Player",
+   "to": "Manager",
+   "count": 2
+  },
+  {
+   "from": "Player",
+   "to": "Camera",
+   "count": 1
+  },
+  {
+   "from": "Player",
+   "to": "Items",
+   "count": 1
+  },
+  {
+   "from": "Presentation",
+   "to": "Manager",
+   "count": 1
+  },
+  {
+   "from": "Progression",
+   "to": "SOs",
+   "count": 1
+  },
+  {
+   "from": "Progression",
+   "to": "Controllers",
+   "count": 2
+  },
+  {
+   "from": "Progression",
+   "to": "Manager",
+   "count": 1
+  },
+  {
+   "from": "Progression",
+   "to": "Camera",
+   "count": 1
+  },
+  {
+   "from": "SOs",
+   "to": "Utility",
+   "count": 1
+  },
+  {
+   "from": "SceneChange",
+   "to": "Manager",
+   "count": 2
+  },
+  {
+   "from": "UI",
+   "to": "Manager",
+   "count": 4
+  },
+  {
+   "from": "UI",
+   "to": "Controllers",
+   "count": 5
+  },
+  {
+   "from": "UI",
+   "to": "Lobby",
+   "count": 1
+  },
+  {
+   "from": "UI",
+   "to": "Progression",
+   "count": 1
+  },
+  {
+   "from": "Utility",
+   "to": "SOs",
+   "count": 1
+  },
+  {
+   "from": "Utility",
+   "to": "Lobby",
+   "count": 1
+  }
+ ],
+ "fileCycles": [
+  [
+   "SOs/ItemsPoolSO.cs",
+   "Utility/ItemTestFilter.cs"
+  ],
+  [
+   "Camera/CinemachineVerticalRig2D.cs",
+   "Camera/ScreenShake.cs",
+   "Controllers/ChickenSkin.cs",
+   "Controllers/KickCollider.cs",
+   "Controllers/PlayerController.cs",
+   "Items/Bomb/BombItem.cs",
+   "Items/HotPotato/HotPotatoState.cs",
+   "Items/HotPotato/HotPotatoVisual.cs",
+   "Items/MetalChicken/MetalChickenState.cs",
+   "Items/Moco/MocoPiece.cs",
+   "Items/Moco/MocoStuckState.cs",
+   "Items/PlayerItemState.cs",
+   "Items/SuperKick/SuperKickState.cs",
+   "Items/Throwing/ExplosionBlast.cs",
+   "Items/Throwing/ThrowableItem.cs",
+   "Items/Tire/Tire.cs",
+   "Lobby/CoopLobby.cs",
+   "Manager/GameManager.cs",
+   "Manager/PauseManager.cs",
+   "Manager/PlayersManager.cs",
+   "Manager/PoolingManager.cs",
+   "Objects/BlockDamageable.cs",
+   "Objects/BlockOverlapCheck.cs",
+   "Objects/BlockScript.cs",
+   "Objects/HoldableItem.cs",
+   "Objects/IDamageable.cs",
+   "Objects/IInstantItem.cs",
+   "Objects/ItemCapsule.cs",
+   "Player/PlayerBlockHandler.cs",
+   "Player/PlayerItemSlot.cs",
+   "Player/PlayerMovement.cs",
+   "Progression/ProgressionManager.cs",
+   "Progression/ProgressionRibbon.cs",
+   "UI/ChickenPortraitStudio.cs",
+   "UI/PlayerNameTag.cs",
+   "UI/RoundScoreboard.cs"
+  ]
+ ],
+ "moduleCycles": [
+  [
+   "Camera",
+   "Controllers",
+   "Items",
+   "Lobby",
+   "Manager",
+   "Match",
+   "Objects",
+   "Player",
+   "Presentation",
+   "Progression",
+   "SOs",
+   "SceneChange",
+   "UI",
+   "Utility"
+  ]
+ ],
+ "flows": [
+  {
+   "id": "lobby-a-ronda",
+   "name": "Del lobby a la primera ronda",
+   "summary": "Cómo los jugadores elegidos en el Gallinero acaban sentados en el mapa y empieza la cuenta 3-2-1.",
+   "steps": [
+    {
+     "file": "Lobby/LobbyFlow.cs",
+     "method": "Show",
+     "text": "Pantallas Modo → Mapa → Reglas → Gallinero."
+    },
+    {
+     "file": "Lobby/CoopLobby.cs",
+     "method": "TryJoin",
+     "text": "Cada mando o teclado toma un cuarto (su slot fija color, spawn e índice)."
+    },
+    {
+     "file": "Lobby/CoopLobby.cs",
+     "method": "BeginMatch",
+     "text": "P1 inicia cuando CanStart: todos listos y el mínimo de pollos."
+    },
+    {
+     "file": "Lobby/LobbyFlow.cs",
+     "method": "StartMatch",
+     "text": "Guarda los asientos en MatchSetup (estático) y carga la escena del mapa."
+    },
+    {
+     "file": "SceneChange/API_Service/SceneTransitionService.cs",
+     "method": "LoadSpecificScene",
+     "text": "Transición circular. Si no existe (escena abierta directo en el editor) se carga en seco."
+    },
+    {
+     "file": "Manager/PlayersManager.cs",
+     "method": "Start",
+     "text": "Sienta cada LobbySeat; con menos del mínimo vuelve al Lobby."
+    },
+    {
+     "file": "Manager/GameManager.cs",
+     "method": "AddPlayer",
+     "text": "Registra al pollo y le engancha onDeath → OnPlayersDeath."
+    },
+    {
+     "file": "Manager/PlayersManager.cs",
+     "method": "StartMatchWhenVisible",
+     "text": "Espera a que termine la transición y una pausa breve para ver llegar a los pollos."
+    },
+    {
+     "file": "Manager/GameManager.cs",
+     "method": "BeginStartSequence",
+     "text": "Rellena playersAlive y pasa a Prepare."
+    },
+    {
+     "file": "Manager/GameManager.cs",
+     "method": "OnPrepareState",
+     "text": "Resetea a los pollos y lanza la cuenta 3-2-1."
+    },
+    {
+     "file": "Manager/UIManager.cs",
+     "method": "StartInitialGameSequence",
+     "text": "Cuenta 3-2-1-GO!; al terminar pasa a Game y arranca CheckPlayersInGame."
+    },
+    {
+     "file": "Manager/GameManager.cs",
+     "method": "OnGameState",
+     "text": "Desde aquí cada frame: cámara y progresión (ver «Ronda en curso»)."
+    }
+   ],
+   "review": [
+    "MatchSetup es estático: para online habrá que pasar los asientos por la sesión de red en vez de por un estático."
+   ]
+  },
+  {
+   "id": "input-movimiento",
+   "name": "Del botón al movimiento (frame y tick)",
+   "summary": "El input se lee por frame y la simulación corre en FixedUpdate a 50 Hz; el Transform se dibuja interpolado.",
+   "steps": [
+    {
+     "file": "Player/PlayerInputHandler.cs",
+     "method": "Update",
+     "text": "Lee las acciones del Input System y arma CurrentInput (InputPayload)."
+    },
+    {
+     "file": "Controllers/PlayerController.cs",
+     "method": "Update",
+     "text": "Cada frame: ProcessInput(CurrentInput), o un payload neutro si el pollo está bloqueado."
+    },
+    {
+     "file": "Player/PlayerMovement.cs",
+     "method": "ProcessInput",
+     "text": "Guarda el último payload; el salto pulsado queda enganchado hasta el próximo tick."
+    },
+    {
+     "file": "Player/PlayerMovement.cs",
+     "method": "FixedUpdate",
+     "text": "Tick: timers (coyote, buffer) y suelo."
+    },
+    {
+     "file": "Player/PlayerMovement.cs",
+     "method": "HandleHorizontalMovement",
+     "text": "Aceleración y frenado en X."
+    },
+    {
+     "file": "Player/PlayerMovement.cs",
+     "method": "HandleJump",
+     "text": "Salto con buffer y coyote; planeo."
+    },
+    {
+     "file": "Player/PlayerMovement.cs",
+     "method": "HandleGravity",
+     "text": "Gravedad y caída."
+    },
+    {
+     "file": "Player/PlayerMovement.cs",
+     "method": "ApplyCornerCorrection",
+     "text": "Si sube contra la esquina de un bloque, lo corre de lado."
+    },
+    {
+     "file": "Player/PlayerMovement.cs",
+     "method": "ApplyVelocityToRigidbody",
+     "text": "Escribe la velocidad en el Rigidbody2D; Unity interpola el Transform."
+    }
+   ],
+   "review": [
+    "Entre dos ticks puede haber varios frames: el último payload pisa a los anteriores (solo el salto se engancha). Para netcode conviene muestrear el input por tick.",
+    "Pixel Play pidió un frenado más seco: vive en HandleHorizontalMovement y en los valores de PlatformerValuesSO."
+   ]
+  },
+  {
+   "id": "colocar-bloque",
+   "name": "Colocar un bloque",
+   "summary": "Del botón de colocar a la pieza en el mundo y la siguiente en la mano.",
+   "steps": [
+    {
+     "file": "Player/PlayerInputHandler.cs",
+     "method": "OnPlaceBlockStarted",
+     "text": "Evento del botón."
+    },
+    {
+     "file": "Controllers/PlayerController.cs",
+     "method": "HandlePlaceBlock",
+     "text": "Filtros: pausa, en juego, no bloqueado, ronda viva."
+    },
+    {
+     "file": "Player/PlayerBlockHandler.cs",
+     "method": "UpdateBlockAvailability",
+     "text": "Cada frame: no disponible si está en el aire o SpeedX > StillSpeed (la regla de colocar quieto)."
+    },
+    {
+     "file": "Player/PlayerBlockHandler.cs",
+     "method": "CheckOverlapping",
+     "text": "Cualquier solape con otra pieza rechaza la posición."
+    },
+    {
+     "file": "Player/PlayerBlockHandler.cs",
+     "method": "TryPlaceBlock",
+     "text": "Exige suelo, CanPlaceBlock y disponibilidad; si no, BlockPlaceRejected."
+    },
+    {
+     "file": "Objects/HoldableItem.cs",
+     "method": "PlaceHoldable",
+     "text": "Suelta la pieza en el mundo."
+    },
+    {
+     "file": "Player/PlayerBlockHandler.cs",
+     "method": "FixedUpdate",
+     "text": "Cuenta el cooldown de colocación y el retraso de generación."
+    },
+    {
+     "file": "Player/PlayerBlockHandler.cs",
+     "method": "FetchNewBlock",
+     "text": "Pide la siguiente pieza según el tercio de cámara (GameplayCamera.ViewThird)."
+    },
+    {
+     "file": "Manager/PoolingManager.cs",
+     "method": "GetPooledBlock",
+     "text": "Pool inferior / medio / superior."
+    }
+   ],
+   "review": [
+    "Pixel Play: evaluar quitar la regla de reposo (StillSpeed en UpdateBlockAvailability) y añadir un margen de solape en CheckOverlapping.",
+    "La disponibilidad se calcula en Update (frame) pero los timers en FixedUpdate (tick): dos relojes para una misma decisión."
+   ]
+  },
+  {
+   "id": "muerte-fin-ronda",
+   "name": "Muerte y fin de ronda",
+   "summary": "De un pollo que toca la zona de muerte al marcador de huevos y la ronda siguiente.",
+   "steps": [
+    {
+     "file": "Objects/PlayerKiller.cs",
+     "method": "OnTriggerEnter2D",
+     "text": "Zona de muerte (también yunque, bomba, papa caliente) → PlayerController.OnDeath."
+    },
+    {
+     "file": "Controllers/PlayerController.cs",
+     "method": "OnDeath",
+     "text": "Invoca el delegado onDeath que puso GameManager."
+    },
+    {
+     "file": "Manager/GameManager.cs",
+     "method": "OnPlayersDeath",
+     "text": "Detona la papa, termina estados, apaga al pollo, SimEvents PlayerDied, shake y plumas."
+    },
+    {
+     "file": "Presentation/SimEvents.cs",
+     "method": "Raise",
+     "text": "Evento de simulación; la presentación (audio) lo escucha."
+    },
+    {
+     "file": "Presentation/GameplayAudio.cs",
+     "method": "OnSimEvent",
+     "text": "Dispara el evento FMOD."
+    },
+    {
+     "file": "Manager/GameManager.cs",
+     "method": "CheckWinner",
+     "text": "1 vivo: foco y DoWin tras 0,5 s. 0 vivos: empate, sin huevo."
+    },
+    {
+     "file": "Manager/GameManager.cs",
+     "method": "DoWin",
+     "text": "Suma ronda, muestra el marcador y la música."
+    },
+    {
+     "file": "UI/RoundScoreboard.cs",
+     "method": "Show",
+     "text": "Marcador de huevos con retratos en vivo."
+    },
+    {
+     "file": "Manager/GameManager.cs",
+     "method": "CheckGameWon",
+     "text": "Match ganado → menú; si no → BeginStartSequence(true) para la siguiente."
+    }
+   ],
+   "review": [
+    "La muerte ya se anuncia por SimEvents (el audio la escucha), pero el shake y las plumas todavía los llama GameManager directo: dos caminos para la misma reacción."
+   ]
+  },
+  {
+   "id": "item",
+   "name": "De la caja al ítem usado",
+   "summary": "Romper una cápsula, sortear el ítem por tercio, guardarlo y usarlo.",
+   "steps": [
+    {
+     "file": "Objects/ItemCapsule.cs",
+     "method": "TakeDamage",
+     "text": "Un golpe rompe la cápsula."
+    },
+    {
+     "file": "Objects/ItemCapsule.cs",
+     "method": "Break",
+     "text": "Sortea el ítem y lo saca del pool."
+    },
+    {
+     "file": "SOs/ItemsPoolSO.cs",
+     "method": "GetWeightedPrefab",
+     "text": "Pesos por tercio de cámara."
+    },
+    {
+     "file": "Manager/PoolingManager.cs",
+     "method": "GetPooledItem",
+     "text": "Instancia reutilizada."
+    },
+    {
+     "file": "Objects/IInstantItem.cs",
+     "method": "Apply",
+     "text": "Instantáneo: se aplica al momento."
+    },
+    {
+     "file": "Player/PlayerItemSlot.cs",
+     "method": "TryStore",
+     "text": "Manual: va al hueco (si está ocupado, se pierde)."
+    },
+    {
+     "file": "Controllers/PlayerController.cs",
+     "method": "HandleUseItem",
+     "text": "Botón de ítem, con los mismos filtros que colocar."
+    },
+    {
+     "file": "Player/PlayerItemSlot.cs",
+     "method": "TryUse",
+     "text": "Usa lo guardado."
+    },
+    {
+     "file": "Items/PlayerItemState.cs",
+     "method": "BeginState",
+     "text": "Estado con timer: OnTick en FixedUpdate, OnRender en Update, EndState limpia."
+    }
+   ],
+   "review": [
+    "Pixel Play pidió poder ver qué ítem toca (ruleta o indicador): el sorteo vive en ItemCapsule.Break."
+   ]
+  },
+  {
+   "id": "ronda-en-curso",
+   "name": "Ronda en curso (cada frame)",
+   "summary": "Lo que corre continuamente mientras se juega una ronda.",
+   "steps": [
+    {
+     "file": "Manager/GameManager.cs",
+     "method": "Update",
+     "text": "Despacha según el estado."
+    },
+    {
+     "file": "Manager/GameManager.cs",
+     "method": "OnGameState",
+     "text": "Marca a los vivos como en juego."
+    },
+    {
+     "file": "Progression/ProgressionManager.cs",
+     "method": "Tick",
+     "text": "El listón: fases, velocidad base de cámara, cintas de meta."
+    },
+    {
+     "file": "Manager/GameManager.cs",
+     "method": "TickCameraAutoMove",
+     "text": "Velocidad de subida con la curva de aceleración."
+    },
+    {
+     "file": "Camera/CinemachineVerticalRig2D.cs",
+     "method": "Update",
+     "text": "Sube la cámara y sigue al más alto."
+    },
+    {
+     "file": "Manager/GameManager.cs",
+     "method": "CheckPlayersInGame",
+     "text": "Corrutina: ordena a los pollos por altura cada playersCheckDelay y les pone GameRank."
+    }
+   ],
+   "review": [
+    "GameRank ya no lo usa el pooling (las piezas salen por tercio de cámara): hoy solo lo lee un gizmo. La corrutina de ranking es candidata a borrarse.",
+    "Progresión y cámara avanzan con Time.deltaTime en Update, no en el tick: con netcode host-authority el host y el cliente verían la subida a ritmos distintos."
+   ]
+  }
+ ]
+}

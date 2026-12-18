@@ -1,0 +1,119 @@
+[
+  {
+    "id": "lobby-a-ronda",
+    "name": "Del lobby a la primera ronda",
+    "summary": "Cómo los jugadores elegidos en el Gallinero acaban sentados en el mapa y empieza la cuenta 3-2-1.",
+    "steps": [
+      { "file": "Lobby/LobbyFlow.cs", "method": "Show", "text": "Pantallas Modo → Mapa → Reglas → Gallinero." },
+      { "file": "Lobby/CoopLobby.cs", "method": "TryJoin", "text": "Cada mando o teclado toma un cuarto (su slot fija color, spawn e índice)." },
+      { "file": "Lobby/CoopLobby.cs", "method": "BeginMatch", "text": "P1 inicia cuando CanStart: todos listos y el mínimo de pollos." },
+      { "file": "Lobby/LobbyFlow.cs", "method": "StartMatch", "text": "Guarda los asientos en MatchSetup (estático) y carga la escena del mapa." },
+      { "file": "SceneChange/API_Service/SceneTransitionService.cs", "method": "LoadSpecificScene", "text": "Transición circular. Si no existe (escena abierta directo en el editor) se carga en seco." },
+      { "file": "Manager/PlayersManager.cs", "method": "Start", "text": "Sienta cada LobbySeat; con menos del mínimo vuelve al Lobby." },
+      { "file": "Manager/GameManager.cs", "method": "AddPlayer", "text": "Registra al pollo y le engancha onDeath → OnPlayersDeath." },
+      { "file": "Manager/PlayersManager.cs", "method": "StartMatchWhenVisible", "text": "Espera a que termine la transición y una pausa breve para ver llegar a los pollos." },
+      { "file": "Manager/GameManager.cs", "method": "BeginStartSequence", "text": "Rellena playersAlive y pasa a Prepare." },
+      { "file": "Manager/GameManager.cs", "method": "OnPrepareState", "text": "Resetea a los pollos y lanza la cuenta 3-2-1." },
+      { "file": "Manager/UIManager.cs", "method": "StartInitialGameSequence", "text": "Cuenta 3-2-1-GO!; al terminar pasa a Game y arranca CheckPlayersInGame." },
+      { "file": "Manager/GameManager.cs", "method": "OnGameState", "text": "Desde aquí cada frame: cámara y progresión (ver «Ronda en curso»)." }
+    ],
+    "review": [
+      "MatchSetup es estático: para online habrá que pasar los asientos por la sesión de red en vez de por un estático."
+    ]
+  },
+  {
+    "id": "input-movimiento",
+    "name": "Del botón al movimiento (frame y tick)",
+    "summary": "El input se lee por frame y la simulación corre en FixedUpdate a 50 Hz; el Transform se dibuja interpolado.",
+    "steps": [
+      { "file": "Player/PlayerInputHandler.cs", "method": "Update", "text": "Lee las acciones del Input System y arma CurrentInput (InputPayload)." },
+      { "file": "Controllers/PlayerController.cs", "method": "Update", "text": "Cada frame: ProcessInput(CurrentInput), o un payload neutro si el pollo está bloqueado." },
+      { "file": "Player/PlayerMovement.cs", "method": "ProcessInput", "text": "Guarda el último payload; el salto pulsado queda enganchado hasta el próximo tick." },
+      { "file": "Player/PlayerMovement.cs", "method": "FixedUpdate", "text": "Tick: timers (coyote, buffer) y suelo." },
+      { "file": "Player/PlayerMovement.cs", "method": "HandleHorizontalMovement", "text": "Aceleración y frenado en X." },
+      { "file": "Player/PlayerMovement.cs", "method": "HandleJump", "text": "Salto con buffer y coyote; planeo." },
+      { "file": "Player/PlayerMovement.cs", "method": "HandleGravity", "text": "Gravedad y caída." },
+      { "file": "Player/PlayerMovement.cs", "method": "ApplyCornerCorrection", "text": "Si sube contra la esquina de un bloque, lo corre de lado." },
+      { "file": "Player/PlayerMovement.cs", "method": "ApplyVelocityToRigidbody", "text": "Escribe la velocidad en el Rigidbody2D; Unity interpola el Transform." }
+    ],
+    "review": [
+      "Entre dos ticks puede haber varios frames: el último payload pisa a los anteriores (solo el salto se engancha). Para netcode conviene muestrear el input por tick.",
+      "Pixel Play pidió un frenado más seco: vive en HandleHorizontalMovement y en los valores de PlatformerValuesSO."
+    ]
+  },
+  {
+    "id": "colocar-bloque",
+    "name": "Colocar un bloque",
+    "summary": "Del botón de colocar a la pieza en el mundo y la siguiente en la mano.",
+    "steps": [
+      { "file": "Player/PlayerInputHandler.cs", "method": "OnPlaceBlockStarted", "text": "Evento del botón." },
+      { "file": "Controllers/PlayerController.cs", "method": "HandlePlaceBlock", "text": "Filtros: pausa, en juego, no bloqueado, ronda viva." },
+      { "file": "Player/PlayerBlockHandler.cs", "method": "UpdateBlockAvailability", "text": "Cada frame: no disponible si está en el aire o SpeedX > StillSpeed (la regla de colocar quieto)." },
+      { "file": "Player/PlayerBlockHandler.cs", "method": "CheckOverlapping", "text": "Cualquier solape con otra pieza rechaza la posición." },
+      { "file": "Player/PlayerBlockHandler.cs", "method": "TryPlaceBlock", "text": "Exige suelo, CanPlaceBlock y disponibilidad; si no, BlockPlaceRejected." },
+      { "file": "Objects/HoldableItem.cs", "method": "PlaceHoldable", "text": "Suelta la pieza en el mundo." },
+      { "file": "Player/PlayerBlockHandler.cs", "method": "FixedUpdate", "text": "Cuenta el cooldown de colocación y el retraso de generación." },
+      { "file": "Player/PlayerBlockHandler.cs", "method": "FetchNewBlock", "text": "Pide la siguiente pieza según el tercio de cámara (GameplayCamera.ViewThird)." },
+      { "file": "Manager/PoolingManager.cs", "method": "GetPooledBlock", "text": "Pool inferior / medio / superior." }
+    ],
+    "review": [
+      "Pixel Play: evaluar quitar la regla de reposo (StillSpeed en UpdateBlockAvailability) y añadir un margen de solape en CheckOverlapping.",
+      "La disponibilidad se calcula en Update (frame) pero los timers en FixedUpdate (tick): dos relojes para una misma decisión."
+    ]
+  },
+  {
+    "id": "muerte-fin-ronda",
+    "name": "Muerte y fin de ronda",
+    "summary": "De un pollo que toca la zona de muerte al marcador de huevos y la ronda siguiente.",
+    "steps": [
+      { "file": "Objects/PlayerKiller.cs", "method": "OnTriggerEnter2D", "text": "Zona de muerte (también yunque, bomba, papa caliente) → PlayerController.OnDeath." },
+      { "file": "Controllers/PlayerController.cs", "method": "OnDeath", "text": "Invoca el delegado onDeath que puso GameManager." },
+      { "file": "Manager/GameManager.cs", "method": "OnPlayersDeath", "text": "Detona la papa, termina estados, apaga al pollo, SimEvents PlayerDied, shake y plumas." },
+      { "file": "Presentation/SimEvents.cs", "method": "Raise", "text": "Evento de simulación; la presentación (audio) lo escucha." },
+      { "file": "Presentation/GameplayAudio.cs", "method": "OnSimEvent", "text": "Dispara el evento FMOD." },
+      { "file": "Manager/GameManager.cs", "method": "CheckWinner", "text": "1 vivo: foco y DoWin tras 0,5 s. 0 vivos: empate, sin huevo." },
+      { "file": "Manager/GameManager.cs", "method": "DoWin", "text": "Suma ronda, muestra el marcador y la música." },
+      { "file": "UI/RoundScoreboard.cs", "method": "Show", "text": "Marcador de huevos con retratos en vivo." },
+      { "file": "Manager/GameManager.cs", "method": "CheckGameWon", "text": "Match ganado → menú; si no → BeginStartSequence(true) para la siguiente." }
+    ],
+    "review": [
+      "La muerte ya se anuncia por SimEvents (el audio la escucha), pero el shake y las plumas todavía los llama GameManager directo: dos caminos para la misma reacción."
+    ]
+  },
+  {
+    "id": "item",
+    "name": "De la caja al ítem usado",
+    "summary": "Romper una cápsula, sortear el ítem por tercio, guardarlo y usarlo.",
+    "steps": [
+      { "file": "Objects/ItemCapsule.cs", "method": "TakeDamage", "text": "Un golpe rompe la cápsula." },
+      { "file": "Objects/ItemCapsule.cs", "method": "Break", "text": "Sortea el ítem y lo saca del pool." },
+      { "file": "SOs/ItemsPoolSO.cs", "method": "GetWeightedPrefab", "text": "Pesos por tercio de cámara." },
+      { "file": "Manager/PoolingManager.cs", "method": "GetPooledItem", "text": "Instancia reutilizada." },
+      { "file": "Objects/IInstantItem.cs", "method": "Apply", "text": "Instantáneo: se aplica al momento." },
+      { "file": "Player/PlayerItemSlot.cs", "method": "TryStore", "text": "Manual: va al hueco (si está ocupado, se pierde)." },
+      { "file": "Controllers/PlayerController.cs", "method": "HandleUseItem", "text": "Botón de ítem, con los mismos filtros que colocar." },
+      { "file": "Player/PlayerItemSlot.cs", "method": "TryUse", "text": "Usa lo guardado." },
+      { "file": "Items/PlayerItemState.cs", "method": "BeginState", "text": "Estado con timer: OnTick en FixedUpdate, OnRender en Update, EndState limpia." }
+    ],
+    "review": [
+      "Pixel Play pidió poder ver qué ítem toca (ruleta o indicador): el sorteo vive en ItemCapsule.Break."
+    ]
+  },
+  {
+    "id": "ronda-en-curso",
+    "name": "Ronda en curso (cada frame)",
+    "summary": "Lo que corre continuamente mientras se juega una ronda.",
+    "steps": [
+      { "file": "Manager/GameManager.cs", "method": "Update", "text": "Despacha según el estado." },
+      { "file": "Manager/GameManager.cs", "method": "OnGameState", "text": "Marca a los vivos como en juego." },
+      { "file": "Progression/ProgressionManager.cs", "method": "Tick", "text": "El listón: fases, velocidad base de cámara, cintas de meta." },
+      { "file": "Manager/GameManager.cs", "method": "TickCameraAutoMove", "text": "Velocidad de subida con la curva de aceleración." },
+      { "file": "Camera/CinemachineVerticalRig2D.cs", "method": "Update", "text": "Sube la cámara y sigue al más alto." },
+      { "file": "Manager/GameManager.cs", "method": "CheckPlayersInGame", "text": "Corrutina: ordena a los pollos por altura cada playersCheckDelay y les pone GameRank." }
+    ],
+    "review": [
+      "GameRank ya no lo usa el pooling (las piezas salen por tercio de cámara): hoy solo lo lee un gizmo. La corrutina de ranking es candidata a borrarse.",
+      "Progresión y cámara avanzan con Time.deltaTime en Update, no en el tick: con netcode host-authority el host y el cliente verían la subida a ritmos distintos."
+    ]
+  }
+]
