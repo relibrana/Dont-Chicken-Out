@@ -23,6 +23,9 @@ public sealed class PlayerController : MonoBehaviour, IKickable
     [SerializeField, Tooltip("Contenedor del dibujo del pollo ('Rig'). Lo que escalan/sacuden los ítems; vacío = el objeto del Animator (rig viejo).")]
     private Transform visualRoot;
 
+    [SerializeField, Tooltip("Capa de dibujo del pollo. Tiene que ir por encima de 'Items' (las piezas): si no, el pollo queda detrás de los bloques y no se le ven las patas.")]
+    private string drawSortingLayer = "Characters";
+
     [Header("Etiqueta de jugador")]
     [SerializeField, Tooltip("Muestra la etiqueta 'Player N' flotando sobre el pollo.")]
     private bool showNameTag = true;
@@ -157,12 +160,35 @@ public sealed class PlayerController : MonoBehaviour, IKickable
 
         _movement.SetAnimController(animController);
         _blockHandler.Initialize(valuesSO, animController);
+        MoveDrawingToSortingLayer();
 
         kickCollider.forceDirection   = valuesSO.kickForce;
         kickCollider.playerController = this;
 
         SubscribeToInputEvents();
         SubscribeToMovementEvents();
+    }
+
+    /// <summary>
+    /// The rig comes from the PSB importer on 'Default', which is below the
+    /// pieces ('Items'): a chicken touching a block was drawn behind it and its
+    /// feet disappeared (dic 2026, Prauss). Only the layer changes; every part
+    /// keeps its order, so the rig stacks the same. Done here and not in
+    /// Chicken.prefab so Arte's PSB re-import can't undo it. The death copy is
+    /// cloned from this rig, so it inherits the layer.
+    /// </summary>
+    private void MoveDrawingToSortingLayer()
+    {
+        int layer = SortingLayer.NameToID(drawSortingLayer);
+        if (!SortingLayer.IsValid(layer))
+        {
+            Debug.LogWarning($"[PlayerController] Sorting layer '{drawSortingLayer}' does not exist; the chicken stays on its imported layer.", this);
+            return;
+        }
+
+        int defaultLayer = SortingLayer.NameToID("Default");
+        foreach (SpriteRenderer sr in GetComponentsInChildren<SpriteRenderer>(true))
+            if (sr.sortingLayerID == defaultLayer) sr.sortingLayerID = layer;
     }
 
     private void OnDestroy()

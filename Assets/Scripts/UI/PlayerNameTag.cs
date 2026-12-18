@@ -16,6 +16,9 @@ using UnityEngine;
 /// </summary>
 public sealed class PlayerNameTag : MonoBehaviour
 {
+    /// <summary>Same layer as the chickens (PlayerController.drawSortingLayer), above the pieces.</summary>
+    private const string SortingLayerName = "Characters";
+
     /// <summary>
     /// Fallback colours by player index, used only if neither MaterialsSO nor
     /// the chicken's material say anything. Red / blue / yellow / green.
@@ -67,8 +70,11 @@ public sealed class PlayerNameTag : MonoBehaviour
         tag._label.color     = color;
         tag._label.text      = text;
 
-        // Over the blocks, under the POW countdown.
-        tag._label.GetComponent<MeshRenderer>().sortingOrder = 400;
+        // Over the blocks and the chickens, under the POW countdown. The order only
+        // counts inside a layer: on 'Default' it sat under the pieces ('Items').
+        MeshRenderer labelRenderer = tag._label.GetComponent<MeshRenderer>();
+        labelRenderer.sortingLayerName = SortingLayerName;
+        labelRenderer.sortingOrder     = 400;
 
         tag._label.rectTransform.sizeDelta = new Vector2(4f, 1f);
 
@@ -100,7 +106,8 @@ public sealed class PlayerNameTag : MonoBehaviour
         _backdrop = go.AddComponent<SpriteRenderer>();
         _backdrop.sprite       = _backdropSprite;
         _backdrop.color        = backdropColor;
-        _backdrop.sortingOrder = 399; // justo por detrás del texto
+        _backdrop.sortingLayerName = SortingLayerName;
+        _backdrop.sortingOrder     = 399; // justo por detrás del texto
     }
 
     private void FitBackdrop()
