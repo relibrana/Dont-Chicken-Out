@@ -528,7 +528,13 @@ public sealed class PlayerController : MonoBehaviour, IKickable
     }
 
     /// <summary>Triggers the player death flow.</summary>
-    public void OnDeath() => onDeath?.Invoke(this);
+    public void OnDeath()
+    {
+        // Editor only: the console stack trace says what killed the chicken.
+        if (Application.isEditor)
+            Debug.Log($"[Muerte] {name} en {(Vector2)transform.position}", this);
+        onDeath?.Invoke(this);
+    }
 
     /// <summary>
     /// Takes the chicken out of play (death) or brings it back (round reset).

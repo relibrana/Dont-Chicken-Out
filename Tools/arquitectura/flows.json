@@ -49,7 +49,7 @@
       { "file": "Player/PlayerInputHandler.cs", "method": "OnPlaceBlockStarted", "text": "Evento del botón." },
       { "file": "Controllers/PlayerController.cs", "method": "HandlePlaceBlock", "text": "Filtros: pausa, en juego, no bloqueado, ronda viva." },
       { "file": "Player/PlayerBlockHandler.cs", "method": "UpdateBlockAvailability", "text": "Cada frame: no disponible si está en el aire o SpeedX > StillSpeed (la regla de colocar quieto)." },
-      { "file": "Player/PlayerBlockHandler.cs", "method": "CheckOverlapping", "text": "Cualquier solape con otra pieza rechaza la posición." },
+      { "file": "Player/PlayerBlockHandler.cs", "method": "CanPlaceHere", "text": "Un solape de hasta placementTolerance con una pieza colocada se permite; al colocar, ShoveOverlappedPieces la empuja fuera. Suelo, paredes, pollos y objetos rechazan." },
       { "file": "Player/PlayerBlockHandler.cs", "method": "TryPlaceBlock", "text": "Exige suelo, CanPlaceBlock y disponibilidad; si no, BlockPlaceRejected." },
       { "file": "Objects/HoldableItem.cs", "method": "PlaceHoldable", "text": "Suelta la pieza en el mundo." },
       { "file": "Player/PlayerBlockHandler.cs", "method": "FixedUpdate", "text": "Cuenta el cooldown de colocación y el retraso de generación." },
@@ -57,7 +57,7 @@
       { "file": "Manager/PoolingManager.cs", "method": "GetPooledBlock", "text": "Pool inferior / medio / superior." }
     ],
     "review": [
-      "Pixel Play: evaluar quitar la regla de reposo (StillSpeed en UpdateBlockAvailability) y añadir un margen de solape en CheckOverlapping.",
+      "Pixel Play: margen de solape hecho (CanPlaceHere + empuje a la vecina, dic 2026). Falta evaluar quitar la regla de reposo (StillSpeed en UpdateBlockAvailability).",
       "La disponibilidad se calcula en Update (frame) pero los timers en FixedUpdate (tick): dos relojes para una misma decisión."
     ]
   },

@@ -103,6 +103,7 @@ public sealed class PlayerMovement : MonoBehaviour
     private Rigidbody2D          _groundBody;    // what the feet stand on (a pushed piece carries the chicken)
     private readonly RaycastHit2D[] _castHits    = new RaycastHit2D[4];
     private readonly Collider2D[]   _overlapHits = new Collider2D[4];
+    private readonly ContactPoint2D[] _contacts  = new ContactPoint2D[8];
     private PlayerAnimController _animController;
 
     private Vector2 _currentVelocity;
@@ -117,6 +118,18 @@ public sealed class PlayerMovement : MonoBehaviour
 
     private bool _isGrounded;
     private bool _wasGrounded;
+
+    // Presentation only (animator + landing sound). Gameplay keeps _isGrounded as is.
+    private float _airTime;           // seconds since the feet last touched ground
+    private bool  _airByJump;         // left the ground by jumping (shows at once)
+    private bool  _shownGrounded;     // false: the first grounded tick tells the animator
+
+    /// <summary>
+    /// Walking over a gap narrower than the chicken, the feet lose the ground
+    /// for a few ticks until the body rests on both corners. Shorter airtimes
+    /// than this do not switch the animation to falling nor play the landing.
+    /// </summary>
+    private const float AirShowDelay = 0.1f;
     private bool _isPlayerOnHead;
     private bool _isHoldingJump;
     private bool _isGliding;
@@ -195,10 +208,12 @@ public sealed class PlayerMovement : MonoBehaviour
         // Gravity always applies, regardless of game state.
         HandleGravity(dt);
         NotifyGroundedChange();
+        UpdateShownGrounded(dt);
         _animController?.SetVelocityY(_currentVelocity.y);
 
         _currentVelocity.y = Mathf.Min(_currentVelocity.y, valuesSO.maxJumpSpeed);
         ApplyCornerCorrection(dt);
+        ApplyCeilingCut();
         ApplyVelocityToRigidbody();
 
         CurrentState = new StatePayload
@@ -338,7 +353,8 @@ public sealed class PlayerMovement : MonoBehaviour
         }
 
         SimEvents.Raise(SimEvent.PlayerJumped, _rb.position, this);
-        _animController?.SetGrounded(false);
+        _airByJump = true;
+        ShowGrounded(false);
         OnJumped?.Invoke();
     }
 
@@ -463,6 +479,28 @@ public sealed class PlayerMovement : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Head against a block the corner correction could not clear: the rise
+    /// ends there. Before, the jump speed was re-applied every tick, so the
+    /// chicken stayed glued under the block (up to ~0.4 s with the jump held)
+    /// and pushed the piece up, then dropped (dic 2026, "pollos atrapados").
+    /// Only on real contact, so the chicken still reaches the block (the head
+    /// hit that damages it is unchanged) and never stops short of it.
+    /// </summary>
+    private void ApplyCeilingCut()
+    {
+        if (_capsule == null || _currentVelocity.y <= 0f) return;
+
+        var filter = new ContactFilter2D { useTriggers = false };
+        filter.SetLayerMask(_solidMask);
+
+        if (CapsuleBlocked(_rb.position + _capsule.offset, _capsule.size, filter, CeilingSkin))
+            _currentVelocity.y = 0f;
+    }
+
+    /// <summary>How close the head must be to a block to count as touching it.</summary>
+    private const float CeilingSkin = 0.02f;
+
     private bool CapsuleBlocked(Vector2 centre, Vector2 size, ContactFilter2D filter, float distance) =>
         Physics2D.CapsuleCast(centre, size, _capsule.direction, 0f, Vector2.up, filter, _castHits, distance) > 0;
 
@@ -478,9 +516,10 @@ public sealed class PlayerMovement : MonoBehaviour
         Collider2D footC = RaycastNonTrigger(new Vector2(pos.x, pos.y - spacingY - 0.07f), Vector2.down);
         Collider2D footR = RaycastNonTrigger(new Vector2(pos.x + checkSpacing, pos.y - spacingY), Vector2.down);
 
-        _isGrounded = footL != null || footC != null || footR != null;
+        _isGrounded = footL != null || footC != null || footR != null || IsWedged();
         _groundBody = PickGroundBody(footC) ?? PickGroundBody(footL) ?? PickGroundBody(footR);
-        IsOnPlayer  = _isGrounded
+        // Needs a foot ray on a chicken: wedged between pieces hits no ray at all.
+        IsOnPlayer  = (footL != null || footC != null || footR != null)
                    && (footL == null || IsPlayerCollider(footL))
                    && (footC == null || IsPlayerCollider(footC))
                    && (footR == null || IsPlayerCollider(footR));
@@ -493,6 +532,56 @@ public sealed class PlayerMovement : MonoBehaviour
                        || IsPlayerCollider(headC.collider)
                        || IsPlayerCollider(headR.collider);
     }
+
+    /// <summary>
+    /// Dropped into a gap narrower than the chicken, the round bottom rests on
+    /// the two inner corners and every foot ray points into the gap: it was
+    /// "falling" forever, could not jump (no ground) and the fall speed pinned
+    /// it in place (dic 2026, reporte de Ana). Wedged = a corner under the
+    /// round bottom and a solid on the other side (corner or wall), so it
+    /// counts as standing and can jump or walk out. A single ledge corner with
+    /// nothing on the other side stays as before: it slides off.
+    /// </summary>
+    private bool IsWedged()
+    {
+        if (_capsule == null) return false;
+
+        var filter = new ContactFilter2D { useTriggers = false };
+        filter.SetLayerMask(groundLayer);
+        int count = _rb.GetContacts(filter, _contacts);
+        if (count < 2) return false;
+
+        // Centre of the bottom half-circle: below it is the round underside.
+        float arcCentreY = _rb.position.y + _capsule.offset.y
+                         - _capsule.size.y * 0.5f + _capsule.size.x * 0.5f;
+
+        // A corner under the round bottom pushes the chicken sideways (and up);
+        // it is wedged when something on the other side stops that: another
+        // corner, or a flat wall (a column next to a lower block, dic 2026).
+        bool cornerPushesRight = false, cornerPushesLeft = false;
+        bool blockedRight      = false, blockedLeft      = false;
+        for (int i = 0; i < count; i++)
+        {
+            ContactPoint2D c = _contacts[i];
+            if (c.normal.y < -WedgeMinNormalY) continue; // a ceiling holds nothing up
+
+            bool underArc = c.point.y < arcCentreY && c.normal.y > WedgeMinNormalY;
+            if (c.normal.x > 0f)
+            {
+                blockedLeft = true;                       // pushed right: the solid is on the left
+                if (underArc) cornerPushesRight = true;
+            }
+            else if (c.normal.x < 0f)
+            {
+                blockedRight = true;
+                if (underArc) cornerPushesLeft = true;
+            }
+        }
+        return (cornerPushesRight && blockedRight) || (cornerPushesLeft && blockedLeft);
+    }
+
+    /// <summary>Contacts flatter than this are walls, not a corner holding the chicken up.</summary>
+    private const float WedgeMinNormalY = 0.05f;
 
     private Collider2D RaycastNonTrigger(Vector2 origin, Vector2 direction)
     {
@@ -529,7 +618,9 @@ public sealed class PlayerMovement : MonoBehaviour
 
         if (_isGrounded)
         {
-            SimEvents.Raise(SimEvent.PlayerLanded, _rb.position, this);
+            // A dip over a small gap is not a landing (no sound).
+            if (_airByJump || _airTime >= AirShowDelay)
+                SimEvents.Raise(SimEvent.PlayerLanded, _rb.position, this);
 
             if (_isGliding)
             {
@@ -540,8 +631,33 @@ public sealed class PlayerMovement : MonoBehaviour
         }
 
         _wasGrounded = _isGrounded;
-        _animController?.SetGrounded(_isGrounded);
         OnGroundedChanged?.Invoke(_isGrounded);
+    }
+
+    /// <summary>
+    /// The animator's "on ground": landing shows at once, leaving the ground
+    /// only after AirShowDelay (a jump shows at once, from HandleJump).
+    /// </summary>
+    private void UpdateShownGrounded(float dt)
+    {
+        if (_isGrounded)
+        {
+            _airTime   = 0f;
+            _airByJump = false;
+            ShowGrounded(true);
+            return;
+        }
+
+        _airTime += dt;
+        if (_airByJump || _airTime >= AirShowDelay)
+            ShowGrounded(false);
+    }
+
+    private void ShowGrounded(bool grounded)
+    {
+        if (_shownGrounded == grounded) return;
+        _shownGrounded = grounded;
+        _animController?.SetGrounded(grounded);
     }
 
     // ── Editor helpers ────────────────────────────────────────────────────────

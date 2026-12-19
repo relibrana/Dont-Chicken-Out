@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-18T00:58:58.346Z",
- "commit": "5412e51",
+ "generated": "2026-12-18T22:17:58.721Z",
+ "commit": "a11a968",
  "files": [
   {
    "file": "Camera/CinemachineVerticalRig2D.cs",
@@ -269,7 +269,7 @@
    "file": "Controllers/PlayerController.cs",
    "module": "Controllers",
    "sub": "",
-   "lines": 731,
+   "lines": 757,
    "types": [
     "PlayerController"
    ],
@@ -278,6 +278,7 @@
     "PushMovementLock",
     "PopMovementLock",
     "Awake",
+    "MoveDrawingToSortingLayer",
     "OnDestroy",
     "OnEnable",
     "OnDisable",
@@ -2394,7 +2395,7 @@
    "file": "Player/PlayerBlockHandler.cs",
    "module": "Player",
    "sub": "",
-   "lines": 348,
+   "lines": 449,
    "types": [
     "PlayerBlockHandler"
    ],
@@ -2411,7 +2412,10 @@
     "StartGenerationDelay",
     "UpdateBlockTransform",
     "UpdateBlockAvailability",
-    "CheckOverlapping",
+    "CanPlaceHere",
+    "SubBlockFits",
+    "TryAllowOverlap",
+    "ShoveOverlappedPieces",
     "CheckPushing",
     "TickPush",
     "GetBlockSpawnPosition"
@@ -2429,7 +2433,7 @@
     "singleton": false,
     "staticEvents": 0,
     "sendMessage": 0,
-    "physicsQueries": 2
+    "physicsQueries": 3
    }
   },
   {
@@ -2519,7 +2523,7 @@
    "file": "Player/PlayerMovement.cs",
    "module": "Player",
    "sub": "",
-   "lines": 566,
+   "lines": 667,
    "types": [
     "PlayerMovement"
    ],
@@ -2539,12 +2543,16 @@
     "ApplyVelocityToRigidbody",
     "PickGroundBody",
     "ApplyCornerCorrection",
+    "ApplyCeilingCut",
     "CapsuleBlocked",
     "CheckGround",
+    "IsWedged",
     "RaycastNonTrigger",
     "IsPlayerCollider",
     "UpdateTimers",
     "NotifyGroundedChange",
+    "UpdateShownGrounded",
+    "ShowGrounded",
     "OnDrawGizmos"
    ],
    "lifecycle": [
@@ -3368,7 +3376,7 @@
    "file": "UI/PlayerNameTag.cs",
    "module": "UI",
    "sub": "",
-   "lines": 159,
+   "lines": 166,
    "types": [
     "PlayerNameTag"
    ],
@@ -6644,6 +6652,17 @@
   },
   {
    "from": "Player/PlayerBlockHandler.cs",
+   "to": "Objects/BlockScript.cs",
+   "weight": 9,
+   "types": [
+    "BlockScript"
+   ],
+   "kinds": [
+    "componente"
+   ]
+  },
+  {
+   "from": "Player/PlayerBlockHandler.cs",
    "to": "Player/PlayerInputHandler.cs",
    "weight": 2,
    "types": [
@@ -6774,17 +6793,6 @@
    ],
    "kinds": [
     "estático"
-   ]
-  },
-  {
-   "from": "Player/PlayerBlockHandler.cs",
-   "to": "Objects/BlockScript.cs",
-   "weight": 4,
-   "types": [
-    "BlockScript"
-   ],
-   "kinds": [
-    "componente"
    ]
   },
   {
@@ -7891,8 +7899,8 @@
     },
     {
      "file": "Player/PlayerBlockHandler.cs",
-     "method": "CheckOverlapping",
-     "text": "Cualquier solape con otra pieza rechaza la posición."
+     "method": "CanPlaceHere",
+     "text": "Un solape de hasta placementTolerance con una pieza colocada se permite; al colocar, ShoveOverlappedPieces la empuja fuera. Suelo, paredes, pollos y objetos rechazan."
     },
     {
      "file": "Player/PlayerBlockHandler.cs",
@@ -7921,7 +7929,7 @@
     }
    ],
    "review": [
-    "Pixel Play: evaluar quitar la regla de reposo (StillSpeed en UpdateBlockAvailability) y añadir un margen de solape en CheckOverlapping.",
+    "Pixel Play: margen de solape hecho (CanPlaceHere + empuje a la vecina, dic 2026). Falta evaluar quitar la regla de reposo (StillSpeed en UpdateBlockAvailability).",
     "La disponibilidad se calcula en Update (frame) pero los timers en FixedUpdate (tick): dos relojes para una misma decisión."
    ]
   },

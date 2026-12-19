@@ -8,6 +8,16 @@ public class BlockScript : HoldableItem
 	[SerializeField] protected List<Animator> animators = new();
 	protected List<BlockOverlapCheck> _overlapChecks = new();
 
+	/// <summary>
+	/// Set by PlayerBlockHandler when its own placement check already accepted
+	/// this spot. The old appear check (hide any sub-block found inside
+	/// something) then must not run: the accepted margin lets a sub-block start
+	/// a little inside a neighbour or a wall until the placing shove frees it,
+	/// and the appear check hid it — a square lost a block, and pieces placed
+	/// against a wall sometimes vanished (dic 2026).
+	/// </summary>
+	public bool PlacementChecked { get; set; }
+
 	// ── Piece life (GDD, vida de la pieza, nov 2026) ─────────────────────────
 	// The life belongs to the whole piece, not to each block: every kick takes
 	// one (once per kick, however many of its blocks it touches) and at zero
@@ -254,11 +264,14 @@ public class BlockScript : HoldableItem
 	}
 	protected IEnumerator AnimateAppearRoutine(float waitTime)
 	{
+		bool checkOverlap = !PlacementChecked;
+		PlacementChecked = false; // pooled pieces must not carry it to their next placing
+
 		int noteIndex = 0;
 		for (int i = 0; i < animators.Count; i++)
 		{
 			var overlapCheck = _overlapChecks[i];
-			if (overlapCheck.OverlapCheck(overlapCheck.DisableBlock))
+			if (checkOverlap && overlapCheck.OverlapCheck(overlapCheck.DisableBlock))
 				continue;
 
 			var animator = animators[i];
@@ -273,8 +286,9 @@ public class BlockScript : HoldableItem
 			yield return new WaitForSeconds(waitTime);
 		}
 
-		foreach (var overlapCheck in _overlapChecks)
-			overlapCheck.OverlapCheck(overlapCheck.DisableBlock);
+		if (checkOverlap)
+			foreach (var overlapCheck in _overlapChecks)
+				overlapCheck.OverlapCheck(overlapCheck.DisableBlock);
 
 		// Performance (oct 2026): after "appear" the controller sits forever in
 		// an empty idle loop, and an enabled Animator is evaluated every frame

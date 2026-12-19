@@ -26,6 +26,8 @@ public class BlockOverlapCheck : MonoBehaviour
         {
             if(collider != _boxCollider2D && !collider.isTrigger)
             {
+                if (onOverlap != null && Application.isEditor)
+                    Debug.Log($"[Solape] {name} escondido: dentro de '{collider.name}' (capa {LayerMask.LayerToName(collider.gameObject.layer)})", this);
                 onOverlap?.Invoke();
                 return true;
             }

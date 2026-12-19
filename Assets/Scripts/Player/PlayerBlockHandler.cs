@@ -27,6 +27,24 @@ public sealed class PlayerBlockHandler : MonoBehaviour
     [SerializeField, Min(1f), Tooltip("El pollo metálico empuja piezas más rápido (GDD).")]
     private float metalPushMultiplier = 1.5f;
 
+    [Header("Colocar")]
+    [SerializeField, Min(0f), Tooltip("Margen de colocación: la pieza se crea aunque se meta hasta esto en otra pieza ya colocada, y al colocarla empuja a esa vecina (y lo que lleve encima) hacia fuera. Más que esto, o contra suelo, paredes, pollos u objetos, se rechaza. 0 = cualquier roce rechaza.")]
+    private float placementTolerance = 0.25f;
+
+    [SerializeField, Min(0.1f), Tooltip("Velocidad a la que sale la vecina empujada al colocar.")]
+    private float placementShoveSpeed = 4f;
+
+    /// <summary>Placed pieces the held one may overlap, with the way and distance to shove each out.</summary>
+    private readonly List<(BlockScript piece, float direction, float depth)> _shoves = new();
+
+    /// <summary>Into a side wall: the new piece itself slides out this way, this far.</summary>
+    private float _selfShoveDirection, _selfShoveDepth;
+
+    private static int ItemLayer => LayerMask.NameToLayer("Item");
+
+    /// <summary>What blocked the last check (editor log on a rejected place).</summary>
+    private Collider2D _blocker;
+
     private float _pushInsist;
     private PlayerInputHandler _inputHandler;
 
@@ -155,12 +173,18 @@ public sealed class PlayerBlockHandler : MonoBehaviour
             if (!_movement.IsGrounded || !CanPlaceBlock)
                 return;
 
+            if (Application.isEditor && _blocker != null)
+                Debug.Log($"[Colocar] Rechazada por '{_blocker.name}' (capa {LayerMask.LayerToName(_blocker.gameObject.layer)})", _blocker);
+
             SimEvents.Raise(SimEvent.BlockPlaceRejected, transform.position, this);
             return;
         }
 
         _animController.PlayPlace();
+        if (CurrentBlock is BlockScript placed)
+            placed.PlacementChecked = true;
         CurrentBlock.PlaceHoldable();
+        ShoveOverlappedPieces();
         CurrentBlock = null;
         CanPlaceBlock      = false;
         _generationPending = false;
@@ -250,18 +274,143 @@ public sealed class PlayerBlockHandler : MonoBehaviour
         IsBlockUnavailable = !_movement.IsGrounded || _movement.SpeedX > StillSpeed;
 
         if (!IsBlockUnavailable)
-        {
-            foreach (Collider2D col in CurrentBlock.GetColliders())
-            {
-                if (CheckOverlapping(col))
-                {
-                    IsBlockUnavailable = true;
-                    break;
-                }
-            }
-        }
+            IsBlockUnavailable = !CanPlaceHere();
 
         CurrentBlock.overlapping = IsBlockUnavailable;
+    }
+
+    /// <summary>
+    /// Pixel Play (14 dic) + Andrés (18 dic): the piece is created where it is
+    /// held, never moved. Clipping a placed piece by up to placementTolerance is
+    /// allowed and that piece gets shoved out on placing (see
+    /// ShoveOverlappedPieces); into a side wall the new piece shoves itself
+    /// out. Chickens, items or a deeper overlap still reject it.
+    /// </summary>
+    private bool CanPlaceHere()
+    {
+        _shoves.Clear();
+        _selfShoveDepth = 0f;
+        _blocker = null;
+
+        foreach (Collider2D col in CurrentBlock.GetColliders())
+        {
+            if (!SubBlockFits(col))
+            {
+                _shoves.Clear();
+                _selfShoveDepth = 0f;
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private bool SubBlockFits(Collider2D col)
+    {
+        ContactFilter2D filter = new ContactFilter2D();
+        filter.SetLayerMask(layersToDetect);
+        filter.useTriggers = false;
+
+        // Shape from the Transform, not collider.bounds: the held piece was
+        // moved this frame and the physics copy lags until the next sync.
+        // Pieces only flip, never rotate, so a sub-block is an axis-aligned box.
+        Rect mine;
+        int  count;
+        if (col is BoxCollider2D box)
+        {
+            Transform t      = box.transform;
+            Vector2   centre = t.TransformPoint(box.offset);
+            Vector3   scale  = t.lossyScale;
+            Vector2   size   = new Vector2(box.size.x * Mathf.Abs(scale.x), box.size.y * Mathf.Abs(scale.y));
+            mine  = new Rect(centre - size * 0.5f, size);
+            count = Physics2D.OverlapBox(centre, size, 0f, filter, _overlapResults);
+        }
+        else
+        {
+            Bounds b = col.bounds;
+            mine  = new Rect(b.min, b.size);
+            count = col.Overlap(filter, _overlapResults);
+        }
+
+        for (int i = 0; i < count; i++)
+        {
+            Collider2D other = _overlapResults[i];
+            if (other == col || CurrentBlock.GetColliders().Contains(other)) continue;
+            if (TryAllowOverlap(mine, other)) continue;
+
+            _blocker = other;
+            return false;
+        }
+        return true;
+    }
+
+    /// <summary>
+    /// A shallow overlap is fine with a placed piece or with the level (side
+    /// walls, floor); never with a chicken or an item. Up or down (resting on
+    /// it, or brushing one above): physics settles it, pieces fall freely.
+    /// Sideways into a piece: that piece is queued to be shoved out. Sideways
+    /// into a wall: the walls don't move, so the new piece shoves itself out,
+    /// and whoever stands in its way gets pushed with it (Andrés, 18 dic).
+    /// </summary>
+    private bool TryAllowOverlap(Rect mine, Collider2D other)
+    {
+        if (placementTolerance <= 0f) return false;
+        if (other.CompareTag("Player") || other.gameObject.layer == ItemLayer) return false;
+
+        BlockScript piece = other.GetComponentInParent<BlockScript>();
+        if (piece != null && !piece.IsPlacedPiece) return false; // someone else's held piece
+
+        Bounds theirs   = other.bounds;
+        float  intoLeft  = theirs.max.x - mine.xMin;   // they stick into my left side
+        float  intoRight = mine.xMax - theirs.min.x;   // they stick into my right side
+        float  xDepth    = Mathf.Min(intoLeft, intoRight);
+        float  yDepth    = Mathf.Min(mine.yMax - theirs.min.y, theirs.max.y - mine.yMin);
+
+        if (yDepth <= placementTolerance) return true;
+        if (xDepth >  placementTolerance) return false;
+
+        // Away from the side they stick into.
+        float awayFromThem = intoRight < intoLeft ? -1f : 1f;
+
+        if (piece == null)
+        {
+            // Walls on both sides: no way out.
+            if (_selfShoveDepth > 0f && _selfShoveDirection != awayFromThem) return false;
+            _selfShoveDirection = awayFromThem;
+            _selfShoveDepth     = Mathf.Max(_selfShoveDepth, xDepth);
+            return true;
+        }
+
+        float direction = -awayFromThem;
+        for (int i = 0; i < _shoves.Count; i++)
+        {
+            if (_shoves[i].piece != piece) continue;
+            // Pinched from both sides: nowhere to shove it.
+            if (_shoves[i].direction != direction) return false;
+            if (xDepth > _shoves[i].depth) _shoves[i] = (piece, direction, xDepth);
+            return true;
+        }
+        _shoves.Add((piece, direction, xDepth));
+        return true;
+    }
+
+    /// <summary>
+    /// The new piece stays put (X frozen like every placed piece); each
+    /// neighbour it was let into slides out with the normal push rules: its
+    /// chain in front and whatever rides on top go along.
+    /// </summary>
+    private void ShoveOverlappedPieces()
+    {
+        const float extraTicks = 0.04f; // a little past the overlap, so they end apart
+        foreach ((BlockScript piece, float direction, float depth) in _shoves)
+        {
+            if (piece == null || !piece.IsPlacedPiece) continue;
+            BlockScript.PushGroup(piece, direction, placementShoveSpeed, depth / placementShoveSpeed + extraTicks);
+        }
+        _shoves.Clear();
+
+        if (_selfShoveDepth > 0f && CurrentBlock is BlockScript self && self.IsPlacedPiece)
+            BlockScript.PushGroup(self, _selfShoveDirection, placementShoveSpeed, _selfShoveDepth / placementShoveSpeed + extraTicks);
+        _selfShoveDepth = 0f;
     }
 
     // Runs every frame for every sub-block of the held piece: one reused buffer
@@ -270,23 +419,6 @@ public sealed class PlayerBlockHandler : MonoBehaviour
 
     /// <summary>Horizontal speed under which the chicken counts as still for placing.</summary>
     private const float StillSpeed = 0.25f;
-
-    private bool CheckOverlapping(Collider2D collider)
-    {
-        ContactFilter2D filter = new ContactFilter2D();
-        filter.SetLayerMask(layersToDetect);
-        filter.useTriggers = false;
-
-        int count = collider.Overlap(filter, _overlapResults);
-
-        for (int i = 0; i < count; i++)
-        {
-            if (_overlapResults[i] != collider)
-                return true;
-        }
-
-        return false;
-    }
 
     /// <summary>
     /// Drives the push animation bool. There is no push force by design:
