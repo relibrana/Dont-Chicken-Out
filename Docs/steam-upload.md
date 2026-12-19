@@ -25,7 +25,7 @@ Fechas y requisitos que hay que **verificar en Steamworks antes de planificar** 
 |---|---|---|
 | **Depot** | Una carpeta de archivos que Steam entrega a los jugadores. | Uno solo: el build de Windows. |
 | **Build** | Una subida. Cada vez que subes depots, Steam crea un build nuevo con número (BuildID). | Un build por versión (`bundleVersion`, hoy 0.10.0). |
-| **Branch** | Qué build recibe cada jugador. `default` es la que ven todos los que tienen acceso. | `default` por ahora; luego una `beta` con contraseña para probar. |
+| **Branch** | Qué build recibe cada jugador. `default` es la que ven todos los que tienen acceso. | `development` (con contraseña) para el día a día del equipo; `default` = la build estable. Ver *Ramas de DCO*. |
 | **Package** | Cómo se obtiene acceso al juego (comprarlo, una key). El de la tienda se crea solo. | No tocar. Las keys de testers salen de **Request Keys**. |
 
 Ningún paso de aquí publica el juego: sin keys repartidas, solo las cuentas del partner pueden jugarlo.
@@ -59,7 +59,7 @@ Ningún paso de aquí publica el juego: sin keys repartidas, solo las cuentas de
 2. Unity: Tools > Don't Chicken Out > Steam > **Build Windows para Steam**. Genera `Builds/Steam/Windows/` y lo copia al depot.
    - Con Unity cerrado también vale: `Unity.exe -batchmode -quit -projectPath . -executeMethod SteamBuildTool.BuildFromCommandLine -buildTarget Win64`
 3. SteamPipeGUI: descripción del build = versión + qué cambia → **Upload**. Esperar el "success".
-4. Steamworks > SteamPipe > **Builds**: en el build nuevo elegir la branch (`default`) → **Preview Change** → confirmar.
+4. Steamworks > SteamPipe > **Builds**: en el build nuevo elegir la branch **`development`** → **Preview Change** → confirmar. A `default` solo cuando el equipo la haya probado (ver *Ramas de DCO*).
 5. Reiniciar el cliente de Steam y jugar desde la biblioteca.
    - El cliente tiene que estar con una cuenta **miembro del partner de Raymi** con acceso a la app (Usuarios y permisos > Administrar usuarios). Una cuenta personal que no está en el partner no ve el juego hasta que la inviten (o le den una key).
 
@@ -78,17 +78,38 @@ Ningún paso de aquí publica el juego: sin keys repartidas, solo las cuentas de
 - **Branch = puntero** a un build. Cambiar qué build tiene una branch es instantáneo y no sube nada.
 - **Update** = subir build nuevo + apuntar `default` a él. Los clientes descargan solo los trozos de archivos que cambiaron (SteamPipe trocea y compara), no el juego entero.
 - **Rollback** = apuntar `default` al build anterior. Un clic, sin recompilar. Por eso los builds viejos no se borran.
-- **Flujo recomendado para DCO:** subir siempre primero a `beta` (con contraseña), probar desde Steam, y solo entonces mover `default`. `default` se cambia a mano en la web.
+- **Flujo de DCO:** subir siempre primero a `development`, probar desde Steam, y solo entonces mover `default` a ese mismo build. `default` se cambia a mano en la web.
 - Los jugadores eligen branch en Steam: clic derecho en el juego > Propiedades > Betas (con la contraseña si la tiene).
 - Una launch option se puede limitar a una branch (p. ej. un exe de debug solo en `beta`).
 - **Varios depots** = varios paquetes de archivos dentro de un mismo build: por SO (Windows/Mac/Linux), por idioma, o contenido de DLC. Cada build sube todos los depots juntos.
 - **DLC = app aparte** (tipo DLC, su App ID) que el jugador compra. O desbloquea contenido que ya viene en el depot base, o trae su propio depot que solo descargan sus dueños. En ambos casos el juego tiene que **preguntarle a Steam** si el jugador lo posee → requiere integrar el SDK (Steamworks.NET o Facepunch.Steamworks), que **DCO aún no tiene**. Decisión ligada a la tienda de skins (Steam Inventory vs backend propio, ver `overview.md`).
 - **Demo / Playtest** no son branches: son apps aparte (ver Panorama).
 
+## Ramas de DCO (decidido 18 dic 2026)
+
+| Rama | Para qué | Quién la ve |
+|---|---|---|
+| `development` (con contraseña; Steam no dejó llamarla `dev`) | Cada build del día a día. Aquí se prueba y aquí se rompe. | Solo el equipo |
+| `default` | La build **estable**: solo pasa aquí lo ya probado en `development`. La ven el publisher, los testers con key, Pixel Play… y el día del lanzamiento, el público, sin cambiar nada. | Antes del lanzamiento: equipo + quien tenga key. Después: todos los que lo compren |
+| `beta` (opcional, más adelante) | Solo si hace falta que testers de fuera vean algo más nuevo que `default` sin entrar a `development`. | Quien tenga su contraseña |
+
+- **Promover a estable** = SteamPipe > Builds > ese build > branch `default` > Preview Change. No se resube nada; un build puede estar en las dos ramas a la vez. **Rollback** = apuntar `default` al build anterior.
+- **La demo no es una rama:** es una app aparte (ver Panorama) con su propia `default`. Qué lleva la demo lo deciden los leads.
+- **Antes de lanzar:** autenticador de Steam Mobile en la cuenta que sube (sin él no se puede cambiar `default` de una app lanzada).
+
+### Cómo entra el equipo a `development`
+
+1. Biblioteca de Steam > clic derecho en **Don't Chicken Out!** > **Propiedades** > **Betas**.
+2. **Betas privadas**: escribir la contraseña de `development` > **Comprobar código**.
+3. **Participación en betas**: elegir `development`. El juego sale como *[development]* en la biblioteca y se actualiza solo con cada build nuevo de esa rama. Para volver a la estable: "Ninguna".
+
+Si a alguien no le aparece el juego: tiene que tener permisos **sobre la app DCO** (Usuarios y permisos > Administrar usuarios). Gente de fuera del partner: key de **Request Keys** + la contraseña.
+
 ## Remote Play Together (la demo es local + RPT)
 
 - No necesita SDK ni código: Steam transmite la pantalla y los invitados aparecen como **mandos virtuales**. El juego tiene que arrancarse **desde Steam**.
-- Se activa en la ficha de la tienda (Store Page > Basic Info > funciones de Remote Play) y luego Publish. Verificar el nombre exacto de la casilla al hacerlo.
+- Se activa en la ficha de la tienda (Store Page > Basic Info > funciones de Remote Play) y luego Publish. **Antes de lanzar, para probar:** Aplicación > Steam Remote Play > *Testing branches*: marcar `default` y `development` > Save > Publicar. Lo que se transmite es la rama de quien hospeda; el invitado no necesita el juego ni la rama.
+- No hace falta programar nada: `ISteamRemotePlay::BSendRemotePlayTogetherInvite` solo serviría para un botón de "invitar" dentro del juego (requiere el SDK, que DCO no tiene). Sin él se invita desde el overlay.
 - Probar: lanzar DCO desde Steam, Shift+Tab > amigo > *Remote Play Together*. El invitado entra al Gallinero con su mando como cualquier jugador local.
 
 ## Estado y pendientes (23 nov 2026)
@@ -99,10 +120,10 @@ Hecho: SDK instalado, depot configurado, build `26882905` (v0.10.0) subido y pue
 - [ ] **Probar desde Steam:** cliente con la cuenta raymigames, o invitar la cuenta personal al partner (Usuarios y permisos > Administrar usuarios > Invitar, acceso a DCO con permisos de editar/publicar). Confirmar con quien administra la cuenta raymigames antes de tocar permisos.
 - [ ] Verificar que la launch option `DontChickenOut.exe` (Windows) existe y está **publicada**.
 - [ ] Añadir **autenticador de Steam Mobile** a la cuenta que sube builds: sin él no se puede cambiar `default` de una app lanzada, y añadirlo bloquea 3 días. Hacerlo mucho antes de demo/lanzamiento.
-- [ ] Crear branch `beta` con contraseña y adoptar el flujo beta → default.
+- [x] Crear branch con contraseña: `development` (18-dic). Falta poner en ella el primer build (el próximo que se suba).
+- [ ] Remote Play: marcar `default` y `development` en Testing branches, publicar y probarlo con un amigo.
 
 ## Para más adelante
 
-- Branch `beta` con contraseña para builds que aún no van a `default`.
 - Keys para testers/publisher: Steamworks > Request Keys (tardan unas horas).
 - Automatizar el upload con `steamcmd` + los VDF que generó SteamPipeGUI (sin GUI).
