@@ -32,7 +32,10 @@ public class KickCollider : MonoBehaviour
             && playerController.TryGetComponent(out metal)
             && metal.IsActive;
 
-        if(other.attachedRigidbody && other.attachedRigidbody.TryGetComponent(out IKickable kickable))
+        // Un golpe por cuerpo y patada: el pollo tiene varios colliders (cuerpo, cabeza, su patada) y
+        // cada uno disparaba el impulso otra vez, doblándolo según el ángulo.
+        if(other.attachedRigidbody && other.attachedRigidbody.TryGetComponent(out IKickable kickable)
+           && _damagedThisKick.Add(other.attachedRigidbody))
         {
             PlayerController victim = kickable as PlayerController;
             bool validVictim = victim != null && victim != playerController && victim.isOnGame;

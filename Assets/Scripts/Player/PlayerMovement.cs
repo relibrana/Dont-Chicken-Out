@@ -98,6 +98,8 @@ public sealed class PlayerMovement : MonoBehaviour
 
     private Rigidbody2D          _rb;
     private CapsuleCollider2D    _capsule;
+    private BoxCollider2D        _body;
+    private const float BodyCornerRadius = 0.12f;
     private int                  _solidMask;     // groundLayer without chickens (corner correction)
     private float                _descentTime;   // seconds falling this time (glide entry delay)
     private Rigidbody2D          _groundBody;    // what the feet stand on (a pushed piece carries the chicken)
@@ -107,6 +109,23 @@ public sealed class PlayerMovement : MonoBehaviour
 
     private Vector2 _currentVelocity;
     private float   _velocitySmoothing;
+    private int     _smoothMode;
+    // Prototipo (patada con física): el empuje externo va aparte del caminar. _knockX se apaga
+    // poco a poco (resistencia del aire), se suma a lo que pulsa el jugador y nunca frena en seco.
+    private float   _knockX;
+    private float   _controlLockTimer; // instante sin control lateral tras el golpe
+    private bool    _launched;         // la subida del golpe no usa el corte de salto
+    private const float KnockDragAir = 3.5f, KnockDragGround = 12f, KnockControlLock = 0.1f, MaxLaunchSpeed = 20f;
+
+    // El empuje del golpe se apaga al chocar de lado con algo (pared, pieza), en vez de seguir empujando contra ello.
+    private readonly ContactPoint2D[] _knockContacts = new ContactPoint2D[8];
+    private void OnCollisionStay2D(Collision2D collision)
+    {
+        if (_knockX == 0f) return;
+        int n = collision.GetContacts(_knockContacts);
+        for (int i = 0; i < n; i++)
+            if (_knockContacts[i].normal.x * Mathf.Sign(_knockX) < -0.7f) { _currentVelocity.x -= _knockX; _knockX = 0f; return; }
+    }
 
     // Input arrives every frame; the tick reads the latest one. A press is
     // latched until a tick consumes it, so it is never lost on high refresh
@@ -138,6 +157,22 @@ public sealed class PlayerMovement : MonoBehaviour
     {
         _rb = GetComponent<Rigidbody2D>();
         _capsule   = GetComponent<CapsuleCollider2D>();
+
+        // Prototipo (cuerpo con pies y cabeza planos): la base redonda de la cápsula rodaba por la
+        // esquina de los bloques y el pollo caía del borde sin moverse. Ahora el cuerpo es un
+        // rectángulo del mismo tamaño con esquinas redondeadas: se sostiene en el borde, otro pollo
+        // puede pararse en su cabeza y las esquinas siguen resbalando al rozar.
+        if (_capsule != null)
+        {
+            _body = gameObject.AddComponent<BoxCollider2D>();
+            _body.edgeRadius     = BodyCornerRadius;
+            _body.size           = _capsule.size - Vector2.one * (2f * BodyCornerRadius);
+            _body.offset         = _capsule.offset;
+            _body.sharedMaterial = _capsule.sharedMaterial;
+            _body.includeLayers  = _capsule.includeLayers;
+            _body.excludeLayers  = _capsule.excludeLayers;
+            _capsule.enabled     = false;
+        }
         _solidMask = groundLayer.value & ~(1 << LayerMask.NameToLayer("Player"));
 
         _rb.gravityScale   = 0f;
@@ -178,12 +213,19 @@ public sealed class PlayerMovement : MonoBehaviour
         UpdateTimers(dt);
         CheckGround();
 
+        // Prototipo: si la física frenó la caída (enganchado en una esquina, apoyado donde los rayos no
+        // llegan), la velocidad de caída no se sigue acumulando por debajo: se toma la real. Sin esto el
+        // pollo colgaba quieto y al soltarse caía de golpe a toda velocidad.
+        if (_currentVelocity.y < 0f && _rb.linearVelocity.y > _currentVelocity.y + 0.5f)
+            _currentVelocity.y = _rb.linearVelocity.y;
+
         _isHoldingJump = _input.jumpHeld;
 
         if (HoldPosition)
         {
             _currentVelocity   = Vector2.zero;
             _velocitySmoothing = 0f;
+            _knockX            = 0f;
         }
         else
         {
@@ -197,7 +239,9 @@ public sealed class PlayerMovement : MonoBehaviour
         NotifyGroundedChange();
         _animController?.SetVelocityY(_currentVelocity.y);
 
-        _currentVelocity.y = Mathf.Min(_currentVelocity.y, valuesSO.maxJumpSpeed);
+        if (_launched && (_currentVelocity.y <= 0f || _isGrounded)) _launched = false;
+        // Lanzado por un golpe: sin el tope del salto, pero con uno de seguridad por si se suman fuerzas.
+        _currentVelocity.y = Mathf.Min(_currentVelocity.y, _launched ? MaxLaunchSpeed : valuesSO.maxJumpSpeed);
         ApplyCornerCorrection(dt);
         ApplyVelocityToRigidbody();
 
@@ -226,9 +270,12 @@ public sealed class PlayerMovement : MonoBehaviour
     /// </summary>
     public void AddImpulse(Vector2 impulse, bool resetSpeed = false)
     {
-        if (resetSpeed) _currentVelocity = Vector2.zero;
+        if (resetSpeed) { _currentVelocity = Vector2.zero; _knockX = 0f; }
 
         _currentVelocity += impulse;
+        _knockX          += impulse.x;
+        _launched         = impulse.y > 0f;
+        _controlLockTimer = KnockControlLock;
         _isGrounded       = false;
         _coyoteTimer      = 0f;
     }
@@ -242,6 +289,7 @@ public sealed class PlayerMovement : MonoBehaviour
     {
         _currentVelocity.x = 0f;
         _velocitySmoothing = 0f;
+        _knockX            = 0f;
     }
 
     /// <summary>
@@ -259,6 +307,8 @@ public sealed class PlayerMovement : MonoBehaviour
 
         _currentVelocity   = Vector2.zero;
         _velocitySmoothing = 0f;
+        _knockX            = 0f;
+        _launched          = false;
         _isGrounded        = false;
         _coyoteTimer       = 0f;
     }
@@ -280,21 +330,35 @@ public sealed class PlayerMovement : MonoBehaviour
         // deliberately left untouched (doc §4.3), so only the arc width changes.
         float targetSpeed = moveDirection * valuesSO.maxSpeed * ProgressionManager.Get(ProgressionVar.LateralSpeed) * SpeedMultiplier;
 
+        // Prototipo: un instante sin control lateral tras el golpe, para que se sienta.
+        if (_controlLockTimer > 0f) { _controlLockTimer -= dt; moveDirection = 0f; targetSpeed = 0f; }
+
         if (moveDirection != 0f)
             transform.localScale = new Vector3(Mathf.Sign(moveDirection), 1f, 1f);
 
-        float smoothTime = Mathf.Abs(targetSpeed) > 0.01f
-            ? valuesSO.accelerationTime
-            : valuesSO.decelerationTime;
+        // El caminar se calcula sin el empuje del golpe; el empuje se suma al final.
+        float moveX = _currentVelocity.x - _knockX;
 
-        _currentVelocity.x = Mathf.SmoothDamp(
-            _currentVelocity.x,
-            targetSpeed,
-            ref _velocitySmoothing,
-            smoothTime,
-            Mathf.Infinity,
-            dt
-        );
+        // Prototipo: girar o ir más rápido de lo pedido usa el freno; solo ganar velocidad usa el arranque.
+        bool braking = Mathf.Abs(targetSpeed) < 0.01f
+                    || Mathf.Sign(targetSpeed) != Mathf.Sign(moveX) && Mathf.Abs(moveX) > 0.01f
+                    || Mathf.Abs(targetSpeed) < Mathf.Abs(moveX);
+        bool accelGrounded = !braking && _isGrounded;
+        // Cambio de modo (freno/arranque suelo/arranque aire): la inercia interna del suavizado no se arrastra.
+        int mode = braking ? 0 : accelGrounded ? 1 : 2;
+        if (mode != _smoothMode) { _velocitySmoothing = 0f; _smoothMode = mode; }
+
+        float smoothTime = braking
+            ? valuesSO.decelerationTime
+            : (accelGrounded ? valuesSO.accelerationTime : valuesSO.airAccelerationTime);
+
+        moveX = Mathf.SmoothDamp(moveX, targetSpeed, ref _velocitySmoothing, smoothTime, Mathf.Infinity, dt);
+
+        // El empuje se apaga suave: poco en el aire (arco largo), rápido al arrastrarse por el suelo.
+        _knockX *= Mathf.Exp(-(_isGrounded ? KnockDragGround : KnockDragAir) * dt);
+        if (Mathf.Abs(_knockX) < 0.1f) _knockX = 0f;
+
+        _currentVelocity.x = moveX + _knockX;
 
         _animController?.SetSpeed(Mathf.Abs(_currentVelocity.x));
     }
@@ -403,7 +467,7 @@ public sealed class PlayerMovement : MonoBehaviour
                 _currentVelocity.y = Mathf.Clamp(nextY, fallLimit, 50f);
             }
         }
-        else if (_currentVelocity.y > 0f && !_isHoldingJump)
+        else if (_currentVelocity.y > 0f && !_isHoldingJump && !_launched)
         {
             _currentVelocity.y += gravity * (valuesSO.lowJumpMultiplier - 1f) * dt;
         }
@@ -454,7 +518,7 @@ public sealed class PlayerMovement : MonoBehaviour
             foreach (float side in new[] { -1f, 1f })
             {
                 Vector2 moved = centre + new Vector2(side * shift, 0f);
-                if (Physics2D.OverlapCapsule(moved, size, _capsule.direction, 0f, filter, _overlapHits) > 0) continue;
+                if (Physics2D.OverlapBox(moved, size, 0f, filter, _overlapHits) > 0) continue;
                 if (CapsuleBlocked(moved, size, filter, distance)) continue;
 
                 _rb.position += new Vector2(side * shift, 0f);
@@ -464,7 +528,7 @@ public sealed class PlayerMovement : MonoBehaviour
     }
 
     private bool CapsuleBlocked(Vector2 centre, Vector2 size, ContactFilter2D filter, float distance) =>
-        Physics2D.CapsuleCast(centre, size, _capsule.direction, 0f, Vector2.up, filter, _castHits, distance) > 0;
+        Physics2D.BoxCast(centre, size, 0f, Vector2.up, filter, _castHits, distance) > 0; // prototipo: forma del cuerpo nuevo
 
     // ── Ground detection ──────────────────────────────────────────────────────
 
@@ -474,9 +538,13 @@ public sealed class PlayerMovement : MonoBehaviour
         // (drawn) position and lags up to one tick behind.
         Vector2 pos = _rb.position;
 
-        Collider2D footL = RaycastNonTrigger(new Vector2(pos.x - checkSpacing, pos.y - spacingY), Vector2.down);
+        // Prototipo: con los pies planos, los rayos de los pies cubren todo el ancho del cuerpo.
+        // Si no, el pollo se apoyaba en una esquina con la punta del pie y no se sabía en el suelo.
+        float feet = _body != null ? _body.size.x * 0.5f + _body.edgeRadius - 0.04f : checkSpacing;
+
+        Collider2D footL = RaycastNonTrigger(new Vector2(pos.x - feet, pos.y - spacingY), Vector2.down);
         Collider2D footC = RaycastNonTrigger(new Vector2(pos.x, pos.y - spacingY - 0.07f), Vector2.down);
-        Collider2D footR = RaycastNonTrigger(new Vector2(pos.x + checkSpacing, pos.y - spacingY), Vector2.down);
+        Collider2D footR = RaycastNonTrigger(new Vector2(pos.x + feet, pos.y - spacingY), Vector2.down);
 
         _isGrounded = footL != null || footC != null || footR != null;
         _groundBody = PickGroundBody(footC) ?? PickGroundBody(footL) ?? PickGroundBody(footR);
@@ -499,7 +567,9 @@ public sealed class PlayerMovement : MonoBehaviour
         RaycastHit2D[] hits = Physics2D.RaycastAll(origin, direction, raycastDistance, groundLayer);
         foreach (var hit in hits)
         {
-            if (!hit.collider.isTrigger)
+            // Prototipo: el cuerpo nuevo (pies planos) llega a donde nacen los rayos de los pies;
+            // sin esto el pollo se detectaba a sí mismo como suelo y se quedaba flotando.
+            if (!hit.collider.isTrigger && hit.collider.attachedRigidbody != _rb)
                 return hit.collider;
         }
         return null;

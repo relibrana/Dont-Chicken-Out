@@ -83,7 +83,10 @@ public sealed class PlayerBlockHandler : MonoBehaviour
         _movement     = GetComponent<PlayerMovement>();
         _controller   = GetComponent<PlayerController>();
         _inputHandler = GetComponent<PlayerInputHandler>();
+        _rb           = GetComponent<Rigidbody2D>();
     }
+
+    private Rigidbody2D _rb;
 
     private void Update()
     {
@@ -150,7 +153,20 @@ public sealed class PlayerBlockHandler : MonoBehaviour
         {
             if (!CanPlaceBlock) return;
         }
-        else if (!_movement.IsGrounded || !CanPlaceBlock || IsBlockUnavailable)
+        else
+        {
+            // Prototipo (colocar corriendo): el dibujo del pollo va hasta un tick por detrás de su
+            // física; al correr, la pieza se pondría encima del propio pollo. Se recoloca desde la
+            // posición real del cuerpo y se vuelve a comprobar el solape justo antes de soltarla.
+            if (_rb != null)
+            {
+                CurrentBlock.transform.position = (Vector3)_rb.position + (blockPosition.position - transform.position);
+                UpdateBlockAvailability();
+                if (CurrentBlock.Body != null) CurrentBlock.Body.position = CurrentBlock.transform.position;
+            }
+        }
+
+        if (!CurrentBlock.BypassPlacementChecks && (!_movement.IsGrounded || !CanPlaceBlock || IsBlockUnavailable))
         {
             if (!_movement.IsGrounded || !CanPlaceBlock)
                 return;
@@ -247,10 +263,21 @@ public sealed class PlayerBlockHandler : MonoBehaviour
 
         // GDD (colocar pieza): only still and supported. Walking or sliding to a
         // stop shows the preview red and placing does nothing.
-        IsBlockUnavailable = !_movement.IsGrounded || _movement.SpeedX > StillSpeed;
+        // Prototipo: se puede colocar corriendo; solo hace falta estar apoyado.
+        IsBlockUnavailable = !_movement.IsGrounded;
 
         if (!IsBlockUnavailable)
         {
+            // Prototipo: el solape se mide donde está el cuerpo real (física), no donde se dibuja
+            // el pollo (interpolado, hasta un tick atrás). Medirlo en el dibujo hacía parpadear
+            // la pieza roja/blanca al correr.
+            // Se mueve solo el cuerpo físico de la pieza (inmediato para las consultas), sin
+            // SyncTransforms: eso devolvería a los pollos interpolados a su pose dibujada.
+            Rigidbody2D body = CurrentBlock.Body;
+            Vector2 drawn = body != null ? body.position : Vector2.zero;
+            if (_rb != null && body != null)
+                body.position = _rb.position + (Vector2)(blockPosition.position - transform.position);
+
             foreach (Collider2D col in CurrentBlock.GetColliders())
             {
                 if (CheckOverlapping(col))
@@ -259,6 +286,8 @@ public sealed class PlayerBlockHandler : MonoBehaviour
                     break;
                 }
             }
+
+            if (_rb != null && body != null) body.position = drawn;
         }
 
         CurrentBlock.overlapping = IsBlockUnavailable;

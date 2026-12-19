@@ -72,6 +72,7 @@ public class HoldableItem : MonoBehaviour
 	}
 
 	public List<Collider2D> GetColliders() => colliders;
+	public Rigidbody2D Body => rb2d;
 
 	/// <summary>
 	/// Called at the end of PlaceHoldable to play the placement sound.

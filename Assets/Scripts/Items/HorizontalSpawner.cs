@@ -3,6 +3,10 @@ using UnityEngine;
 
 public class HorizontalSpawner : MonoBehaviour
 {
+    [Header("Prototipo")]
+    [Tooltip("Marcado: no caen cajas de ítems (solo para probar). Se puede cambiar en Play.")]
+    [SerializeField] private bool pauseItemsForTesting = true;
+
     [Header("Configuración de Spawn")]
     [SerializeField] private float spawnTime = 2f;
     [SerializeField] private float spawnTimeModifier = 0.5f;
@@ -55,6 +59,7 @@ public class HorizontalSpawner : MonoBehaviour
 
     private void Spawn()
     {
+        if (pauseItemsForTesting) return;
         if (GameManager.instance.playersPosX.Count == 0) return;
 
         int   randomPlayerIndex = Random.Range(0, GameManager.instance.playersPosX.Count);

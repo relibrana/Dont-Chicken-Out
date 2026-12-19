@@ -58,7 +58,7 @@ public class BlockScript : HoldableItem
 	/// resting on any of them (the riders, which do not push what is in front
 	/// of them: if they hit something they stay behind).
 	/// </summary>
-	public static void PushGroup(BlockScript first, float direction, float speed, float seconds)
+	public static void PushGroup(BlockScript first, float direction, float speed, float seconds, bool kick = false)
 	{
 		if (first == null || !first.IsPlacedPiece || direction == 0f) return;
 
@@ -71,7 +71,8 @@ public class BlockScript : HoldableItem
 		while (Frontier.Count > 0 && Visited.Count <= MaxPushGroup)
 		{
 			(BlockScript piece, bool chain) = Frontier.Dequeue();
-			piece.RequestPush(direction, speed, seconds);
+			if (kick) piece.RequestKick(direction, speed * seconds);
+			else      piece.RequestPush(direction, speed, seconds);
 
 			if (chain) piece.EnqueueTouching(forward, true);
 			piece.EnqueueTouching(Vector2.up, false);
@@ -87,6 +88,13 @@ public class BlockScript : HoldableItem
 		int count = rb2d.Cast(direction, filter, CastHits, 0.06f);
 		for (int i = 0; i < count; i++)
 		{
+			// Prototipo: el cast también devuelve, a distancia 0, lo que ya está tocando por otro lado
+			// (la pieza de abajo al buscar hacia delante, la de al lado al buscar encima). Eso metía en
+			// el grupo los apoyos y vecinos, con el peso de toda la torre, y la pieza no se movía aunque
+			// hubiera sitio. Solo cuenta lo que está de verdad en esa dirección.
+			Vector2 n = CastHits[i].normal;
+			if (n.sqrMagnitude > 0.01f ? Vector2.Dot(n, direction) > -0.5f
+			                           : Vector2.Dot(CastHits[i].point - rb2d.worldCenterOfMass, direction) <= 0f) continue;
 			BlockScript other = CastHits[i].collider != null ? CastHits[i].collider.GetComponentInParent<BlockScript>() : null;
 			if (other == null || other == this || !other.IsPlacedPiece) continue;
 			if (Visited.Add(other)) Frontier.Enqueue((other, chain));
@@ -100,6 +108,22 @@ public class BlockScript : HoldableItem
 		else                { _leftUntil  = Mathf.Max(_leftUntil, until);  _leftSpeed  = speed; }
 	}
 
+	// Prototipo (patada con física): la patada sale rápida, se apaga suave sin frenazo y da un
+	// saltito. Recorre lo mismo que antes (kickSlideSpeed x kickSlideSeconds).
+	private const float KickDuration = 0.35f;  // cuánto dura el deslizamiento de la patada
+	private const float KickHopSpeed = 5f;     // velocidad inicial del saltito (~0,3 bloques)
+	private const float KickHopRise  = 0.12f;  // cuánto dura la subida del saltito
+	private float _kickEnd, _kickPeak, _kickDir, _hopEnd;
+
+	private void RequestKick(float direction, float distance)
+	{
+		float now = Time.fixedTime;
+		_kickDir  = Mathf.Sign(direction);
+		_kickPeak = 3f * distance / KickDuration; // curva (1-t)^2: distancia = pico x duración / 3
+		_kickEnd  = now + KickDuration;
+		_hopEnd   = now + KickHopRise;
+	}
+
 	private void FixedUpdate()
 	{
 		if (!IsPlacedPiece) return;
@@ -110,6 +134,26 @@ public class BlockScript : HoldableItem
 
 		// Opposite pushes on the same piece cancel (the "pulseada").
 		float velocityX = right && !left ? _rightSpeed : left && !right ? -_leftSpeed : 0f;
+
+		// Patada: si va al mismo lado que un empuje gana la más rápida; si van en contra, se anulan.
+		if (now < _kickEnd)
+		{
+			float k     = (_kickEnd - now) / KickDuration;
+			float kickV = _kickDir * _kickPeak * k * k;
+			if (velocityX == 0f)                                 velocityX = kickV;
+			else if (Mathf.Sign(velocityX) == Mathf.Sign(kickV)) velocityX = Mathf.Abs(kickV) > Mathf.Abs(velocityX) ? kickV : velocityX;
+			else                                                 velocityX = 0f;
+		}
+
+		// Saltito: sube un instante (compensando la amortiguación y la gravedad) y luego cae solo.
+		// Toda la pieza empujada y lo que lleva encima saltan juntos, así la torre no se separa.
+		if (now < _hopEnd)
+		{
+			float dt   = Time.fixedDeltaTime;
+			float hopV = KickHopSpeed * (_hopEnd - now) / KickHopRise;
+			float vy   = hopV * (1f + dt * rb2d.linearDamping) - Physics2D.gravity.y * rb2d.gravityScale * dt;
+			rb2d.linearVelocity = new Vector2(rb2d.linearVelocity.x, Mathf.Max(rb2d.linearVelocity.y, vy));
+		}
 
 		if (velocityX != 0f)
 		{
@@ -125,7 +169,48 @@ public class BlockScript : HoldableItem
 			rb2d.constraints    = RigidbodyConstraints2D.FreezeRotation | RigidbodyConstraints2D.FreezePositionX;
 			_xFree = false;
 		}
+
+		// Prototipo (caída con aceleración): la amortiguación alta dejaba caer todo a la misma
+		// velocidad lenta. Ahora la pieza arranca lento y acelera, con un tope. Al apoyarse se reinicia.
+		float vyNow = rb2d.linearVelocity.y;
+		if (now >= _hopEnd && vyNow < -FallStartSpeed)
+		{
+			float dt = Time.fixedDeltaTime;
+			_fallSpeed = Mathf.Min(Mathf.Max(_fallSpeed, -vyNow) + FallAccel * dt, MaxFallSpeed);
+
+			// Aterrizaje suave: mira lo que hay debajo y no deja que la pieza se meta dentro de ello
+			// en este paso. Meterse dentro hacía que la física la escupiera hacia arriba (el rebote) y,
+			// en pilas, el temblor de contacto volvía a disparar la caída (el sube-baja constante).
+			// Si lo de debajo también está cayendo, cuenta lo que va a bajar, así la pila cae junta.
+			float travel  = _fallSpeed * dt;
+			float allowed = travel;
+			var filter = new ContactFilter2D { useTriggers = false };
+			filter.NoFilter();
+			filter.useTriggers = false;
+			int hits = rb2d.Cast(Vector2.down, filter, CastHits, travel + 0.02f);
+			for (int i = 0; i < hits; i++)
+			{
+				Rigidbody2D below = CastHits[i].rigidbody;
+				float belowFall   = below != null ? Mathf.Max(0f, -below.linearVelocity.y) * dt : 0f;
+				allowed = Mathf.Min(allowed, CastHits[i].distance + belowFall);
+			}
+
+			if (allowed > 0.005f)
+			{
+				_fallSpeed = allowed / dt;
+				// Compensa gravedad y amortiguación para que tras el paso de física quede justo -_fallSpeed.
+				float vy = -_fallSpeed * (1f + dt * rb2d.linearDamping) - Physics2D.gravity.y * rb2d.gravityScale * dt;
+				rb2d.linearVelocity = new Vector2(rb2d.linearVelocity.x, vy);
+			}
+			else _fallSpeed = 0f; // ya apoyada: la física normal se encarga, sin empujar hacia abajo
+		}
+		else _fallSpeed = 0f;
 	}
+
+	private const float FallAccel      = 8f;   // aceleración de caída: arranque suave y progresión sutil
+	private const float MaxFallSpeed   = 12f;  // tope: más rápido que el pollo planeando, sin atravesar bloques
+	private const float FallStartSpeed = 0.5f; // por debajo de esto se considera apoyada (temblor de contacto)
+	private float _fallSpeed;
 
 	/// <summary>A kick slides the piece (and its chain) a short way: the same rules as pushing (GDD).</summary>
 	private bool OnKicked(Vector2 impulse)
@@ -133,7 +218,7 @@ public class BlockScript : HoldableItem
 		if (!IsPlacedPiece) return false;
 		if (impulse.x == 0f) return true;
 
-		PushGroup(this, Mathf.Sign(impulse.x), kickSlideSpeed * ProgressionManager.Get(ProgressionVar.Push), kickSlideSeconds);
+		PushGroup(this, Mathf.Sign(impulse.x), kickSlideSpeed * ProgressionManager.Get(ProgressionVar.Push), kickSlideSeconds, kick: true);
 		return true;
 	}
 

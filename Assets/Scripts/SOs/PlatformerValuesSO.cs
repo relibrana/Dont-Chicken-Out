@@ -10,6 +10,8 @@ public class PlatformerValuesSO : ScriptableObject
     public float accelerationTime = 0.1f;
     [Tooltip("Time it takes to brake from Max Speed to 0")]
     public float decelerationTime = 0.2f;
+    [Tooltip("Like Acceleration Time, but while airborne (jump/glide/fall). Lower = more direct air control")]
+    public float airAccelerationTime = 0.05f;
 
 
     [Header("Jump Values")]

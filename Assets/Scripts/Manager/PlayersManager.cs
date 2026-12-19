@@ -27,6 +27,12 @@ public class PlayersManager : MonoBehaviour
     private static int MinPlayers => MatchSetup.MinPlayers;
 
     private int _seated;
+    private InputDevice _dummyPad;
+
+    private void OnDestroy()
+    {
+        if (_dummyPad != null) InputSystem.RemoveDevice(_dummyPad);
+    }
 
     private void Awake()
     {
@@ -38,6 +44,33 @@ public class PlayersManager : MonoBehaviour
 
     private void Start()
     {
+#if UNITY_EDITOR
+        // Prototipo: Play directo en el nivel = P1 con mando si hay uno conectado, si no teclado (WASD), sin pasar por el Lobby.
+        if (!MatchSetup.HasSeats)
+        {
+            // Limpia muñecos de sesiones anteriores y elige un mando REAL (nunca el virtual del muñeco).
+            foreach (InputDevice d in new System.Collections.Generic.List<InputDevice>(InputSystem.devices))
+                if (d.name.StartsWith("DummyPad")) InputSystem.RemoveDevice(d);
+            Gamepad realPad = null;
+            foreach (Gamepad g in Gamepad.all)
+                if (!g.name.StartsWith("DummyPad") && (realPad == null || g == Gamepad.current)) realPad = g;
+
+            if (realPad != null)
+                MatchSetup.SetSeats(new[] { new LobbySeat { Slot = 0, Device = realPad, Scheme = "Gamepad" } });
+            else if (Keyboard.current != null)
+                MatchSetup.SetSeats(new[] { new LobbySeat { Slot = 0, Device = Keyboard.current, Scheme = "Keyboard1" } });
+
+            // Muñeco de pruebas: un segundo pollo quieto al centro, para patearlo. Va emparejado a un
+            // mando virtual que nunca manda nada, así no le roba el input a P1.
+            if (MatchSetup.HasSeats)
+            {
+                _dummyPad = InputSystem.AddDevice<Gamepad>("DummyPad");
+                var seats = new System.Collections.Generic.List<LobbySeat>(MatchSetup.Seats)
+                    { new LobbySeat { Slot = 1, Device = _dummyPad, Scheme = "Gamepad" } };
+                MatchSetup.SetSeats(seats);
+            }
+        }
+#endif
         foreach (LobbySeat seat in MatchSetup.Seats)
         {
             if (seat.Device == null || !seat.Device.added)
@@ -92,10 +125,14 @@ public class PlayersManager : MonoBehaviour
         );
 
         PlayerController playerController = newPlayer.GetComponent<PlayerController>();
-        playerController.TeleportTo(spawnPoints[slot].position);
+        Vector3 spawn = spawnPoints[slot].position;
+        // Prototipo: el muñeco aparece al centro de la cámara.
+        if (device != null && device == _dummyPad && Camera.main != null)
+            spawn.x = Camera.main.transform.position.x;
+        playerController.TeleportTo(spawn);
         GameManager.instance.AddPlayer(
             playerController,
-            spawnPoints[slot].position,
+            spawn,
             materialsSO.playerMaterials[slot],
             slot
         );

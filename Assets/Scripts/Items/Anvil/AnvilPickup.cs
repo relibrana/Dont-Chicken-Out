@@ -41,6 +41,9 @@ public sealed class AnvilPickup : MonoBehaviour, IInstantItem
 
         float x   = player.transform.position.x;
         float top = GameplayCamera.TopY(player.transform.position.y + 12f);
+        // Prototipo: un pollo por encima de la cámara también tiene que poder morir aplastado.
+        foreach (PlayerController p in FindObjectsByType<PlayerController>(FindObjectsSortMode.None))
+            if (p.isOnGame) top = Mathf.Max(top, p.transform.position.y + 3f);
 
         Vector3 spawn = new Vector3(x, top + spawnMargin, 0f);
 

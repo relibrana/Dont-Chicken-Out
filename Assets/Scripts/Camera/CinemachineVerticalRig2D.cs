@@ -22,6 +22,10 @@ public class CinemachineVerticalRig2D : MonoBehaviour
 {
     // ── Inspector ─────────────────────────────────────────────────────────────
 
+    [Header("Prototipo")]
+    [Tooltip("Marcado: la cámara no sube durante la partida (solo para probar movimiento).")]
+    [SerializeField] private bool freezeCameraForTesting = true;
+
     [Header("References")]
     [Tooltip("Transform that the camera follows. This script moves it vertically during gameplay.")]
     [SerializeField] private Transform baseFollowTarget;
@@ -181,8 +185,12 @@ public class CinemachineVerticalRig2D : MonoBehaviour
             return;
         }
 
-        UpdateMaxHeightFromPlayers();
-        FollowUpOnly(MaxHeightReached);
+        // Prototipo: con la casilla marcada la cámara no sube (para probar movimiento). Quitar luego.
+        if (!freezeCameraForTesting)
+        {
+            UpdateMaxHeightFromPlayers();
+            FollowUpOnly(MaxHeightReached);
+        }
         ZoomTo(_focusWinnerPending ? winnerOrthoSize : normalOrthoSize);
     }
 
