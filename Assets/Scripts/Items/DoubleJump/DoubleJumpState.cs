@@ -18,6 +18,7 @@ public sealed class DoubleJumpState : PlayerItemState
     {
         _airJumpMultiplier = airJumpMultiplier;
         _repeatable        = repeatable;
+        _blinkOff          = false;
 
         BeginState(duration, tint);
     }
@@ -44,6 +45,19 @@ public sealed class DoubleJumpState : PlayerItemState
             Movement.OnGroundedChanged -= HandleGroundedChanged;
             _subscribed = false;
         }
+    }
+
+    // Prototipo: los últimos 2 s el tinte parpadea, para que se vea que se acaba (como el pollo metálico).
+    private const float BlinkWindow = 2f;
+    private const float BlinkPeriod = 0.15f;
+    private bool _blinkOff;
+
+    protected override void OnRender()
+    {
+        bool off = RenderRemaining < BlinkWindow && Mathf.FloorToInt(RenderRemaining / BlinkPeriod) % 2 == 1;
+        if (off == _blinkOff) return;
+        _blinkOff = off;
+        SetTintVisible(!off);
     }
 
     private void HandleGroundedChanged(bool grounded)

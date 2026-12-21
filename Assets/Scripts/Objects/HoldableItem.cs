@@ -17,7 +17,11 @@ public class HoldableItem : MonoBehaviour
 	[SerializeField] private Sprite icon;
 
 	/// <summary>What the item looks like over its carrier's head.</summary>
-	public Sprite Icon => icon != null ? icon : spriteRenderers.Count > 0 && spriteRenderers[0] != null ? spriteRenderers[0].sprite : null;
+	// El sprite se recuerda la primera vez: un ítem reciclado del pool (la bomba) vuelve con
+	// el último frame de su animación (la explosión) y el icono saldría mal.
+	public Sprite Icon => icon != null ? icon : _firstSprite != null ? _firstSprite
+		: _firstSprite = spriteRenderers.Count > 0 && spriteRenderers[0] != null ? spriteRenderers[0].sprite : null;
+	private Sprite _firstSprite;
 
 	/// <summary>Player currently holding (or who last held) this item. Set by PlayerBlockHandler.</summary>
 	public PlayerController Owner { get; private set; }

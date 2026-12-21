@@ -28,6 +28,13 @@ public sealed class PlayerBlockHandler : MonoBehaviour
     private float metalPushMultiplier = 1.5f;
 
     private float _pushInsist;
+    // Prototipo: la pieza empujada se adelanta unos milímetros y el sensor de 0,1 la perdía a ratos:
+    // el empuje se reiniciaba y la animación de empujar parpadeaba. Mientras empuja, el sensor llega
+    // más lejos y tolera perderla un instante; la animación se mantiene un momento tras el contacto.
+    private const float PushReachExtra = 0.3f, PushMissGrace = 0.15f, PushAnimHold = 0.15f;
+    private float _pushMiss, _pushAnimHold;
+    private const float MetalPushedFactor = 0.7f; // prototipo: empujar a un pollo metálico va al 70%
+    private bool Pushing => _pushInsist >= pushThreshold;
     private PlayerInputHandler _inputHandler;
 
     // ── Public API ────────────────────────────────────────────────────────────
@@ -90,11 +97,12 @@ public sealed class PlayerBlockHandler : MonoBehaviour
 
     private void Update()
     {
-        if (!IsInGame) return;
-
+        // Prototipo: empujar (animación incluida) funciona igual durante la cuenta 3-2-1 que en la partida.
         // The push animation keeps updating during the placement cooldown —
         // the player is still leaning on the block either way.
-        CheckPushing();
+        if (_controller != null && _controller.IsAlive) CheckPushing();
+
+        if (!IsInGame) return;
 
         if (!IsAvailable) return;
 
@@ -106,6 +114,19 @@ public sealed class PlayerBlockHandler : MonoBehaviour
         float dt = Time.fixedDeltaTime;
 
         TickPush(dt);
+
+        // Prototipo: empujar a otro pollo va tan lento como empujar una pieza.
+        if (_inputHandler != null && _movement != null && _controller != null && _controller.IsAlive)
+        {
+            float move = _inputHandler.CurrentInput.moveDirection;
+            Rigidbody2D other = Mathf.Abs(move) >= 0.5f && Mathf.Sign(move) == Mathf.Sign(transform.localScale.x) ? ChickenInFront() : null;
+            if (other != null)
+            {
+                // Un pollo metálico cuesta un poco más de empujar.
+                bool heavy = other.TryGetComponent(out MetalChickenState m) && m.IsActive;
+                _movement.CapPushSpeed(pushSpeed * ProgressionManager.Get(ProgressionVar.Push) * (heavy ? MetalPushedFactor : 1f));
+            }
+        }
 
         if (_generationPending)
         {
@@ -322,6 +343,20 @@ public sealed class PlayerBlockHandler : MonoBehaviour
     /// pushing is the player walking into a block, so it already scales with
     /// the lateral speed progression variable.
     /// </summary>
+    // Prototipo: otro pollo delante también cuenta como algo que se empuja (animación de empujar).
+    private static readonly RaycastHit2D[] ChickenHits = new RaycastHit2D[4];
+    private bool TouchingChicken() => ChickenInFront() != null;
+
+    private Rigidbody2D ChickenInFront()
+    {
+        var filter = new ContactFilter2D { useTriggers = false };
+        filter.SetLayerMask(1 << LayerMask.NameToLayer("Player"));
+        int n = Physics2D.Raycast(blockCheckPoint.position, transform.right * transform.localScale.x, filter, ChickenHits, blockDetectDistance + 0.05f);
+        for (int i = 0; i < n; i++)
+            if (ChickenHits[i].rigidbody != null && ChickenHits[i].rigidbody != _rb) return ChickenHits[i].rigidbody;
+        return null;
+    }
+
     private void CheckPushing()
     {
         RaycastHit2D hit = Physics2D.Raycast(
@@ -331,7 +366,8 @@ public sealed class PlayerBlockHandler : MonoBehaviour
             blockLayer
         );
 
-        _animController.SetTouchingBlock(hit.collider != null);
+        _pushAnimHold = hit.collider != null || Pushing || TouchingChicken() ? PushAnimHold : _pushAnimHold - Time.deltaTime;
+        _animController.SetTouchingBlock(_pushAnimHold > 0f);
     }
 
     /// <summary>
@@ -341,7 +377,7 @@ public sealed class PlayerBlockHandler : MonoBehaviour
     /// </summary>
     private void TickPush(float dt)
     {
-        if (_controller == null || _inputHandler == null || !_controller.isOnGame || _controller.IsMovementLocked)
+        if (_controller == null || _inputHandler == null || !_controller.IsAlive || _controller.IsMovementLocked)
         {
             _pushInsist = 0f;
             return;
@@ -355,19 +391,23 @@ public sealed class PlayerBlockHandler : MonoBehaviour
             return;
         }
 
-        RaycastHit2D hit = Physics2D.Raycast(blockCheckPoint.position, Vector2.right * facing, blockDetectDistance, blockLayer);
+        float reach = blockDetectDistance + (Pushing ? PushReachExtra : 0f);
+        RaycastHit2D hit = Physics2D.Raycast(blockCheckPoint.position, Vector2.right * facing, reach, blockLayer);
         BlockScript piece = hit.collider != null ? hit.collider.GetComponentInParent<BlockScript>() : null;
         if (piece == null || !piece.IsPlacedPiece)
         {
+            if (Pushing && (_pushMiss += dt) < PushMissGrace) return;
             _pushInsist = 0f;
+            _pushMiss   = 0f;
             return;
         }
+        _pushMiss = 0f;
 
         _pushInsist += dt;
         if (_pushInsist < pushThreshold) return;
 
         float speed = pushSpeed * ProgressionManager.Get(ProgressionVar.Push);
-        if (_controller.TryGetComponent(out MetalChickenState metal) && metal.IsActive) speed *= metalPushMultiplier;
+        // Prototipo: el pollo metálico empuja piezas igual que uno normal (antes x1,5).
 
         BlockScript.PushGroup(piece, facing, speed, dt * 2.5f);
     }

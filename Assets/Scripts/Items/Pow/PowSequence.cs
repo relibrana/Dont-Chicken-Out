@@ -105,6 +105,7 @@ public sealed class PowSequence : MonoBehaviour
     /// </summary>
     private void Cancel()
     {
+        _stunShakeRemaining = 0f;
         if (!_running) return;
 
         Finish();
@@ -159,8 +160,18 @@ public sealed class PowSequence : MonoBehaviour
             Blast();
     }
 
+    // Prototipo: tras el golpe, la cámara sigue temblando (más suave) mientras dura el aturdimiento.
+    private const float StunShakeAmplitude = 0.25f;
+    private float _stunShakeRemaining;
+
     private void FixedUpdate()
     {
+        if (_stunShakeRemaining > 0f)
+        {
+            _stunShakeRemaining -= Time.fixedDeltaTime;
+            ScreenShake.Punch(0.1f, StunShakeAmplitude); // no pisa el golpe inicial, que es más fuerte
+        }
+
         if (!_running) return;
 
         _stepRemaining -= Time.fixedDeltaTime;
@@ -209,6 +220,7 @@ public sealed class PowSequence : MonoBehaviour
         ScreenShake.Punch(_shakeDuration, _shakeAmplitude);
 
         StunGroundedPlayers(_stunSeconds, _stunTint);
+        _stunShakeRemaining = _stunSeconds;
 
         Action onFinished = _onFinished;
         _onFinished = null;

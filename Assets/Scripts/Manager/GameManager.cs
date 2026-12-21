@@ -527,7 +527,7 @@ public class GameManager : MonoBehaviour
 
             // Tie: nobody scores, next round.
             matchWon = false;
-            if (scoreboard != null) scoreboard.Show(inGamePlayers, RoundsToWin);
+            if (scoreboard != null && !PlayersManager.IsSandbox) scoreboard.Show(inGamePlayers, RoundsToWin);
             winSequence?.Kill();
             winSequence = DOVirtual.DelayedCall(betweenRoundsTime, () => CheckGameWon(false), false);
         }
@@ -538,7 +538,8 @@ public class GameManager : MonoBehaviour
         if (gameState == GameState.Win) return;
 
         ChangeGameState(GameState.Win);
-        winner.roundsWon++;
+        // Prototipo (sandbox): nadie suma rondas, así la partida nunca termina mientras se prueba.
+        if (!PlayersManager.IsSandbox) winner.roundsWon++;
         cameraRig.FocusWinner(winner.transform);
         winSequence?.Kill();
 
@@ -546,7 +547,7 @@ public class GameManager : MonoBehaviour
         // the match result is decided here, from the chickens' own round count.
         bool wonGame = winner.roundsWon >= RoundsToWin;
         matchWon = wonGame;
-        if (scoreboard != null) scoreboard.Show(inGamePlayers, RoundsToWin);
+        if (scoreboard != null && !PlayersManager.IsSandbox) scoreboard.Show(inGamePlayers, RoundsToWin);
 
         // Match won: menu music entering at "Victory C" (GameState 1 in
         // event:/BGM/Menu) instead of from the top of the track.

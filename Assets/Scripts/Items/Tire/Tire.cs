@@ -21,6 +21,22 @@ public class Tire : ThrowableItem
     [Header("Bounce Forces")]
     [SerializeField] private Vector2 bounceForce;
 
+    [SerializeField, Tooltip("Prototipo: velocidad fija del rebote (solo cambia la dirección). Un salto es 16; el tope de lanzamiento es 20.")]
+    private float bounceSpeed = 20f;
+
+    [SerializeField, Tooltip("Prototipo: tope de la velocidad hacia arriba del rebote (15 ≈ 4 bloques; un salto es 3,5).")]
+    private float bounceMaxUpSpeed = 15f;
+
+    [SerializeField, Tooltip("Prototipo: elevación mínima del rebote de lado, para que salga en arco y no pegado al suelo.")]
+    private float bounceSideLift = 6f;
+
+    [SerializeField, Tooltip("Prototipo: al chocarla desde abajo, velocidad máxima hacia abajo (menos = más tiempo en el aire y más recorrido de lado).")]
+    private float bounceUnderDown = 8f;
+
+    private const float BounceCooldown = 0.15f; // prototipo: un rebote por contacto, sin encadenar
+    private PlayerController _lastBounced;
+    private float _lastBounceTime = -1f;
+
     [SerializeField, Tooltip("Empuje al jugador si el proyectil lo golpea en vuelo (doc: 'lo empuja y queda suspendida').")]
     private Vector2 hitPushForce = new Vector2(8f, 6f);
 
@@ -85,7 +101,8 @@ public class Tire : ThrowableItem
         foreach (Collider2D col in colliders)
             if (col != null) col.sharedMaterial = _slideMaterial;
 
-        rb2d.linearVelocity = new Vector2(impulse.x * kickPushScale, 0f);
+        // Prototipo: sale en la dirección de la patada (también hacia arriba o abajo), no solo de lado.
+        rb2d.linearVelocity = impulse * kickPushScale;
         return true;
     }
 
@@ -102,6 +119,12 @@ public class Tire : ThrowableItem
         }
 
         Bounce(collision);
+    }
+
+    // Prototipo: también rebota si ya estabas apoyado (antes solo al primer contacto).
+    private void OnCollisionStay2D(Collision2D collision)
+    {
+        if (_stuck) Bounce(collision);
     }
 
     protected override void OnProjectileHit(Collision2D collision)
@@ -135,8 +158,13 @@ public class Tire : ThrowableItem
         Rigidbody2D rb = collision.gameObject.GetComponent<Rigidbody2D>();
         PlayerController player = collision.gameObject.GetComponent<PlayerController>();
         if (rb == null || player == null) return;
+        if (player == _lastBounced && Time.fixedTime - _lastBounceTime < BounceCooldown) return;
+        _lastBounced    = player;
+        _lastBounceTime = Time.fixedTime;
 
-        player.AddImpulse(BounceVelocity(player.Velocity, collision.gameObject.transform.position), resetSpeed: true);
+        // Prototipo: sale por la línea centro de la llanta → punto de contacto (como una pelota).
+        Vector2 contact = collision.contactCount > 0 ? collision.GetContact(0).point : (Vector2)collision.transform.position;
+        player.AddImpulse(BounceVelocity(contact), resetSpeed: true);
 
         SimEvents.Raise(SimEvent.TireBounced, transform.position, this);
 
@@ -144,22 +172,21 @@ public class Tire : ThrowableItem
     }
 
     /// <summary>
-    /// GDD: back the way it came, the whole velocity reversed (running right
-    /// onto it sends you up and left). Never weaker than the tire’s own kick,
-    /// so a slow touch still bounces; standing still on it sends you away
-    /// from its centre.
+    /// Prototipo (dic 2026): la dirección sale de dónde se toca la llanta (centro → contacto),
+    /// siempre con la misma fuerza. Reemplaza "por donde viniste" del GDD.
     /// </summary>
-    public Vector2 BounceVelocity(Vector2 incoming, Vector2 hitterPosition)
+    public Vector2 BounceVelocity(Vector2 contactPoint)
     {
-        float minimum = bounceForce.magnitude;
-        Vector2 back  = -incoming;
-
-        if (back.sqrMagnitude < 0.01f)
-            back = ((Vector2)hitterPosition - (Vector2)spriteRenderer.transform.position).normalized * minimum;
-        else if (back.magnitude < minimum)
-            back = back.normalized * minimum;
-
-        return back;
+        Vector2 centre = TryGetComponent(out CircleCollider2D circle) ? (Vector2)circle.bounds.center : rb2d.position;
+        Vector2 dir = contactPoint - centre;
+        if (dir.sqrMagnitude < 0.0001f) dir = Vector2.up;
+        Vector2 v = dir.normalized * bounceSpeed;
+        v.y = Mathf.Min(v.y, bounceMaxUpSpeed);
+        if (v.y > -0.5f * bounceSpeed)
+            v.y = Mathf.Max(v.y, bounceSideLift); // de lado o arriba: sale en arco
+        else
+            v.y = Mathf.Max(v.y, -bounceUnderDown); // desde abajo: el lado sale proporcional al punto de choque; baja menos fuerte
+        return v;
     }
 
     protected override void OnDisable()

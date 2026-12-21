@@ -115,6 +115,16 @@ public sealed class PlayerMovement : MonoBehaviour
     private float   _knockX;
     private float   _controlLockTimer; // instante sin control lateral tras el golpe
     private bool    _launched;         // la subida del golpe no usa el corte de salto
+    private float   _animAirTime;      // prototipo: tiempo en el aire, solo para la animación
+    private bool    _freshImpulse;
+    private float   _pushCap, _pushCapUntil = -1f;
+
+    /// <summary>Prototipo: empujando a otro pollo, no se avanza más rápido que una pieza empujada.</summary>
+    public void CapPushSpeed(float cap)
+    {
+        _pushCap      = cap;
+        _pushCapUntil = Time.fixedTime + Time.fixedDeltaTime * 1.5f;
+    }     // prototipo: empujón aplicado después del último tick
     private const float KnockDragAir = 3.5f, KnockDragGround = 12f, KnockControlLock = 0.1f, MaxLaunchSpeed = 20f;
 
     // El empuje del golpe se apaga al chocar de lado con algo (pared, pieza), en vez de seguir empujando contra ello.
@@ -216,8 +226,12 @@ public sealed class PlayerMovement : MonoBehaviour
         // Prototipo: si la física frenó la caída (enganchado en una esquina, apoyado donde los rayos no
         // llegan), la velocidad de caída no se sigue acumulando por debajo: se toma la real. Sin esto el
         // pollo colgaba quieto y al soltarse caía de golpe a toda velocidad.
-        if (_currentVelocity.y < 0f && _rb.linearVelocity.y > _currentVelocity.y + 0.5f)
-            _currentVelocity.y = _rb.linearVelocity.y;
+        // Un empujón recién recibido (llanta, patada) aún no llegó a la física: no se toca.
+        // Solo en el aire y nunca hacia arriba: en el suelo, al empujarse entre pollos la física da
+        // empujoncitos verticales que se colaban aquí, hacían saltitos y la animación parpadeaba.
+        if (!_freshImpulse && !_isGrounded && _currentVelocity.y < 0f && _rb.linearVelocity.y > _currentVelocity.y + 0.5f)
+            _currentVelocity.y = Mathf.Min(_rb.linearVelocity.y, 0f);
+        _freshImpulse = false;
 
         _isHoldingJump = _input.jumpHeld;
 
@@ -275,6 +289,7 @@ public sealed class PlayerMovement : MonoBehaviour
         _currentVelocity += impulse;
         _knockX          += impulse.x;
         _launched         = impulse.y > 0f;
+        _freshImpulse     = true;
         _controlLockTimer = KnockControlLock;
         _isGrounded       = false;
         _coyoteTimer      = 0f;
@@ -353,6 +368,7 @@ public sealed class PlayerMovement : MonoBehaviour
             : (accelGrounded ? valuesSO.accelerationTime : valuesSO.airAccelerationTime);
 
         moveX = Mathf.SmoothDamp(moveX, targetSpeed, ref _velocitySmoothing, smoothTime, Mathf.Infinity, dt);
+        if (Time.fixedTime <= _pushCapUntil) moveX = Mathf.Clamp(moveX, -_pushCap, _pushCap);
 
         // El empuje se apaga suave: poco en el aire (arco largo), rápido al arrastrarse por el suelo.
         _knockX *= Mathf.Exp(-(_isGrounded ? KnockDragGround : KnockDragAir) * dt);
@@ -546,7 +562,9 @@ public sealed class PlayerMovement : MonoBehaviour
         Collider2D footC = RaycastNonTrigger(new Vector2(pos.x, pos.y - spacingY - 0.07f), Vector2.down);
         Collider2D footR = RaycastNonTrigger(new Vector2(pos.x + feet, pos.y - spacingY), Vector2.down);
 
+        bool wasGrounded = _isGrounded;
         _isGrounded = footL != null || footC != null || footR != null;
+        if (!wasGrounded && _isGrounded) MetalLandingDamage(footL, footC, footR);
         _groundBody = PickGroundBody(footC) ?? PickGroundBody(footL) ?? PickGroundBody(footR);
         IsOnPlayer  = _isGrounded
                    && (footL == null || IsPlayerCollider(footL))
@@ -562,6 +580,22 @@ public sealed class PlayerMovement : MonoBehaviour
                        || IsPlayerCollider(headR.collider);
     }
 
+    // Prototipo: con el pollo metálico, caer sobre una pieza le quita una vida (una por pieza y caída).
+    private const float MetalLandingMinSpeed = 5f;
+    private void MetalLandingDamage(params Collider2D[] feet)
+    {
+        if (-_currentVelocity.y < MetalLandingMinSpeed) return;
+        if (!TryGetComponent(out MetalChickenState metal) || !metal.IsActive) return;
+        PlayerController self = GetComponent<PlayerController>();
+
+        var hit = new System.Collections.Generic.HashSet<UnityEngine.Object>();
+        foreach (Collider2D col in feet)
+        {
+            if (col == null || !col.TryGetComponent(out BlockDamageable block)) continue;
+            if (hit.Add(block.Piece != null ? block.Piece : (UnityEngine.Object)block)) block.TakeDamage(1, self);
+        }
+    }
+
     private Collider2D RaycastNonTrigger(Vector2 origin, Vector2 direction)
     {
         RaycastHit2D[] hits = Physics2D.RaycastAll(origin, direction, raycastDistance, groundLayer);
@@ -569,7 +603,9 @@ public sealed class PlayerMovement : MonoBehaviour
         {
             // Prototipo: el cuerpo nuevo (pies planos) llega a donde nacen los rayos de los pies;
             // sin esto el pollo se detectaba a sí mismo como suelo y se quedaba flotando.
-            if (!hit.collider.isTrigger && hit.collider.attachedRigidbody != _rb)
+            // Prototipo: tampoco lo que el rayo ya empieza dentro (otro pollo o un bloque pegado de
+            // costado); daba "suelo" a ratos al empujar a otro pollo y la animación parpadeaba.
+            if (!hit.collider.isTrigger && hit.collider.attachedRigidbody != _rb && hit.distance > 0f)
                 return hit.collider;
         }
         return null;
@@ -610,7 +646,11 @@ public sealed class PlayerMovement : MonoBehaviour
         }
 
         _wasGrounded = _isGrounded;
-        _animController?.SetGrounded(_isGrounded);
+
+        // Prototipo: la animación ignora despegues de menos de 0,1 s (al empujarse entre pollos el
+        // cuerpo se levanta milímetros y la animación parpadeaba). Subiendo (salto, golpe) cambia al instante.
+        _animAirTime = _isGrounded ? 0f : _animAirTime + Time.fixedDeltaTime;
+        _animController?.SetGrounded(_isGrounded || (_animAirTime < 0.1f && _currentVelocity.y <= 0f));
         OnGroundedChanged?.Invoke(_isGrounded);
     }
 

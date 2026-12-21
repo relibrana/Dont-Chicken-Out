@@ -19,9 +19,17 @@ public class ItemsPoolSO : ScriptableObject
     /// Rolls a prefab for a third of the view (0 bottom, 1 middle, 2 top;
     /// GameplayCamera.ViewThird). -1 = flat weights. Null if the pool is empty.
     /// </summary>
+    private static readonly string[] SandboxItems = { "MocoProjectile" };
+    private static int _sandboxTurn;
+
     public GameObject GetWeightedPrefab(int viewThird)
     {
         if (items == null || items.Count == 0) return null;
+
+        // Prototipo (sandbox): de momento salen por turnos estos ítems. Borrar este bloque para volver al reparto normal.
+        string forced = SandboxItems[_sandboxTurn++ % SandboxItems.Length];
+        foreach (ItemData item in items)
+            if (item?.prefab != null && item.prefab.name == forced) return item.prefab;
 
         if (ItemTestFilter.Active)
         {

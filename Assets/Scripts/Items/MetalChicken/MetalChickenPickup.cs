@@ -30,7 +30,9 @@ public sealed class MetalChickenPickup : MonoBehaviour, IInstantItem
     [SerializeField, Tooltip("Tinte placeholder metálico del portador.")]
     private Color metalTint = new Color(0.62f, 0.66f, 0.72f, 1f);
 
-    public void Apply(PlayerController player)
+    public void Apply(PlayerController player) => ApplyFor(player, duration);
+
+    public void ApplyFor(PlayerController player, float duration)
     {
         if (!player.TryGetComponent(out MetalChickenState state))
             state = player.gameObject.AddComponent<MetalChickenState>();
@@ -43,5 +45,33 @@ public sealed class MetalChickenPickup : MonoBehaviour, IInstantItem
             kickMultiplier,
             disableGlide,
             metalTint);
+    }
+}
+
+/// <summary>
+/// Prototipo (sandbox): mantiene al portador en pollo metálico para siempre, con los
+/// valores del ítem del pool. Lo pone PlayersManager en el muñeco de pruebas.
+/// </summary>
+public sealed class ForeverMetal : MonoBehaviour
+{
+    private PlayerController _player;
+    private MetalChickenPickup _source;
+
+    private void Awake() => _player = GetComponent<PlayerController>();
+
+    private void FixedUpdate()
+    {
+        if (_player == null || !_player.isOnGame) return;
+        if (TryGetComponent(out MetalChickenState state) && state.IsActive) return;
+
+        if (_source == null)
+        {
+            ItemsPoolSO pool = GameManager.instance != null ? GameManager.instance.poolManager.itemsPool : null;
+            if (pool == null || pool.items == null) return;
+            foreach (var item in pool.items)
+                if (item?.prefab != null && item.prefab.TryGetComponent(out _source)) break;
+            if (_source == null) return;
+        }
+        _source.ApplyFor(_player, 1e6f);
     }
 }

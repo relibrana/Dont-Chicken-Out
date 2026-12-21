@@ -41,6 +41,16 @@ public sealed class MetalChickenState : PlayerItemState
         float glideSpeedMultiplier = 2f,
         float massMultiplier = 3f)
     {
+        // Prototipo: si ya está activo, solo se renueva el tiempo (antes se apagaba y encendía todo
+        // de nuevo y al reactivarlo el efecto podía quedar a medias).
+        if (IsActive)
+        {
+            Remaining = duration;
+            _blinkOff = false;
+            if (Controller != null && Controller.Skin != null) Controller.Skin.SetMetal(true);
+            return;
+        }
+
         _glideSpeedMultiplier = Mathf.Max(1f, glideSpeedMultiplier);
         _massMultiplier       = Mathf.Max(1f, massMultiplier);
         _jumpMultiplier        = jumpMultiplier;

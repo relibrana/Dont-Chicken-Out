@@ -4,8 +4,13 @@ using UnityEngine;
 public class HorizontalSpawner : MonoBehaviour
 {
     [Header("Prototipo")]
-    [Tooltip("Marcado: no caen cajas de ítems (solo para probar). Se puede cambiar en Play.")]
-    [SerializeField] private bool pauseItemsForTesting = true;
+    [Tooltip("Marcado: siempre hay un huevo abajo al centro de la cámara; al romperlo aparece otro. No caen más huevos.")]
+    [SerializeField] private bool testCapsuleAtCenter = true;
+    [SerializeField] private float testCapsuleHeight = 1.5f; // sobre el borde inferior de la cámara
+    [SerializeField] private float testCapsuleOffsetX = -4f;  // a la izquierda del centro (el muñeco está al centro)
+    [Tooltip("Marcado: cae un solo huevo (como en la partida normal) a los X segundos de empezar la ronda. Manda sobre el huevo de abajo.")]
+    [SerializeField] private bool fallingCapsuleOnce = false; // renombrado para que la escena tome el nuevo valor
+    [SerializeField] private float singleFallingDelay = 3f;
 
     [Header("Configuración de Spawn")]
     [SerializeField] private float spawnTime = 2f;
@@ -25,9 +30,23 @@ public class HorizontalSpawner : MonoBehaviour
         GameManager.instance.OnGameEnd += StopSpawn;
     }
 
+    private bool _running;
+
+    // Prototipo: con el huevo de prueba, aparece al instante en cuanto no hay ninguno.
+    private void FixedUpdate()
+    {
+        if (_running && testCapsuleAtCenter && !fallingCapsuleOnce) SpawnTestCapsule();
+    }
+
     private void StartSpawn()
     {
+        _running = true;
         spawnSequence?.Kill();
+        if (fallingCapsuleOnce)
+        {
+            spawnSequence = DOTween.Sequence().AppendInterval(singleFallingDelay).AppendCallback(SpawnFalling);
+            return;
+        }
         ScheduleNextSpawn();
     }
 
@@ -51,6 +70,7 @@ public class HorizontalSpawner : MonoBehaviour
 
     private void StopSpawn()
     {
+        _running = false;
         spawnSequence?.Kill();
         spawnSequence = null;
     }
@@ -59,7 +79,12 @@ public class HorizontalSpawner : MonoBehaviour
 
     private void Spawn()
     {
-        if (pauseItemsForTesting) return;
+        if (testCapsuleAtCenter) { SpawnTestCapsule(); return; }
+        SpawnFalling();
+    }
+
+    private void SpawnFalling()
+    {
         if (GameManager.instance.playersPosX.Count == 0) return;
 
         int   randomPlayerIndex = Random.Range(0, GameManager.instance.playersPosX.Count);
@@ -72,6 +97,19 @@ public class HorizontalSpawner : MonoBehaviour
 
         GameObject capsuleObj = GameManager.instance.poolManager.GetCapsule();
         capsuleObj.transform.position = worldPos;
+    }
+
+    // Prototipo: un solo huevo a la vez, abajo al centro de la cámara.
+    private void SpawnTestCapsule()
+    {
+        PoolingManager pool = GameManager.instance.poolManager;
+        foreach (GameObject c in pool.capsuleList)
+            if (c != null && c.activeSelf) return;
+
+        Camera cam = Camera.main;
+        if (cam == null) return;
+        Vector3 c0 = cam.transform.position;
+        pool.GetCapsule().transform.position = new Vector3(c0.x + testCapsuleOffsetX, c0.y - cam.orthographicSize + testCapsuleHeight, 0f);
     }
 
     private void OnDrawGizmos()

@@ -33,7 +33,9 @@ public sealed class HotPotatoState : PlayerItemState
 
     private float _noTransferUntil;
 
-    private const float TransferImmunitySeconds = 0.5f;
+    // Prototipo (GDD: se devuelve al instante): solo un par de ticks, para que dos patadas en el
+    // mismo instante no la hagan rebotar. Antes, 0,5 s.
+    private const float TransferImmunitySeconds = 0.05f;
 
     // Kick pressed → hitbox open (animation event at 0.083 s) plus margin. If the
     // fuse runs out inside it, the potato waits for that kick to land: a pass
@@ -116,7 +118,11 @@ public sealed class HotPotatoState : PlayerItemState
         // Measured against _fuseWindow, so a hand-off does not reset the
         // warning — the new carrier picks it up already pulsing fast.
         float urgency = 1f - Mathf.Clamp01(RenderRemaining / Mathf.Max(0.01f, _fuseWindow));
-        if (_visual != null) _visual.Pulse(urgency);
+        if (_visual != null)
+        {
+            _visual.Pulse(urgency);
+            _visual.SetCountdown(RenderRemaining, urgency);
+        }
     }
 
     // EndState goes first so that, when Controller.OnDeath reaches
@@ -213,6 +219,8 @@ public sealed class HotPotatoState : PlayerItemState
         ExplosionBlast.BreakItems(origin, _explosionRadius, this);
 
         Collider2D[] hits = Physics2D.OverlapCircleAll(origin, _explosionRadius, _explosionLayers);
+        // Prototipo: un pollo se cuenta una vez aunque tenga varios colliders dentro (cuerpo, cabeza, patada).
+        var pushed = new System.Collections.Generic.HashSet<Rigidbody2D>();
 
         foreach (Collider2D hit in hits)
         {
@@ -225,15 +233,12 @@ public sealed class HotPotatoState : PlayerItemState
             Rigidbody2D body = hit.attachedRigidbody;
             if (body == null || !body.TryGetComponent(out PlayerController other)) continue;
             if (other == Controller) continue;
+            if (!pushed.Add(body)) continue;
 
-            // Same falloff as the bomb (design, oct 2026): full push at the
-            // centre, none at the edge of the radius. Unlike the bomb it does
-            // not kill the neighbours, it only throws them.
-            Vector2 toOther   = (Vector2)other.transform.position - origin;
-            float   distance  = toOther.magnitude;
-            Vector2 direction = distance > 0.0001f ? toOther / distance : Vector2.up;
-            float   falloff   = Mathf.Clamp01(1f - distance / Mathf.Max(0.0001f, _explosionRadius));
-            other.AddImpulse(direction * (_explosionImpulse * falloff), isKick: true, resetSpeed: true);
+            // Prototipo (GDD): como la bomba, elimina a todo pollito dentro del radio,
+            // salvo el pollo metálico. Antes solo los empujaba.
+            if (!ExplosionBlast.IsMetal(other))
+                other.OnDeath();
         }
     }
 }

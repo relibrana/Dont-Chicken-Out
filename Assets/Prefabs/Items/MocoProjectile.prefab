@@ -65,7 +65,7 @@ MonoBehaviour:
   launchAngle: 25
   projectileGravity: 2
   ownerGraceSeconds: 0.25
-  strugglePresses: 5
+  strugglePresses: 7
   kickStrugglePoints: 1
   moveStrugglePoints: 0
   struggleDrainPerSecond: 0

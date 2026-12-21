@@ -23,9 +23,10 @@ public class KickCollider : MonoBehaviour
         }
 
         SuperKickState superKick = null;
-        bool superActive = playerController != null
-            && playerController.TryGetComponent(out superKick)
-            && superKick.IsActive;
+        // Prototipo: nivel de la carga al soltar. 1 (media barra) = rompe bloques y noquea; 2 (llena) = mata.
+        int superLevel = playerController != null && playerController.TryGetComponent(out superKick)
+            ? superKick.ChargedLevel : 0;
+        bool superActive = superLevel >= 1;
 
         MetalChickenState metal = null;
         bool metalActive = playerController != null
@@ -40,14 +41,15 @@ public class KickCollider : MonoBehaviour
             PlayerController victim = kickable as PlayerController;
             bool validVictim = victim != null && victim != playerController && victim.isOnGame;
 
-            // Stuck in moco: another chicken’s kick frees them without moving them (GDD).
+            // Stuck in moco: another chicken’s kick does not move them.
             if (validVictim && victim.TryGetComponent(out MocoStuckState stuck) && stuck.IsActive)
             {
-                stuck.Release();
+                // Prototipo: la patada de otro ya no lo suelta de golpe; cuenta como una pulsación más.
+                stuck.OnStrugglePress(fromKick: true, Mathf.Sign(transform.lossyScale.x));
                 return;
             }
 
-            if (superActive && validVictim)
+            if (superLevel >= 2 && validVictim)
             {
                 victim.OnDeath();
             }
@@ -56,11 +58,37 @@ public class KickCollider : MonoBehaviour
                 Vector2 impulseDirection = forceDirection;
                 impulseDirection.x *= transform.lossyScale.x;
 
-                if (superActive)
+                // Prototipo: media barra empuja como una patada normal; solo la barra llena empuja más.
+                if (superLevel >= 2)
                     impulseDirection *= superKick.ImpulseMultiplier;
 
+                // Prototipo: metálico contra metálico = patada de pollos normales (se anulan el
+                // refuerzo del que patea y la reducción del pateado).
+                bool victimMetal = validVictim && victim.TryGetComponent(out MetalChickenState vm) && vm.IsActive;
                 if (metalActive)
-                    impulseDirection *= metal.KickMultiplier;
+                    impulseDirection *= victimMetal ? 1f / PlayerController.MetalKickTaken : metal.KickMultiplier;
+
+                // Prototipo: la llanta sale según desde dónde la pateas (desde arriba a la izquierda →
+                // abajo a la derecha; desde abajo a la izquierda → arriba a la derecha). Siempre hacia el
+                // lado al que mira el pateador; misma rapidez horizontal que antes.
+                if (other.attachedRigidbody.TryGetComponent(out Tire _)
+                    && playerController != null && playerController.TryGetComponent(out Rigidbody2D kickerBody))
+                {
+                    // El pivote de la llanta está en su esquina inferior: se mide desde el centro del círculo.
+                    Vector2 tireCentre = other.attachedRigidbody.TryGetComponent(out CircleCollider2D circle)
+                        ? (Vector2)circle.bounds.center : other.attachedRigidbody.worldCenterOfMass;
+                    Vector2 offset = tireCentre - kickerBody.position;
+                    offset.x = Mathf.Sign(transform.lossyScale.x) * Mathf.Max(Mathf.Abs(offset.x), 0.3f);
+                    impulseDirection = offset.normalized * Mathf.Abs(impulseDirection.x);
+                }
+
+                // Prototipo: media barra noquea como el POW (mismo tiempo y tinte). Antes del empujón:
+                // el aturdimiento frena en seco al pollo y, puesto después, borraba la patada.
+                if (superLevel == 1 && validVictim)
+                {
+                    if (!victim.TryGetComponent(out StunState stun)) stun = victim.gameObject.AddComponent<StunState>();
+                    stun.Activate(SuperKickState.HalfStunSeconds, SuperKickState.HalfStunTint);
+                }
 
                 kickable.ReceiveKick(impulseDirection);
 
@@ -82,7 +110,8 @@ public class KickCollider : MonoBehaviour
                 : damageable as Object;
             if (target != null && !_damagedThisKick.Add(target)) return;
 
-            damageable.TakeDamage(superActive ? SuperKickState.BlockDamage : 1, playerController);
+            // Prototipo: la patada del pollo metálico quita 2 vidas (la pieza, de 3, cae en 2 patadas).
+            damageable.TakeDamage(superActive ? SuperKickState.BlockDamage : metalActive ? 2 : 1, playerController);
         }
     }
 }

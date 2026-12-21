@@ -10,7 +10,22 @@ public class ItemCapsule : MonoBehaviour, IDamageable
     private Rigidbody2D _rb;
     private bool        _armInterpolation;
 
-    private void Awake() => _rb = GetComponent<Rigidbody2D>();
+    // Prototipo: un huevo con una pieza encima se pone rojo en 1 s y se rompe sin dar ítem;
+    // lo que tenía encima cae. Si le quitan la pieza antes, vuelve a la normalidad.
+    private const float CrushTime = 1f;
+    private Collider2D     _col;
+    private SpriteRenderer _sprite;
+    private Color          _baseColor = Color.white;
+    private float          _crushTimer;
+    private static readonly Collider2D[] CrushHits = new Collider2D[8];
+
+    private void Awake()
+    {
+        _rb     = GetComponent<Rigidbody2D>();
+        _col    = GetComponent<Collider2D>();
+        _sprite = GetComponentInChildren<SpriteRenderer>();
+        if (_sprite != null) _baseColor = _sprite.color;
+    }
 
     // Pooled: HorizontalSpawner moves the capsule right after activating it.
     // Interpolation (smooth drawing between physics ticks) is armed one tick
@@ -19,14 +34,50 @@ public class ItemCapsule : MonoBehaviour, IDamageable
     {
         _rb.interpolation = RigidbodyInterpolation2D.None;
         _armInterpolation = true;
+        _crushTimer       = 0f;
+        if (_sprite != null) _sprite.color = _baseColor;
+    }
+
+    private bool HasPieceOnTop()
+    {
+        if (_col == null) return false;
+        Bounds b = _col.bounds;
+        var filter = new ContactFilter2D();
+        filter.NoFilter();
+        filter.useTriggers = false;
+        int n = Physics2D.OverlapBox(new Vector2(b.center.x, b.max.y + 0.06f), new Vector2(b.size.x * 0.8f, 0.1f), 0f, filter, CrushHits);
+        for (int i = 0; i < n; i++)
+        {
+            BlockScript piece = CrushHits[i].GetComponentInParent<BlockScript>();
+            if (piece != null && piece.IsPlacedPiece) return true;
+        }
+        return false;
     }
 
     private void FixedUpdate()
     {
+        _crushTimer = HasPieceOnTop() ? _crushTimer + Time.fixedDeltaTime : 0f;
+        if (_sprite != null) _sprite.color = Color.Lerp(_baseColor, Color.red, Mathf.Clamp01(_crushTimer / CrushTime));
+        if (_crushTimer >= CrushTime) { BreakLost(); return; }
+
         if (!_armInterpolation) return;
 
         _rb.interpolation = RigidbodyInterpolation2D.Interpolate;
         _armInterpolation = false;
+    }
+
+    // Prototipo: si el huevo cae sobre la cabeza de un pollo (o se queda apoyado encima), se rompe
+    // y el ítem es para ese pollo, igual que si lo hubiera golpeado saltando.
+    private void OnCollisionEnter2D(Collision2D collision) => BreakOnHead(collision);
+    private void OnCollisionStay2D(Collision2D collision)  => BreakOnHead(collision);
+
+    private void BreakOnHead(Collision2D collision)
+    {
+        if (collision.rigidbody == null || !collision.rigidbody.TryGetComponent(out PlayerController player)) return;
+        if (!player.isOnGame || collision.contactCount == 0) return;
+        // Solo si el pollo está debajo (su cabeza a la altura de la base del huevo): de lado no cuenta.
+        if (collision.collider.bounds.max.y > _col.bounds.min.y + 0.15f) return;
+        TakeDamage(1, player);
     }
 
     public void TakeDamage(int amount, PlayerController player)

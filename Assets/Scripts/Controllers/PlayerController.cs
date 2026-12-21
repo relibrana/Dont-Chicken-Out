@@ -106,6 +106,7 @@ public sealed class PlayerController : MonoBehaviour, IKickable
 
     /// <summary>While true, incoming kicks and impulses are ignored (pollo metálico).</summary>
     public bool ImpulseImmune { get; set; }
+    public const float MetalKickTaken = 0.15f; // prototipo: fracción de la patada que recibe un pollo metálico
 
     /// <summary>Facing sign of the sprite: 1 = right, -1 = left. Used by throwable items.</summary>
     public float FacingSign => Mathf.Sign(transform.localScale.x);
@@ -250,6 +251,7 @@ public sealed class PlayerController : MonoBehaviour, IKickable
     private void SubscribeToInputEvents()
     {
         _inputHandler.OnKickPressed       += HandleKick;
+        _inputHandler.OnKickReleased      += HandleKickReleased;
         _inputHandler.OnMovePressed       += HandleMovePress;
         _inputHandler.OnPlaceBlockPressed += HandlePlaceBlock;
         _inputHandler.OnUseItemPressed    += HandleUseItem;
@@ -264,6 +266,7 @@ public sealed class PlayerController : MonoBehaviour, IKickable
         if (_inputHandler == null) return;
 
         _inputHandler.OnKickPressed       -= HandleKick;
+        _inputHandler.OnKickReleased      -= HandleKickReleased;
         _inputHandler.OnMovePressed       -= HandleMovePress;
         _inputHandler.OnPlaceBlockPressed -= HandlePlaceBlock;
         _inputHandler.OnUseItemPressed    -= HandleUseItem;
@@ -301,14 +304,34 @@ public sealed class PlayerController : MonoBehaviour, IKickable
 
         if (IsMovementLocked) return;
 
+        // Prototipo: con la súper patada, apretar empieza a cargar; la patada sale al soltar.
+        if (TryGetComponent(out SuperKickState charging) && charging.IsActive)
+        {
+            charging.StartCharge();
+            return;
+        }
+
         // GDD (patear): a minimum time between two kicks of the same chicken.
         if (Time.time < _nextKickTime) return;
+        DoKick(false);
+    }
+
+    // Prototipo: soltar tras cargar. Media barra = noquea y rompe bloques; llena (roja) = mata; menos = patada normal.
+    private void HandleKickReleased()
+    {
+        if (!TryGetComponent(out SuperKickState charging) || !charging.Charging) return;
+        int level = charging.ReleaseCharge();
+        if (IsOnPause() || !IsAlive || IsMovementLocked) return;
+        DoKick(level > 0);
+    }
+
+    private void DoKick(bool superKick)
+    {
         _nextKickTime = Time.time + valuesSO.kickCooldown;
         LastKickTime  = Time.time;
 
         animController.PlayKick();
 
-        bool superKick = TryGetComponent(out SuperKickState superKickState) && superKickState.IsActive;
         SimEvents.Raise(superKick ? SimEvent.PlayerSuperKicked : SimEvent.PlayerKicked, transform.position, this);
 
         FeatherVFXController.Instance?.EmitKickDealt(
@@ -434,7 +457,8 @@ public sealed class PlayerController : MonoBehaviour, IKickable
 
     public void ReceiveKick(Vector2 kickImpulse)
     {
-        if (ImpulseImmune) return;
+        // Prototipo: el pollo metálico ya no ignora la patada: recibe un empujón mínimo (se nota el golpe).
+        if (ImpulseImmune) kickImpulse *= MetalKickTaken;
 
         _movement.AddImpulse(kickImpulse);
 

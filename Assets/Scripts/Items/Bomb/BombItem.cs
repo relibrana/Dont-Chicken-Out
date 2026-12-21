@@ -126,6 +126,8 @@ public sealed class BombItem : ThrowableItem
 
     // Fixed in place / sliding after a kick / seconds off-camera untouched.
     private bool    _fixed;
+    private float   _kickTime = -1f;
+    private const float KickUnstickSeconds = 0.12f;
     private bool    _sliding;
     private float   _offCameraTime;
     private Vector2 _lastVelocity;
@@ -220,6 +222,59 @@ public sealed class BombItem : ThrowableItem
 
         if (fuseLit && !hasExploded)
             RenderFuse();
+
+        TickRadiusPreview();
+    }
+
+    // ── Prototipo: círculo punteado con el alcance de la explosión ────────────
+    private const int   RadiusDashes = 32;
+    private const float RadiusLineWidth = 0.07f;
+    private LineRenderer[] _radiusDashes;
+
+    private void TickRadiusPreview()
+    {
+        // Solo cuando ya está pegada a una superficie (o deslizándose tras una patada).
+        bool show = Launched && (_fixed || _sliding) && !hasExploded && explosionPoint != null;
+        if (!show) { SetRadiusVisible(false); return; }
+
+        if (_radiusDashes == null)
+        {
+            if (_sharedFuseMaterial == null) _sharedFuseMaterial = new Material(Shader.Find("Sprites/Default"));
+            _radiusDashes = new LineRenderer[RadiusDashes];
+            for (int i = 0; i < RadiusDashes; i++)
+            {
+                var lr = new GameObject("RadiusDash").AddComponent<LineRenderer>();
+                lr.transform.SetParent(transform, false);
+                lr.useWorldSpace = true;
+                lr.positionCount = 4;
+                lr.startWidth = lr.endWidth = RadiusLineWidth;
+                lr.numCapVertices = 2;
+                lr.sortingOrder = 9;
+                lr.sharedMaterial = _sharedFuseMaterial;
+                _radiusDashes[i] = lr;
+            }
+        }
+
+        Color c = new Color(1f, 0.2f, 0.15f, 0.9f);
+        Vector3 centre = explosionPoint.position;
+        float step = 2f * Mathf.PI / RadiusDashes;
+        for (int i = 0; i < RadiusDashes; i++)
+        {
+            LineRenderer lr = _radiusDashes[i];
+            lr.enabled = true;
+            lr.startColor = lr.endColor = c;
+            for (int k = 0; k < 4; k++)
+            {
+                float a = step * (i + k / 3f * 0.5f); // cada raya ocupa la mitad de su tramo
+                lr.SetPosition(k, centre + new Vector3(Mathf.Cos(a), Mathf.Sin(a)) * explosionRadius);
+            }
+        }
+    }
+
+    private void SetRadiusVisible(bool visible)
+    {
+        if (_radiusDashes == null) return;
+        foreach (LineRenderer lr in _radiusDashes) if (lr != null) lr.enabled = visible;
     }
 
     /// <summary>
@@ -249,6 +304,8 @@ public sealed class BombItem : ThrowableItem
     protected override void OnProjectileHit(Collision2D collision)
     {
         if (_fixed || _sliding || hasExploded) return;
+        // Recién pateada sigue tocando la superficie de la que sale: no se vuelve a pegar ahí.
+        if (Time.time - _kickTime < KickUnstickSeconds) return;
 
         // In flight it goes through nothing: chickens and tires send it
         // bouncing on (it keeps flying); anything else fixes it.
@@ -263,6 +320,17 @@ public sealed class BombItem : ThrowableItem
         Fix();
         if (!fuseStartsOnThrow)
             TryStartFuse();
+    }
+
+    // Si tras la patada se quedó apoyada en algo (rodando por el suelo, contra una pared),
+    // se pega en cuanto pasa la gracia, sin esperar a un choque nuevo.
+    private void OnCollisionStay2D(Collision2D collision)
+    {
+        if (!Launched || _fixed || hasExploded || _kickTime < 0f) return;
+        if (Time.time - _kickTime < KickUnstickSeconds) return;
+        Rigidbody2D body = collision.rigidbody;
+        if (body != null && (body.TryGetComponent(out PlayerController _) || body.TryGetComponent(out Tire _))) return;
+        Fix();
     }
 
     /// <summary>Suspended and fixed where it is, not hanging on what it hit: solid, a platform.</summary>
@@ -291,16 +359,17 @@ public sealed class BombItem : ThrowableItem
         if (hasExploded) return true;
         if (!_fixed && !_sliding) return false;
 
-        _fixed   = false;
-        _sliding = true;
+        // Prototipo: patearla es como patear una pelota. Sale con la patada (arriba y adelante),
+        // la gravedad la hace caer y se vuelve a pegar a lo primero que toque (OnProjectileHit).
+        _fixed     = false;
+        _sliding   = false;
+        _kickTime  = Time.time;
 
         rb2d.bodyType      = RigidbodyType2D.Dynamic;
-        rb2d.gravityScale  = 0f;
-        rb2d.linearDamping = slideDamping;
-        foreach (Collider2D col in colliders)
-            if (col != null) col.sharedMaterial = _slideMaterial;
+        rb2d.gravityScale  = projectileGravity;
+        rb2d.linearDamping = 0f;
 
-        rb2d.linearVelocity = new Vector2(impulse.x * kickPushScale, 0f);
+        rb2d.linearVelocity = impulse * kickPushScale;
         return true;
     }
 
@@ -416,7 +485,9 @@ public sealed class BombItem : ThrowableItem
             float attenuation = Mathf.Clamp01(1f - (distance / radiusSafe));
             float impulse = explosionImpulse * attenuation;
 
-            if (col.TryGetComponent<PlayerController>(out var player))
+            // Por el cuerpo, no por el collider: el primero que toca puede ser un hijo (cabeza, patada)
+            // y antes eso empujaba al pollo en vez de matarlo.
+            if (targetRb.TryGetComponent<PlayerController>(out var player))
             {
                 // The metal chicken survives the blast (GDD).
                 if (!ExplosionBlast.IsMetal(player))
@@ -500,6 +571,7 @@ public sealed class BombItem : ThrowableItem
         _fixed         = false;
         _sliding       = false;
         _offCameraTime = 0f;
+        _kickTime      = -1f;
         if (_restMaterials != null)
             for (int i = 0; i < colliders.Count && i < _restMaterials.Length; i++)
                 if (colliders[i] != null) colliders[i].sharedMaterial = _restMaterials[i];

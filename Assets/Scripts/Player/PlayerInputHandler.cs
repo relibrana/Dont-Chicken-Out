@@ -27,6 +27,9 @@ public sealed class PlayerInputHandler : MonoBehaviour
     /// <summary>Fired when the player presses Kick.</summary>
     public event Action OnKickPressed;
 
+    /// <summary>Prototipo: soltar Kick (la súper patada se carga manteniéndolo).</summary>
+    public event Action OnKickReleased;
+
     /// <summary>Fired when the player presses PlaceBlock.</summary>
     public event Action OnPlaceBlockPressed;
 
@@ -106,12 +109,15 @@ public sealed class PlayerInputHandler : MonoBehaviour
         UnbindActions();
     }
 
+    /// <summary>Prototipo (sandbox): si tiene valor, reemplaza el movimiento del mando (muñeco que patrulla).</summary>
+    public float? ScriptedMove { get; set; }
+
     private void Update()
     {
         // Snapshot current frame input into the payload.
         CurrentInput = new InputPayload
         {
-            moveDirection    = _moveDirection,
+            moveDirection    = ScriptedMove ?? _moveDirection,
             jumpPressed      = _jumpPressed,
             jumpHeld         = _jumpHeld,
             placeBlockPressed = _placeBlockPressed,
@@ -148,6 +154,7 @@ public sealed class PlayerInputHandler : MonoBehaviour
         _jumpAction.canceled        += OnJumpCanceled;
         _placeBlockAction.started   += OnPlaceBlockStarted;
         _kickAction.started         += OnKickStarted;
+        _kickAction.canceled        += OnKickCanceled;
         if (_useItemAction != null)
             _useItemAction.started  += OnUseItemStarted;
         _cluckAction.started        += OnCluckStarted;
@@ -172,6 +179,7 @@ public sealed class PlayerInputHandler : MonoBehaviour
         }
         if (_placeBlockAction != null) _placeBlockAction.started -= OnPlaceBlockStarted;
         if (_kickAction != null)       _kickAction.started       -= OnKickStarted;
+        if (_kickAction != null)       _kickAction.canceled      -= OnKickCanceled;
         if (_useItemAction != null)    _useItemAction.started    -= OnUseItemStarted;
         if (_cluckAction != null)      _cluckAction.started      -= OnCluckStarted;
         if (_pauseAction != null)      _pauseAction.started      -= OnPauseStarted;
@@ -265,6 +273,8 @@ public sealed class PlayerInputHandler : MonoBehaviour
         _kickPressed = true;
         OnKickPressed?.Invoke();
     }
+
+    private void OnKickCanceled(InputAction.CallbackContext ctx) => OnKickReleased?.Invoke();
 
     private void OnUseItemStarted(InputAction.CallbackContext ctx) =>
         OnUseItemPressed?.Invoke();
