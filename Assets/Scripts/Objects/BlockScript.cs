@@ -306,6 +306,118 @@ public class BlockScript : HoldableItem
 
 		if (_aliveChildCount <= 0)
 			gameObject.SetActive(false);
+		else
+			DrawOutline(); // el borde se cierra alrededor de lo que queda
+	}
+
+	// ── Prototipo (borde del color del pollito) ──────────────────────────────
+	// Un halo suave por dentro de la silueta de la pieza entera (no de cada cuadro), con el color de
+	// quien la puso. Se funde con la paja y deja ver el contorno oscuro del dibujo. Solo con la pieza
+	// ya colocada: en la mano no sale. Después no se quita mientras la pieza exista.
+	// Valores para ajustar el aspecto (en unidades de mundo; un cuadro mide 1):
+	private const float RimAlpha    = 0.7f;  // intensidad
+	private const float RimStart    = 0.02f; // el color entra entre RimStart y RimFull desde el borde...
+	private const float RimFull     = 0.07f;
+	private const float RimFade     = 0.08f; // ...y se apaga entre RimFade y RimEnd hacia dentro
+	private const float RimEnd      = 0.21f;
+	private const float RimCorner   = 0.14f; // redondeo de las esquinas
+	private const float RimHalfX    = 0.495f, RimHalfY = 0.57f; // medio tamaño del dibujo de un cuadro
+	private const int   RimPixels   = 50;    // píxeles por unidad
+
+	private static readonly Vector2Int[] RimSides =
+	{
+		new(0, 1), new(0, -1), new(-1, 0), new(1, 0), new(-1, -1), new(-1, 1), new(1, -1), new(1, 1),
+	};
+	private static readonly Dictionary<int, Sprite> RimSprites = new(); // uno por combinación de vecinos
+	private readonly Dictionary<BlockOverlapCheck, SpriteRenderer> _rims = new();
+	private Color _outlineColor = Color.white;
+	private int   _appearedCells; // el borde sale cuadro a cuadro, junto con la animación de aparecer
+
+	public void SetOutlineColor(Color color)
+	{
+		color.a = 1f;
+		_outlineColor  = color;
+		_appearedCells = 0;
+		DrawOutline();
+	}
+
+	private void DrawOutline()
+	{
+		for (int i = 0; i < _overlapChecks.Count; i++)
+		{
+			BlockOverlapCheck cell = _overlapChecks[i];
+			bool visible = !holding && i < _appearedCells && IsCellAlive(cell);
+
+			if (!_rims.TryGetValue(cell, out SpriteRenderer rim))
+			{
+				if (!visible) continue;
+				// Hijo del dibujo del cuadro: así crece con él en la animación de aparecer.
+				SpriteRenderer art = cell.GetComponentInChildren<SpriteRenderer>();
+				rim = new GameObject("Rim").AddComponent<SpriteRenderer>();
+				rim.transform.SetParent(art.transform, false);
+				rim.sortingLayerID = art.sortingLayerID;
+				rim.sortingOrder   = art.sortingOrder + 1; // encima de la paja, debajo de los pollitos
+				_rims.Add(cell, rim);
+			}
+
+			rim.enabled = visible;
+			if (!visible) continue;
+
+			int mask = 0;
+			for (int s = 0; s < RimSides.Length; s++)
+				if (HasCell((Vector2)cell.transform.localPosition + RimSides[s])) mask |= 1 << s;
+			rim.sprite = RimSprite(mask);
+			rim.color  = _outlineColor;
+		}
+	}
+
+	private static bool IsCellAlive(BlockOverlapCheck cell) => cell.GetComponent<Collider2D>().enabled;
+
+	private bool HasCell(Vector2 localPos)
+	{
+		foreach (BlockOverlapCheck cell in _overlapChecks)
+			if (IsCellAlive(cell) && ((Vector2)cell.transform.localPosition - localPos).sqrMagnitude < 0.01f) return true;
+		return false;
+	}
+
+	private static Sprite RimSprite(int mask)
+	{
+		if (RimSprites.TryGetValue(mask, out Sprite cached) && cached != null) return cached;
+
+		int w = RimPixels, h = Mathf.RoundToInt(RimHalfY * 2f * RimPixels);
+		var tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+		for (int y = 0; y < h; y++)
+			for (int x = 0; x < w; x++)
+				tex.SetPixel(x, y, new Color(1f, 1f, 1f, RimAlphaAt((x + 0.5f) / RimPixels - 0.5f, (y + 0.5f) / RimPixels - RimHalfY, mask)));
+		tex.Apply();
+
+		Sprite sprite = Sprite.Create(tex, new Rect(0f, 0f, w, h), new Vector2(0.5f, 0.5f), RimPixels);
+		RimSprites[mask] = sprite;
+		return sprite;
+	}
+
+	// Opacidad según la distancia al borde de la silueta (los lados con vecino no son borde).
+	private static float RimAlphaAt(float x, float y, int mask)
+	{
+		bool up = (mask & 1) != 0, down = (mask & 2) != 0, left = (mask & 4) != 0, right = (mask & 8) != 0;
+		if ((up && y > 0.5f) || (down && y < -0.5f)) return 0f; // ahí ya dibuja el vecino
+
+		float dx = Mathf.Min(right ? 9f : RimHalfX - x, left ? 9f : RimHalfX + x);
+		float dy = Mathf.Min(up    ? 9f : RimHalfY - y, down ? 9f : RimHalfY + y);
+		float d  = Mathf.Min(dx, dy);
+		if (dx < RimCorner && dy < RimCorner)
+			d = RimCorner - new Vector2(RimCorner - dx, RimCorner - dy).magnitude;
+
+		// Esquinas hacia dentro (la de una L o una T): vecino a los dos lados pero no en diagonal.
+		for (int s = 4; s < RimSides.Length; s++)
+		{
+			Vector2Int c = RimSides[s];
+			if ((mask & (1 << s)) != 0 || !(c.x > 0 ? right : left) || !(c.y > 0 ? up : down)) continue;
+			d = Mathf.Min(d, new Vector2(0.5f - c.x * x, 0.5f - c.y * y).magnitude);
+		}
+
+		return RimAlpha * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(RimStart, RimFull, d))
+		                * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(RimFade, RimEnd, d)));
 	}
 
 	/// <summary>
@@ -343,12 +455,16 @@ public class BlockScript : HoldableItem
 		for (int i = 0; i < animators.Count; i++)
 		{
 			var overlapCheck = _overlapChecks[i];
+			// Prototipo (colocar siempre): los cuadros que chocaban ya se quitaron al colocar; ni animan ni suenan.
+			if (!overlapCheck.GetComponent<Collider2D>().enabled) continue;
 			if (overlapCheck.OverlapCheck(overlapCheck.DisableBlock))
 				continue;
 
 			var animator = animators[i];
 			animator.enabled = true;
 			animator.SetTrigger("appear");
+			_appearedCells = i + 1;
+			DrawOutline();
 
 			// Sólo dice qué celda de la pieza es (0, 1, 2…); la escala que suena
 			// la decide Audio en FMOD con ese dato.

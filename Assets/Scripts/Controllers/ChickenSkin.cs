@@ -117,6 +117,13 @@ public sealed class ChickenSkin : MonoBehaviour
 
     // ── Public API ────────────────────────────────────────────────────────────
 
+    /// <summary>Prototipo: dibujo suelto de una parte del pollito (iconos de la ruleta sin arte propio).</summary>
+    public Sprite PartSprite(string category, string label)
+    {
+        Build();
+        return _library != null ? _library.GetSprite(category, label) : null;
+    }
+
     /// <summary>Paints the chicken with the colour of a player slot (0-3).</summary>
     public void SetColor(int slot)
     {

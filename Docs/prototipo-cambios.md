@@ -12,6 +12,32 @@ Rama de prototipo de diseño de Mateo. No va a `main` tal cual: es un prototipo 
 
 ---
 
+## Rama `2026-12-22-experimental` (desde `2026-12-18`, 5d404a5)
+
+Experimentos de diseño: pueden quedarse o no. Todo va en el commit de este registro. **Estado: compila; falta confirmar jugando los casos de cada "Riesgo".**
+
+1. **Las piezas se adaptan al colocarlas.**
+   - Estando apoyado, la pieza siempre se puede poner. Las unidades que chocan (pieza, pared, piso, huevo, pollito) salen en rojo y no se ponen; el resto sí. Si chocan todas, se rechaza como antes. En salto no se puede.
+   - *Dónde:* `Player/PlayerBlockHandler.cs` (`TryPlaceBlock`, `UpdateBlockAvailability`), `Objects/HoldableItem.cs` (`blockedCells`, pinta el rojo), `Objects/BlockScript.cs` (`AnimateAppearRoutine`).
+   - *Riesgo:* no hay margen, un roce mínimo ya descarta la unidad. La pieza sigue siendo un solo cuerpo aunque queden unidades separadas.
+2. **Cabezazo tipo Mario.**
+   - Saltar contra una pieza desde abajo le quita 1 vida, igual que una patada: a los 3 golpes se rompe entera (patadas y cabezazos suman). El pollito rebota hacia abajo. Un golpe por salto, y solo subiendo por un salto propio (no si le cae una pieza ni si sube lanzado por una patada o la llanta).
+   - Antes ya quitaba 1 vida, pero el detector era más ancho que la cabeza, contaba al rozar de lado y el pollito no rebotaba.
+   - *Probado y descartado por ahora:* romper solo la unidad golpeada, de 1 golpe y luego de 2.
+   - *Dónde:* `Player/PlayerMovement.cs` (`BreakBlockWithHead`), `Player/HeadCollider.cs` (ya solo rompe huevos).
+3. **Borde del color del pollito.**
+   - Cada pieza ya colocada lleva un halo suave por dentro de su silueta entera, con el color de quien la puso. Se funde con la paja y deja ver el contorno oscuro del dibujo. En la mano no sale; aparece junto con la pieza al colocarla y ya no se quita. Si pierde una unidad, rodea lo que queda.
+   - *Dónde:* `Objects/BlockScript.cs` (`DrawOutline`; el aspecto se ajusta con las constantes `Rim...`, sobre todo `RimAlpha` = intensidad y `RimEnd` = ancho), `Controllers/PlayerController.cs` (`TagColor`).
+   - *Riesgo:* el halo se genera por código, no es arte final. La medida del cuadro está fija al sprite actual de la paja.
+4. **Ruleta de ítems tipo Mario Kart.**
+   - Romper un huevo ya no da el ítem al momento. Arriba de la pantalla cada jugador tiene una casilla ("P1" + icono): los iconos giran 1,8 s, frenan en el que toca y queda guardado. **Todos los ítems se activan con el botón de ítem**, también los que eran automáticos (súper patada, doble salto, pollo metálico, papa caliente y yunque). Con un ítem guardado o girando, el huevo se rompe igual y el nuevo se pierde (como antes). Al morir o reiniciar la ronda se pierde.
+   - Qué ítem toca se decide al romper el huevo, con los mismos pesos por tercio; la ruleta solo lo muestra.
+   - *Dónde:* `UI/ItemRouletteHUD.cs` (nuevo, dibuja; se crea solo, no hay que montar nada en la escena), `Player/PlayerItemSlot.cs` (`TryGive`, `TryUse`; `SpinSeconds`, `SpinSteps`), `Objects/ItemCapsule.cs`, `SOs/ItemsPoolSO.cs` + `SOs/ItemsPool.asset` (icono de cada ítem y tabla de fondo), `Controllers/ChickenSkin.cs` (`PartSprite`).
+   - *Bug arreglado de paso:* el ítem guardado seguía libre en el pool y podía salirle a otro jugador. Ahora se guarda el prefab y el objeto se saca al usarlo.
+   - *Falta arte:* súper patada, doble salto y pollo metálico usan partes del pollito como icono provisional (pierna, bota de salto, casco). El teleport usa el hueco.
+
+---
+
 ## Rama `2026-12-18` (desde `main` a11a968)
 
 Commits: `14abffb` (movimiento, patada, piezas y sandbox) y el commit de este registro (ítems y arreglos).
@@ -142,7 +168,7 @@ Se activa al darle **Play directo en `Main_Level`** (solo en el editor, sin pasa
 | Cámara congelada | `Camera/CinemachineVerticalRig2D.cs`, `freezeCameraForTesting` | Desmarcar en el Inspector |
 | Un huevo al instante, abajo a la izquierda; al romperlo sale otro | `Items/HorizontalSpawner.cs`, `testCapsuleAtCenter` | Desmarcar |
 | (Apagado) cae un solo huevo a los 3 s | `HorizontalSpawner.cs`, `fallingCapsuleOnce` | — |
-| Solo sale un ítem (hoy el moco) | `SOs/ItemsPoolSO.cs`, `SandboxItems` en `GetWeightedPrefab` | **Borrar ese bloque** |
+| (Apagado) solo salen ciertos ítems, por turnos | `SOs/ItemsPoolSO.cs`, lista `SandboxItems` (hoy vacía = reparto normal) | Dejar la lista vacía |
 | (Apagado) muñeco metálico para siempre (`ForeverMetal`) | `MetalChickenPickup.cs` + `PlayersManager.Seat` | — |
 | (Apagado) torre fija con el muñeco paseando encima (`BuildSandboxTower`, `SandboxDummyPatrol`) | `PlayersManager.cs` | — |
 | `PlayerInputHandler.ScriptedMove`: movimiento por código para el muñeco | `Player/PlayerInputHandler.cs` | Solo lo usa el sandbox |

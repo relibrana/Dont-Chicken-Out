@@ -108,23 +108,12 @@ public class ItemCapsule : MonoBehaviour, IDamageable
             ? poolManager.itemsPool.GetWeightedPrefab(GameplayCamera.ViewThird(player.transform.position.y))
             : null;
 
-        GameObject randomItem = rolledPrefab != null
-            ? poolManager.GetPooledItem(rolledPrefab, player.GetBlockPosition())
-            : poolManager.GetPooledItem(Random.Range(0, poolManager.pooledItems.Count), player.GetBlockPosition());
+        if (rolledPrefab == null)
+            rolledPrefab = poolManager.pooledItems[Random.Range(0, poolManager.pooledItems.Count)].pooledObjPrefab;
 
-        if (randomItem.TryGetComponent(out IInstantItem instantItem))
-        {
-            instantItem.Apply(player);
-            randomItem.SetActive(false);
-        }
-        else
-        {
-            // GDD: manual items go to the item slot, apart from the piece in
-            // hand. With the slot taken the capsule still breaks and the new
-            // item is lost.
-            HoldableItem item = randomItem.GetComponent<HoldableItem>();
-            player.StoreItem(item);
-        }
+        // Prototipo (ruleta de ítems): ningún ítem se activa solo. Gira la ruleta y queda guardado hasta
+        // que el jugador lo usa. Con uno guardado (o girando) el huevo se rompe igual y el nuevo se pierde.
+        player.GiveItem(rolledPrefab);
 
         gameObject.SetActive(false);
     }

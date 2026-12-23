@@ -46,6 +46,8 @@ public sealed class HeadCollider : MonoBehaviour
         if (!_canHit) return;
         if (_movement.VelocityY < minUpwardVelocity) return;
         if (!other.TryGetComponent(out IDamageable damageable)) return;
+        // Prototipo: a los bloques los golpea el cabezazo de PlayerMovement; aquí solo huevos.
+        if (damageable is BlockDamageable) return;
 
         damageable.TakeDamage(1, playerController);
 

@@ -10,7 +10,8 @@ public class HoldableItem : MonoBehaviour
     [SerializeField] protected Rigidbody2D rb2d;
 	[SerializeField] protected LayerMask startLayer;
 	[SerializeField] protected LayerMask placedLayer;
-	[HideInInspector] public bool overlapping = false;
+	// Prototipo (colocar siempre): cuadros que chocan ahora mismo; solo esos salen en rojo y no se ponen.
+	public readonly List<Collider2D> blockedCells = new();
     public List<SpriteRenderer> spriteRenderers = new();
 
 	[Tooltip("Icono sobre la cabeza mientras el ítem espera en el hueco (PlayerItemSlot). Vacío = el sprite del propio ítem.")]
@@ -91,13 +92,14 @@ public class HoldableItem : MonoBehaviour
 	// Subclasses that need their own Update override this and call base.Update().
 	protected virtual void Update ()
 	{
-		if (overlapping)
-		{
-			SetColor(overlappingColor);
-		}
-		else if (holding)
+		if (holding)
 		{
 			SetColor(holdColor);
+			foreach (Collider2D cell in blockedCells)
+			{
+				SpriteRenderer sprite = cell.GetComponentInChildren<SpriteRenderer>();
+				if (sprite != null) sprite.color = overlappingColor;
+			}
 		}
 	}
 

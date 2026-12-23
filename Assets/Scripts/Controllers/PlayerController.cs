@@ -72,6 +72,9 @@ public sealed class PlayerController : MonoBehaviour, IKickable
 
     private PlayerNameTag _nameTag;
 
+    /// <summary>Prototipo: color del pollito (el de su etiqueta); también es el del borde de sus piezas.</summary>
+    public Color TagColor => PlayerNameTag.ResolveColor(LabelColor, playerIndex);
+
     /// <summary>
     /// Colour priority: lo que Arte haya puesto a mano en MaterialsSO; si no, con
     /// el pollo nuevo (nov 2026), el color de su etiqueta de la Sprite Library
@@ -427,8 +430,8 @@ public sealed class PlayerController : MonoBehaviour, IKickable
     }
     private PlayerItemSlot _itemSlot;
 
-    /// <summary>Called by ItemCapsule: a manual item goes to the slot. False if the slot was taken (item lost).</summary>
-    public bool StoreItem(HoldableItem item) => ItemSlot.TryStore(item);
+    /// <summary>Called by ItemCapsule: spins the roulette that ends in this item. False if the slot was taken (item lost).</summary>
+    public bool GiveItem(GameObject itemPrefab) => ItemSlot.TryGive(itemPrefab);
 
     private void HandleCluck()
     {
@@ -495,6 +498,7 @@ public sealed class PlayerController : MonoBehaviour, IKickable
         // Aquí y no en Awake: la etiqueta necesita el índice y el color, y los
         // dos los pone GameManager.AddPlayer justo antes de esta llamada.
         CreateNameTag();
+        ItemRouletteHUD.Register(this);
     }
 
     private void CreateNameTag()
@@ -504,7 +508,7 @@ public sealed class PlayerController : MonoBehaviour, IKickable
         _nameTag = PlayerNameTag.Create(
             this,
             $"Player {playerIndex + 1}",
-            PlayerNameTag.ResolveColor(LabelColor, playerIndex),
+            TagColor,
             nameTagOffset,
             nameTagSize,
             nameTagBackdrop);
@@ -643,7 +647,10 @@ public sealed class PlayerController : MonoBehaviour, IKickable
         BlockSprite = mats.blockSprite;
         LabelColor  = ResolveLabelColor(mats, slot, skin != null);
         if (_blockHandler.CurrentBlock is BlockScript block)
+        {
             block.SetBlockSprite(BlockSprite);
+            block.SetOutlineColor(TagColor);
+        }
 
         if (skin != null) skin.SetColor(slot);
 

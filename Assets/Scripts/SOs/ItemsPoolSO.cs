@@ -12,6 +12,17 @@ public class ItemsPoolSO : ScriptableObject
 {
     public List<ItemData> items;
 
+    [Tooltip("Prototipo: tabla de fondo de cada casilla de la ruleta (ItemRouletteHUD).")]
+    public Sprite slotFrame;
+
+    /// <summary>Prototipo: icono de un ítem del pool para la ruleta.</summary>
+    public Sprite IconOf(GameObject prefab, ChickenSkin skin)
+    {
+        foreach (ItemData item in items)
+            if (item != null && item.prefab == prefab) return item.IconFor(skin);
+        return null;
+    }
+
     /// <summary>Rolls a prefab using the flat weights. Null if the pool is empty.</summary>
     public GameObject GetWeightedPrefab() => GetWeightedPrefab(-1);
 
@@ -19,15 +30,15 @@ public class ItemsPoolSO : ScriptableObject
     /// Rolls a prefab for a third of the view (0 bottom, 1 middle, 2 top;
     /// GameplayCamera.ViewThird). -1 = flat weights. Null if the pool is empty.
     /// </summary>
-    private static readonly string[] SandboxItems = { "MocoProjectile" };
+    private static readonly string[] SandboxItems = { };
     private static int _sandboxTurn;
 
     public GameObject GetWeightedPrefab(int viewThird)
     {
         if (items == null || items.Count == 0) return null;
 
-        // Prototipo (sandbox): de momento salen por turnos estos ítems. Borrar este bloque para volver al reparto normal.
-        string forced = SandboxItems[_sandboxTurn++ % SandboxItems.Length];
+        // Prototipo (sandbox): si la lista SandboxItems tiene nombres de prefab, salen por turnos solo esos. Vacía = reparto normal.
+        string forced = SandboxItems.Length > 0 ? SandboxItems[_sandboxTurn++ % SandboxItems.Length] : null;
         foreach (ItemData item in items)
             if (item?.prefab != null && item.prefab.name == forced) return item.prefab;
 
@@ -91,6 +102,20 @@ public class ItemsPoolSO : ScriptableObject
 public class ItemData
 {
     public GameObject prefab;
+
+    [Tooltip("Prototipo: icono en la ruleta. Vacío = la parte del pollito de abajo o, si no hay, el sprite del ítem.")]
+    public Sprite icon;
+    [Tooltip("Prototipo: ítems sin arte propio usan una parte del pollito (categoría y etiqueta de Player_Colors).")]
+    public string skinCategory, skinLabel;
+
+    public Sprite IconFor(ChickenSkin skin)
+    {
+        if (icon != null) return icon;
+        Sprite part = skin != null && !string.IsNullOrEmpty(skinCategory) ? skin.PartSprite(skinCategory, skinLabel) : null;
+        if (part != null) return part;
+        return prefab.TryGetComponent(out HoldableItem holdable) ? holdable.Icon : null;
+    }
+
     [Range(0, 100), Tooltip("Peso plano (sin tercios). Solo se usa si los tres pesos por tercio están a 0.")]
     public float chance;
 

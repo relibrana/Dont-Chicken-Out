@@ -257,6 +257,7 @@ public sealed class PlayerMovement : MonoBehaviour
         // Lanzado por un golpe: sin el tope del salto, pero con uno de seguridad por si se suman fuerzas.
         _currentVelocity.y = Mathf.Min(_currentVelocity.y, _launched ? MaxLaunchSpeed : valuesSO.maxJumpSpeed);
         ApplyCornerCorrection(dt);
+        BreakBlockWithHead();
         ApplyVelocityToRigidbody();
 
         CurrentState = new StatePayload
@@ -289,6 +290,7 @@ public sealed class PlayerMovement : MonoBehaviour
         _currentVelocity += impulse;
         _knockX          += impulse.x;
         _launched         = impulse.y > 0f;
+        _jumpRise         = false;
         _freshImpulse     = true;
         _controlLockTimer = KnockControlLock;
         _isGrounded       = false;
@@ -404,6 +406,7 @@ public sealed class PlayerMovement : MonoBehaviour
         float multiplier = JumpMultiplier * (canAirJump ? AirJumpMultiplier : 1f);
 
         _currentVelocity.y = _calculatedInitialJumpVelocity * multiplier;
+        _jumpRise          = true;
         _isGrounded        = false;
         _jumpBufferTimer   = 0f;
         _coyoteTimer       = 0f;
@@ -541,6 +544,43 @@ public sealed class PlayerMovement : MonoBehaviour
                 return;
             }
         }
+    }
+
+    // Prototipo (cabezazo tipo Mario): subiendo por un salto propio, golpear una pieza con la cabeza le
+    // quita 1 vida, igual que una patada (a los 3 golpes se rompe entera; patadas y cabezazos suman), y
+    // el pollo rebota hacia abajo. Un golpe por salto. No cuenta que le caiga una pieza encima ni subir
+    // lanzado por una patada, la llanta, etc.
+    private bool _jumpRise;
+    private const float HeadReach = 0.05f;
+    private readonly RaycastHit2D[] _headHits = new RaycastHit2D[8];
+
+    private void BreakBlockWithHead()
+    {
+        if (_currentVelocity.y <= 0f) _jumpRise = false;
+        if (!_jumpRise || _capsule == null) return;
+
+        var filter = new ContactFilter2D { useTriggers = false };
+        filter.SetLayerMask(_solidMask);
+
+        // Franja fina en lo alto de la cabeza, algo más estrecha que el cuerpo: lo que roza de lado no cuenta.
+        Vector2 size   = new Vector2(_capsule.size.x - 0.1f, 0.2f);
+        Vector2 centre = _rb.position + _capsule.offset + Vector2.up * (_capsule.size.y * 0.5f - 0.1f);
+        int n = Physics2D.BoxCast(centre, size, 0f, Vector2.up, filter, _headHits, HeadReach);
+
+        // Si toca dos unidades a la vez, cuenta la que está más centrada sobre la cabeza.
+        BlockDamageable target = null;
+        float best = float.MaxValue;
+        for (int i = 0; i < n; i++)
+        {
+            if (!_headHits[i].collider.TryGetComponent(out BlockDamageable block)) continue;
+            float off = Mathf.Abs(_headHits[i].collider.bounds.center.x - centre.x);
+            if (off < best) { best = off; target = block; }
+        }
+        if (target == null) return;
+
+        target.TakeDamage(1, GetComponent<PlayerController>());
+        _jumpRise          = false;
+        _currentVelocity.y = 0f;
     }
 
     private bool CapsuleBlocked(Vector2 centre, Vector2 size, ContactFilter2D filter, float distance) =>

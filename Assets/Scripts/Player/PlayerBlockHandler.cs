@@ -187,13 +187,20 @@ public sealed class PlayerBlockHandler : MonoBehaviour
             }
         }
 
-        if (!CurrentBlock.BypassPlacementChecks && (!_movement.IsGrounded || !CanPlaceBlock || IsBlockUnavailable))
+        // Prototipo (colocar siempre): estando apoyado, la pieza se puede poner siempre. Los cuadros
+        // que chocan no se ponen; solo se rechaza si chocan todos (no quedaría nada que poner).
+        if (!CurrentBlock.BypassPlacementChecks)
         {
-            if (!_movement.IsGrounded || !CanPlaceBlock)
-                return;
+            if (!_movement.IsGrounded || !CanPlaceBlock) return;
 
-            SimEvents.Raise(SimEvent.BlockPlaceRejected, transform.position, this);
-            return;
+            if (IsBlockUnavailable)
+            {
+                SimEvents.Raise(SimEvent.BlockPlaceRejected, transform.position, this);
+                return;
+            }
+
+            foreach (Collider2D cell in CurrentBlock.blockedCells)
+                if (cell.TryGetComponent(out BlockDamageable block)) block.RemoveFromPlay();
         }
 
         _animController.PlayPlace();
@@ -253,7 +260,10 @@ public sealed class PlayerBlockHandler : MonoBehaviour
         CurrentBlock = randomBlock.GetComponent<HoldableItem>();
         CurrentBlock.SetOwner(_controller);
         if (CurrentBlock is BlockScript block)
+        {
             block.SetBlockSprite(_controller.BlockSprite);
+            block.SetOutlineColor(_controller.TagColor);
+        }
         CurrentBlock.StartHold();
 
         StartGenerationDelay();
@@ -277,41 +287,31 @@ public sealed class PlayerBlockHandler : MonoBehaviour
     {
         if (CurrentBlock.BypassPlacementChecks)
         {
-            IsBlockUnavailable      = false;
-            CurrentBlock.overlapping = false;
+            IsBlockUnavailable = false;
             return;
         }
 
-        // GDD (colocar pieza): only still and supported. Walking or sliding to a
-        // stop shows the preview red and placing does nothing.
-        // Prototipo: se puede colocar corriendo; solo hace falta estar apoyado.
-        IsBlockUnavailable = !_movement.IsGrounded;
+        // Prototipo (colocar siempre): cada cuadro se mira por separado y solo el que choca
+        // (pieza, pared, pollo...) sale en rojo: es el que no se va a poner. Lo pinta HoldableItem.
+        // El solape se mide donde está el cuerpo real (física), no donde se dibuja el pollo
+        // (interpolado, hasta un tick atrás): medirlo en el dibujo hacía parpadear la vista previa.
+        // Se mueve solo el cuerpo físico de la pieza (inmediato para las consultas), sin
+        // SyncTransforms: eso devolvería a los pollos interpolados a su pose dibujada.
+        Rigidbody2D body = CurrentBlock.Body;
+        Vector2 drawn = body != null ? body.position : Vector2.zero;
+        if (_rb != null && body != null)
+            body.position = _rb.position + (Vector2)(blockPosition.position - transform.position);
 
-        if (!IsBlockUnavailable)
+        CurrentBlock.blockedCells.Clear();
+        List<Collider2D> cells = CurrentBlock.GetColliders();
+        foreach (Collider2D cell in cells)
         {
-            // Prototipo: el solape se mide donde está el cuerpo real (física), no donde se dibuja
-            // el pollo (interpolado, hasta un tick atrás). Medirlo en el dibujo hacía parpadear
-            // la pieza roja/blanca al correr.
-            // Se mueve solo el cuerpo físico de la pieza (inmediato para las consultas), sin
-            // SyncTransforms: eso devolvería a los pollos interpolados a su pose dibujada.
-            Rigidbody2D body = CurrentBlock.Body;
-            Vector2 drawn = body != null ? body.position : Vector2.zero;
-            if (_rb != null && body != null)
-                body.position = _rb.position + (Vector2)(blockPosition.position - transform.position);
-
-            foreach (Collider2D col in CurrentBlock.GetColliders())
-            {
-                if (CheckOverlapping(col))
-                {
-                    IsBlockUnavailable = true;
-                    break;
-                }
-            }
-
-            if (_rb != null && body != null) body.position = drawn;
+            if (CheckOverlapping(cell)) CurrentBlock.blockedCells.Add(cell);
         }
 
-        CurrentBlock.overlapping = IsBlockUnavailable;
+        if (_rb != null && body != null) body.position = drawn;
+
+        IsBlockUnavailable = CurrentBlock.blockedCells.Count == cells.Count;
     }
 
     // Runs every frame for every sub-block of the held piece: one reused buffer
