@@ -102,7 +102,7 @@ Commits: `14abffb` (movimiento, patada, piezas y sandbox) y el commit de este re
 
 ### Súper patada (rediseño)
 
-- **Se carga manteniendo la patada.** Apretar empieza a cargar; la patada sale al **soltar** (`PlayerInputHandler.OnKickReleased`, `PlayerController.HandleKickReleased`). Barra sobre la cabeza en `SuperKickState`, que se llena en 4 s (`ChargeSeconds`):
+- **Se carga manteniendo la patada.** Apretar empieza a cargar; la patada sale al **soltar** (`PlayerInputHandler.OnKickReleased`, `PlayerController.HandleKickReleased`). Barra sobre la cabeza en `SuperKickState`, que se llena en 3,5 s (`ChargeSeconds`):
   - **Menos de la mitad:** patada normal.
   - **Media barra o más (naranja):** empuja como una patada normal, noquea 1,25 s (la mitad del POW) y rompe la pieza de un golpe.
   - **Llena (roja):** mata. Con las piezas hace lo mismo que media barra.

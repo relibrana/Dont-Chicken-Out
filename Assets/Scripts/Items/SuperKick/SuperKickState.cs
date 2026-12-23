@@ -24,7 +24,7 @@ public sealed class SuperKickState : PlayerItemState
     // ── Prototipo: carga manteniendo la patada ────────────────────────────────
     // Mantener Kick llena una barra sobre la cabeza en ChargeSeconds; llena se pone roja.
     // Al soltar: llena = patada que mata (y vuelve a cargar si el estado sigue); si no, patada normal.
-    public const float ChargeSeconds = 4f;
+    public const float ChargeSeconds = 3.5f;
     private const float ChargedWindow = 0.4f; // lo que dura "activa" la patada cargada tras soltar
     private static readonly Vector3 BarOffset = new(0f, 2f, 0f);
     private const float BarWidth = 1.2f, BarHeight = 0.16f;
