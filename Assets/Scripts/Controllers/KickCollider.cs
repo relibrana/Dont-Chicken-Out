@@ -51,7 +51,7 @@ public class KickCollider : MonoBehaviour
 
             bool victimMetal = validVictim && victim.TryGetComponent(out MetalChickenState vm) && vm.IsActive;
 
-            // Prototipo: ni la barra llena elimina al pollo metálico (diseño, dic 2026); recibe el empujoncito de siempre.
+            // Prototipo: ni la barra llena elimina al pollo metálico (diseño, dic 2026).
             if (superLevel >= 2 && validVictim && !victimMetal)
             {
                 victim.OnDeath();
@@ -69,6 +69,9 @@ public class KickCollider : MonoBehaviour
                 // refuerzo del que patea y la reducción del pateado).
                 if (metalActive)
                     impulseDirection *= victimMetal ? 1f / PlayerController.MetalKickTaken : metal.KickMultiplier;
+                // Prototipo: desde media barra, la súper patada empuja al metálico como una patada normal a un pollo normal.
+                else if (victimMetal && superActive)
+                    impulseDirection *= 1f / PlayerController.MetalKickTaken;
 
                 // Prototipo: la llanta sale según desde dónde la pateas (desde arriba a la izquierda →
                 // abajo a la derecha; desde abajo a la izquierda → arriba a la derecha). Siempre hacia el
@@ -86,7 +89,8 @@ public class KickCollider : MonoBehaviour
 
                 // Prototipo: media barra noquea como el POW (mismo tiempo y tinte). Antes del empujón:
                 // el aturdimiento frena en seco al pollo y, puesto después, borraba la patada.
-                if (superLevel == 1 && validVictim)
+                // Al pollo metálico no lo aturde.
+                if (superLevel == 1 && validVictim && !victimMetal)
                 {
                     if (!victim.TryGetComponent(out StunState stun)) stun = victim.gameObject.AddComponent<StunState>();
                     stun.Activate(SuperKickState.HalfStunSeconds, SuperKickState.HalfStunTint);
