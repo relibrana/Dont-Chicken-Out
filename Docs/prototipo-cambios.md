@@ -35,6 +35,12 @@ Experimentos de diseño: pueden quedarse o no. Todo va en el commit de este regi
    - *Dónde:* `UI/ItemRouletteHUD.cs` (nuevo, dibuja; se crea solo, no hay que montar nada en la escena), `Player/PlayerItemSlot.cs` (`TryGive`, `TryUse`; `SpinSeconds`, `SpinSteps`), `Objects/ItemCapsule.cs`, `SOs/ItemsPoolSO.cs` + `SOs/ItemsPool.asset` (icono de cada ítem y tabla de fondo), `Controllers/ChickenSkin.cs` (`PartSprite`).
    - *Bug arreglado de paso:* el ítem guardado seguía libre en el pool y podía salirle a otro jugador. Ahora se guarda el prefab y el objeto se saca al usarlo.
    - *Falta arte:* súper patada, doble salto y pollo metálico usan partes del pollito como icono provisional (pierna, bota de salto, casco). El teleport usa el hueco.
+5. **Puñetazo en vez de patada (solo la animación).** *(Después del commit `ae58e4d`.)*
+   - El botón de patear ahora se ve como un puñetazo: el pollito toma impulso, da un paso adelante y estira el ala hasta la zona de golpe. **La mecánica no cambia:** misma zona, fuerza, daño, espera y momento del golpe (de 0,083 a 0,25 s).
+   - El ala se estira a propósito (escala del hueso), para que el puño llegue casi al final de la zona de golpe. La pierna solo llegaba a la cuarta parte.
+   - *Dónde:* `Sprites/NewArt/Anim_Punch.anim` (nueva) y `Con_Player.controller` (el estado `Anim_Kick` ahora usa ese clip; el nombre del estado no cambia, así que no hay código tocado). `Anim_Kick.anim` de Arte está intacta.
+   - *Volver a la patada:* en el Animator, poner `Anim_Kick` como Motion del estado `Anim_Kick`.
+   - *Riesgo:* hecha fuera de Unity y sin probar en juego. También se ve en el Lobby (mismo Animator). El sonido sigue siendo el de la patada. La súper patada y el pollo metálico usan este mismo golpe; revisar cómo se estira la pieza metálica del ala. Es provisional: la versión final la hace Arte.
 
 ---
 
