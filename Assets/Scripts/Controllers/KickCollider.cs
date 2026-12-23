@@ -49,7 +49,10 @@ public class KickCollider : MonoBehaviour
                 return;
             }
 
-            if (superLevel >= 2 && validVictim)
+            bool victimMetal = validVictim && victim.TryGetComponent(out MetalChickenState vm) && vm.IsActive;
+
+            // Prototipo: ni la barra llena elimina al pollo metálico (diseño, dic 2026); recibe el empujoncito de siempre.
+            if (superLevel >= 2 && validVictim && !victimMetal)
             {
                 victim.OnDeath();
             }
@@ -59,12 +62,11 @@ public class KickCollider : MonoBehaviour
                 impulseDirection.x *= transform.lossyScale.x;
 
                 // Prototipo: media barra empuja como una patada normal; solo la barra llena empuja más.
-                if (superLevel >= 2)
+                if (superLevel >= 2 && !victimMetal)
                     impulseDirection *= superKick.ImpulseMultiplier;
 
                 // Prototipo: metálico contra metálico = patada de pollos normales (se anulan el
                 // refuerzo del que patea y la reducción del pateado).
-                bool victimMetal = validVictim && victim.TryGetComponent(out MetalChickenState vm) && vm.IsActive;
                 if (metalActive)
                     impulseDirection *= victimMetal ? 1f / PlayerController.MetalKickTaken : metal.KickMultiplier;
 

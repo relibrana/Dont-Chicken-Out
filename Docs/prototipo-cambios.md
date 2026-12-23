@@ -102,7 +102,7 @@ Commits: `14abffb` (movimiento, patada, piezas y sandbox) y el commit de este re
 - **Se carga manteniendo la patada.** Apretar empieza a cargar; la patada sale al **soltar** (`PlayerInputHandler.OnKickReleased`, `PlayerController.HandleKickReleased`). Barra sobre la cabeza en `SuperKickState`, que se llena en 4 s (`ChargeSeconds`):
   - **Menos de la mitad:** patada normal.
   - **Media barra o más (naranja):** empuja como una patada normal, noquea 1,25 s (la mitad del POW) y rompe la pieza de un golpe.
-  - **Llena (roja):** mata. Con las piezas hace lo mismo que media barra.
+  - **Llena (roja):** mata, salvo al pollo metálico, que solo recibe el empujoncito de siempre. Con las piezas hace lo mismo que media barra.
   - Se puede volver a cargar mientras dure el estado: 15 s (antes 5).
 - **Desde media barra corre un 33% más lento**, hasta que suelta la patada o se acaba el ítem, para que los rivales tengan más chance de escapar. En el aire también avanza menos; la altura del salto no cambia. Perilla: `HalfChargeSpeed` en `SuperKickState` (usa `PlayerMovement.ChargeSpeedMultiplier`, que se multiplica con el bono de la papa caliente).
 - **Bug:** a media barra el noqueo borraba el empujón, porque `StunState` frena en seco. **Arreglo:** aplicar el aturdimiento antes del impulso.
@@ -143,7 +143,7 @@ Se activa al darle **Play directo en `Main_Level`** (solo en el editor, sin pasa
 | Cámara congelada | `Camera/CinemachineVerticalRig2D.cs`, `freezeCameraForTesting` | Desmarcar en el Inspector |
 | Un huevo al instante, abajo a la izquierda; al romperlo sale otro | `Items/HorizontalSpawner.cs`, `testCapsuleAtCenter` | Desmarcar |
 | (Apagado) cae un solo huevo a los 3 s | `HorizontalSpawner.cs`, `fallingCapsuleOnce` | — |
-| Solo sale un ítem (hoy el moco) | `SOs/ItemsPoolSO.cs`, `SandboxItems` en `GetWeightedPrefab` | **Borrar ese bloque** |
+| (Apagado) solo salen ciertos ítems, por turnos | `SOs/ItemsPoolSO.cs`, lista `SandboxItems` (hoy vacía = reparto normal) | Dejar la lista vacía |
 | (Apagado) muñeco metálico para siempre (`ForeverMetal`) | `MetalChickenPickup.cs` + `PlayersManager.Seat` | — |
 | (Apagado) torre fija con el muñeco paseando encima (`BuildSandboxTower`, `SandboxDummyPatrol`) | `PlayersManager.cs` | — |
 | `PlayerInputHandler.ScriptedMove`: movimiento por código para el muñeco | `Player/PlayerInputHandler.cs` | Solo lo usa el sandbox |
