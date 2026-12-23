@@ -53,6 +53,9 @@ public sealed class PlayerMovement : MonoBehaviour
     /// <summary>Lateral speed multiplier (papa caliente). 1 = normal.</summary>
     public float SpeedMultiplier { get; set; } = 1f;
 
+    /// <summary>Prototipo: frena al cargar la súper patada. Aparte de SpeedMultiplier, para sumarse a la papa. 1 = normal.</summary>
+    public float ChargeSpeedMultiplier { get; set; } = 1f;
+
     /// <summary>Initial jump velocity multiplier (pollo metálico). 1 = normal.</summary>
     public float JumpMultiplier { get; set; } = 1f;
 
@@ -343,7 +346,7 @@ public sealed class PlayerMovement : MonoBehaviour
     {
         // Lateral speed is one of the seven progression variables. The jump is
         // deliberately left untouched (doc §4.3), so only the arc width changes.
-        float targetSpeed = moveDirection * valuesSO.maxSpeed * ProgressionManager.Get(ProgressionVar.LateralSpeed) * SpeedMultiplier;
+        float targetSpeed = moveDirection * valuesSO.maxSpeed * ProgressionManager.Get(ProgressionVar.LateralSpeed) * SpeedMultiplier * ChargeSpeedMultiplier;
 
         // Prototipo: un instante sin control lateral tras el golpe, para que se sienta.
         if (_controlLockTimer > 0f) { _controlLockTimer -= dt; moveDirection = 0f; targetSpeed = 0f; }

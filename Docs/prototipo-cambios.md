@@ -99,11 +99,12 @@ Commits: `14abffb` (movimiento, patada, piezas y sandbox) y el commit de este re
 
 ### Súper patada (rediseño)
 
-- **Se carga manteniendo la patada.** Apretar empieza a cargar; la patada sale al **soltar** (`PlayerInputHandler.OnKickReleased`, `PlayerController.HandleKickReleased`). Barra sobre la cabeza en `SuperKickState`, que se llena en 1,5 s:
+- **Se carga manteniendo la patada.** Apretar empieza a cargar; la patada sale al **soltar** (`PlayerInputHandler.OnKickReleased`, `PlayerController.HandleKickReleased`). Barra sobre la cabeza en `SuperKickState`, que se llena en 4 s (`ChargeSeconds`):
   - **Menos de la mitad:** patada normal.
   - **Media barra o más (naranja):** empuja como una patada normal, noquea 1,25 s (la mitad del POW) y rompe la pieza de un golpe.
   - **Llena (roja):** mata. Con las piezas hace lo mismo que media barra.
-  - Se puede volver a cargar mientras dure el estado: 7,5 s (antes 5).
+  - Se puede volver a cargar mientras dure el estado: 15 s (antes 5).
+- **Desde media barra corre un 33% más lento**, hasta que suelta la patada o se acaba el ítem, para que los rivales tengan más chance de escapar. En el aire también avanza menos; la altura del salto no cambia. Perilla: `HalfChargeSpeed` en `SuperKickState` (usa `PlayerMovement.ChargeSpeedMultiplier`, que se multiplica con el bono de la papa caliente).
 - **Bug:** a media barra el noqueo borraba el empujón, porque `StunState` frena en seco. **Arreglo:** aplicar el aturdimiento antes del impulso.
 - **Estado:** con el estado activo, hasta un toque rápido sale al soltar, un instante más tarde que una patada normal.
 

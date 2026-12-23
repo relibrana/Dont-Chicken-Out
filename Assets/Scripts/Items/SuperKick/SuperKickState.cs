@@ -24,10 +24,14 @@ public sealed class SuperKickState : PlayerItemState
     // ── Prototipo: carga manteniendo la patada ────────────────────────────────
     // Mantener Kick llena una barra sobre la cabeza en ChargeSeconds; llena se pone roja.
     // Al soltar: llena = patada que mata (y vuelve a cargar si el estado sigue); si no, patada normal.
-    public const float ChargeSeconds = 1.5f;
+    public const float ChargeSeconds = 4f;
     private const float ChargedWindow = 0.4f; // lo que dura "activa" la patada cargada tras soltar
     private static readonly Vector3 BarOffset = new(0f, 2f, 0f);
     private const float BarWidth = 1.2f, BarHeight = 0.16f;
+
+    // Prototipo: desde media barra el pollito corre más lento, para que los rivales tengan más chance de escapar.
+    // Perilla: 0.67 = 33% más lento; 1 = sin freno.
+    private const float HalfChargeSpeed = 0.67f;
 
     public bool Charging { get; private set; }
     private float _chargeStart;
@@ -58,6 +62,7 @@ public sealed class SuperKickState : PlayerItemState
         Charging      = false;
         _chargedLevel = level;
         _chargedUntil = level > 0 ? Time.time + ChargedWindow : -1f;
+        if (Movement != null) Movement.ChargeSpeedMultiplier = 1f;
         return level;
     }
 
@@ -114,6 +119,10 @@ public sealed class SuperKickState : PlayerItemState
 
         BeginState(duration, tint);
     }
+
+    protected override void OnTick() => Movement.ChargeSpeedMultiplier = ChargeT >= 0.5f ? HalfChargeSpeed : 1f;
+
+    protected override void OnStateEnded() => Movement.ChargeSpeedMultiplier = 1f;
 
     protected override void OnRender()
     {
