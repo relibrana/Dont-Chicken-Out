@@ -28,6 +28,10 @@ public sealed class AnvilFall : MonoBehaviour
 
     private const float DespawnMargin = 6f;
 
+    // Prototipo: rebote del pollo metálico. Misma fuerza y elevación que la llanta golpeada de lado.
+    private static readonly Vector2 MetalBounce = new(20f, 6f);
+    private const float MetalCentreMargin = 0.1f;
+
     private void Awake()
     {
         _rb        = GetComponent<Rigidbody2D>();
@@ -153,14 +157,14 @@ public sealed class AnvilFall : MonoBehaviour
         if (body == null || !body.TryGetComponent(out PlayerController player)) return;
         if (!player.isOnGame) return;
 
-        // The metal chicken is not crushed: it bounces out of the column with
-        // the tire’s rule (its velocity reversed), and the anvil keeps falling.
+        // The metal chicken is not crushed: it bounces out of the column and the anvil keeps falling.
+        // Prototipo: con la regla nueva de la llanta (desde el punto de contacto, siempre con la misma fuerza),
+        // y siempre hacia un costado. Si le cae al centro, sale hacia el lado al que mira.
         if (ExplosionBlast.IsMetal(player))
         {
-            Vector2 back = -player.Velocity;
-            if (back.sqrMagnitude < 1f)
-                back = new Vector2(player.transform.position.x >= transform.position.x ? 8f : -8f, 6f);
-            player.AddImpulse(back, resetSpeed: true, ignoreImmunity: true);
+            float dx   = player.transform.position.x - transform.position.x;
+            float side = Mathf.Abs(dx) > MetalCentreMargin ? Mathf.Sign(dx) : Mathf.Sign(player.transform.localScale.x);
+            player.AddImpulse(new Vector2(side * MetalBounce.x, MetalBounce.y), resetSpeed: true, ignoreImmunity: true);
             return;
         }
 

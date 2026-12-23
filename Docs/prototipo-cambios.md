@@ -34,6 +34,8 @@ Commits: `14abffb` (movimiento, patada, piezas y sandbox) y el commit de este re
     - `_freshImpulse` evita que ese ajuste borre los empujones hacia abajo, como el de la llanta.
   - **Estado:** funciona en lo probado. Es un parche; vigilar cuerpos raros y pendientes.
 - **Animación de suelo más estable.** La animación ignora despegues de menos de 0,1 s (`_animAirTime`). Al empujarse entre pollitos parpadeaba entre suelo y aire.
+- **Coyote time visible.** Al salir corriendo de un borde, el pollito se queda en pie a la altura de la plataforma durante el margen (0,25 s) y después cae; antes empezaba a caer aunque todavía pudiera saltar. No pasa si le quitan el piso. Perilla: `CoyoteHang` en `PlayerMovement`.
+  - *Riesgo:* corriendo avanza unos 2 bloques sin caer, así que puede cruzar huecos chicos sin saltar.
 
 ### Patada
 
@@ -78,24 +80,25 @@ Commits: `14abffb` (movimiento, patada, piezas y sandbox) y el commit de este re
   - Dura 10 s (antes 6).
   - Patada a 1,62 veces la normal (antes 3).
   - Empuja piezas a la misma velocidad que un pollo normal (antes 1,5 veces).
-- **Caer sobre una pieza le quita 1 vida** (`PlayerMovement.MetalLandingDamage`), si cae a 5 o más.
+- **Caer sobre una pieza le quita 1 vida** (`PlayerMovement.MetalLandingDamage`), sin importar la altura. El mínimo de 1,5 solo descarta los saltitos de milímetros de la física.
 - **Su patada quita 2 vidas a una pieza.**
 - **Recibe el 15% de una patada** y hace la animación de golpe. El GDD dice inmune. Si quien patea también es metálico, la patada queda como entre dos pollos normales.
 - **Reactivarlo solo renueva el tiempo.** **Bug:** al agarrar otro pollo metálico con el estado activo, se quedaba la skin pero sin el efecto. **Arreglo:** en `MetalChickenState.Activate`.
 
 ### Bomba (`Items/Bomb/BombItem.cs`)
 
-- **Círculo punteado rojo** con el radio de la explosión, mientras está pegada o se desliza.
+- **Círculo punteado rojo** con el radio de la explosión, desde que se pega y también en el aire tras una patada, porque puede explotar en pleno vuelo.
 - **Patearla es como patear una pelota.** Sale con la patada, cae por la gravedad y se vuelve a pegar a lo primero que toca. Al principio de la patada, durante 0,12 s, no se pega a la superficie de la que sale.
 - **Bug:** a veces empujaba al pollito en vez de matarlo. **Diagnóstico:** se miraba `PlayerController` en el **collider** tocado. Si el primero dentro del radio era un hijo (cabeza, patada), caía en la rama de empujar y, como el cuerpo ya estaba contado, no moría. **Arreglo:** mirar el Rigidbody.
 
 ### Doble salto
 
-- Dura 10 s (antes 6) y el tinte parpadea los últimos 2 s (`DoubleJumpState.OnRender`).
+- Dura 10 s (antes 6) y se ve como un **contorno brillante** alrededor del pollito, que parpadea los últimos 2 s (`DoubleJumpState.SetOutline`). Reemplaza el tinte celeste, que se confundía con otro jugador. El óvalo se dibuja por código; no es arte final.
 
 ### POW (`Items/Pow/PowSequence.cs`)
 
-- Después del sacudón del golpe, la cámara tiembla suave durante los 2,5 s del aturdimiento.
+- Después del sacudón del golpe, la cámara tiembla suave y se va apagando hasta que terminan los 2,5 s del aturdimiento.
+- **No aturde al pollo metálico.**
 
 ### Súper patada (rediseño)
 
@@ -125,6 +128,7 @@ Commits: `14abffb` (movimiento, patada, piezas y sandbox) y el commit de este re
 
 ### Yunque
 
+- **El pollo metálico rebota hacia un costado** con la misma fuerza que en la llanta (20, con elevación de 6), en vez de volver por donde venía. Si le cae al centro, sale hacia el lado al que mira (`AnvilFall`, `MetalBounce`).
 - **Bug:** no mataba a un pollito que estuviera por encima de la cámara. **Arreglo:** aparece por encima del pollito más alto (`AnvilPickup.Apply`).
 
 ### Otros

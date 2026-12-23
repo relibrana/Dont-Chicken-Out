@@ -154,6 +154,11 @@ public sealed class PlayerMovement : MonoBehaviour
     private bool _isGliding;
 
     private float _coyoteTimer;
+
+    // Prototipo (coyote time visible): al salir corriendo de un borde, el pollo se queda en pie, a la altura de
+    // la plataforma, mientras dura el margen para saltar; después cae. Perilla: 1 = todo el margen, 0 = cae al instante.
+    private const float CoyoteHang = 1f;
+    private bool _coyoteHanging;
     private float _jumpBufferTimer;
     private float _jumpLockTimer;
 
@@ -425,6 +430,9 @@ public sealed class PlayerMovement : MonoBehaviour
         OnJumped?.Invoke();
     }
 
+    // Saltar, un golpe o un teletransporte ponen _coyoteTimer a 0 y cortan la espera.
+    private bool HangsInCoyote => _coyoteHanging && !_isGrounded && _coyoteTimer > valuesSO.coyoteTime * (1f - CoyoteHang);
+
     private void HandleGravity(float dt)
     {
         if (HoldPosition)
@@ -437,6 +445,12 @@ public sealed class PlayerMovement : MonoBehaviour
         {
             if (_currentVelocity.y <= 0f)
                 _currentVelocity.y = -0.1f;
+            return;
+        }
+
+        if (HangsInCoyote)
+        {
+            _currentVelocity.y = 0f;
             return;
         }
 
@@ -568,6 +582,9 @@ public sealed class PlayerMovement : MonoBehaviour
         bool wasGrounded = _isGrounded;
         _isGrounded = footL != null || footC != null || footR != null;
         if (!wasGrounded && _isGrounded) MetalLandingDamage(footL, footC, footR);
+        // Solo si salió caminando: si le quitan el piso, cae como siempre.
+        if (wasGrounded && !_isGrounded)
+            _coyoteHanging = _currentVelocity.y <= 0f && Mathf.Abs(_currentVelocity.x - _knockX) > 1f;
         _groundBody = PickGroundBody(footC) ?? PickGroundBody(footL) ?? PickGroundBody(footR);
         IsOnPlayer  = _isGrounded
                    && (footL == null || IsPlayerCollider(footL))
@@ -583,8 +600,9 @@ public sealed class PlayerMovement : MonoBehaviour
                        || IsPlayerCollider(headR.collider);
     }
 
-    // Prototipo: con el pollo metálico, caer sobre una pieza le quita una vida (una por pieza y caída).
-    private const float MetalLandingMinSpeed = 5f;
+    // Prototipo: con el pollo metálico, caer sobre una pieza le quita una vida (una por pieza y caída), sin
+    // importar la altura. El mínimo solo descarta los saltitos de milímetros que da la física al empujarse.
+    private const float MetalLandingMinSpeed = 1.5f;
     private void MetalLandingDamage(params Collider2D[] feet)
     {
         if (-_currentVelocity.y < MetalLandingMinSpeed) return;

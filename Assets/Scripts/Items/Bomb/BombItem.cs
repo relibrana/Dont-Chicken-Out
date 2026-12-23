@@ -233,8 +233,8 @@ public sealed class BombItem : ThrowableItem
 
     private void TickRadiusPreview()
     {
-        // Solo cuando ya está pegada a una superficie (o deslizándose tras una patada).
-        bool show = Launched && (_fixed || _sliding) && !hasExploded && explosionPoint != null;
+        // Desde que se pega a una superficie, y también en el aire tras una patada: puede explotar en pleno vuelo.
+        bool show = Launched && (_fixed || _sliding || _kickTime >= 0f) && !hasExploded && explosionPoint != null;
         if (!show) { SetRadiusVisible(false); return; }
 
         if (_radiusDashes == null)
