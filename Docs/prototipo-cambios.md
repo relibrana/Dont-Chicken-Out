@@ -124,6 +124,7 @@ Commits: `14abffb` (movimiento, patada, piezas y sandbox) y el commit de este re
 - **Sin tope de tiempo.** Antes se soltaba solo a los 2 s.
 - **Vida 7.** Moverse, saltar o patear quitan 1 cada uno; antes moverse no contaba.
 - **La patada de otro pollito** ya no lo suelta de golpe: cuenta como una pulsación más.
+- **El pollo metálico también queda pegado**, pero cada pulsación suya quita 2 (`MetalStruggle`): se suelta en 4. La patada de otro pollito le quita 1, como a cualquiera.
 - **Barra de vida** sobre la cabeza, dividida en 7 partes (`MocoStuckState.LateUpdate`).
 
 ### Yunque

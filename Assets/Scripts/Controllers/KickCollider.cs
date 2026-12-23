@@ -45,7 +45,7 @@ public class KickCollider : MonoBehaviour
             if (validVictim && victim.TryGetComponent(out MocoStuckState stuck) && stuck.IsActive)
             {
                 // Prototipo: la patada de otro ya no lo suelta de golpe; cuenta como una pulsación más.
-                stuck.OnStrugglePress(fromKick: true, Mathf.Sign(transform.lossyScale.x));
+                stuck.OnStrugglePress(fromKick: true, Mathf.Sign(transform.lossyScale.x), fromOther: true);
                 return;
             }
 

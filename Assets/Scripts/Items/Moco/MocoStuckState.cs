@@ -19,6 +19,7 @@ using UnityEngine;
 public sealed class MocoStuckState : PlayerItemState
 {
     private const float ReleaseImmunitySeconds = 1f;
+    private const float MetalStruggle = 2f; // prototipo: fuerza del pollo metálico al forcejear
 
     private float _struggleNeeded;
     private float _struggleFilled;
@@ -75,12 +76,16 @@ public sealed class MocoStuckState : PlayerItemState
     /// A kick is worth more than a movement press: the kick is the intended
     /// escape, movement is the fallback so the state never feels unresponsive.
     /// </summary>
-    public void OnStrugglePress(bool fromKick, float direction)
+    public void OnStrugglePress(bool fromKick, float direction, bool fromOther = false)
     {
         if (!IsActive) return;
 
         // Prototipo: moverse, saltar o patear valen lo mismo (una pulsación = un punto de vida del moco).
-        _struggleFilled += Mathf.Max(_kickPoints, _movePoints);
+        // El pollo metálico también queda pegado, pero cada pulsación suya quita dos (diseño, dic 2026).
+        // La patada de otro pollo (fromOther) siempre quita uno.
+        float points = Mathf.Max(_kickPoints, _movePoints);
+        if (!fromOther && ExplosionBlast.IsMetal(Controller)) points *= MetalStruggle;
+        _struggleFilled += points;
 
         float yank = fromKick ? _kickYank : _moveYank;
         float sign = direction != 0f ? Mathf.Sign(direction) : 1f;
