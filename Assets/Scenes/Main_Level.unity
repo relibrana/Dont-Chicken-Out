@@ -1228,6 +1228,7 @@ MonoBehaviour:
   materialsSO: {fileID: 11400000, guid: 995c18589a83ece46bbfbafba11f69d3, type: 2}
   playerPrefab: {fileID: 63502757195481365, guid: f90e3cd907493544c9d9e2c3a54db358,
     type: 3}
+  cpuTuning: {fileID: 11400000, guid: 4b2ed125ed13499478fd95e7505f51a5, type: 2}
   lobbyCountdownDelay: 0.5
   lobbyScene: Lobby
 --- !u!4 &202624586

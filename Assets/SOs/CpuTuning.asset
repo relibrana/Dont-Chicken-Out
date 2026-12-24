@@ -1,0 +1,75 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 03433e350b0258f4f867bdfd78d4d10b, type: 3}
+  m_Name: CpuTuning
+  m_EditorClassIdentifier: Assembly-CSharp::CpuTuningSO
+  levels:
+  - reactionTime: 0.5
+    decisionInterval: 1.6
+    reflexFactor: 0.45
+    aimError: 0.95
+    jumpJitter: 0.16
+    mistakeChance: 0.45
+    shortHopChance: 0.32
+    placeHesitation: 0.75
+    dangerHeight: 0.18
+    aggression: 0.1
+    caution: 0.35
+    itemSkill: 0.1
+  - reactionTime: 0.36
+    decisionInterval: 1
+    reflexFactor: 0.4
+    aimError: 0.65
+    jumpJitter: 0.1
+    mistakeChance: 0.3
+    shortHopChance: 0.16
+    placeHesitation: 0.5
+    dangerHeight: 0.22
+    aggression: 0.3
+    caution: 0.55
+    itemSkill: 0.35
+  - reactionTime: 0.25
+    decisionInterval: 0.65
+    reflexFactor: 0.4
+    aimError: 0.42
+    jumpJitter: 0.07
+    mistakeChance: 0.18
+    shortHopChance: 0.08
+    placeHesitation: 0.36
+    dangerHeight: 0.25
+    aggression: 0.5
+    caution: 0.75
+    itemSkill: 0.6
+  - reactionTime: 0.13
+    decisionInterval: 0.4
+    reflexFactor: 0.33
+    aimError: 0.22
+    jumpJitter: 0.03
+    mistakeChance: 0.06
+    shortHopChance: 0.02
+    placeHesitation: 0.15
+    dangerHeight: 0.23
+    aggression: 0.7
+    caution: 0.9
+    itemSkill: 0.85
+  - reactionTime: 0.06
+    decisionInterval: 0.25
+    reflexFactor: 0.25
+    aimError: 0.06
+    jumpJitter: 0.01
+    mistakeChance: 0
+    shortHopChance: 0
+    placeHesitation: 0.03
+    dangerHeight: 0.22
+    aggression: 0.9
+    caution: 1
+    itemSkill: 1
