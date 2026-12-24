@@ -35,6 +35,11 @@ public sealed class LobbySeat
     /// <summary>"Gamepad", "Keyboard1" or "Keyboard2" — the schemes in InputSystem.inputactions.</summary>
     public string        Scheme;
     public PlayerLoadout Loadout = PlayerLoadout.Default;
+
+    /// <summary>A CPU player (no device): PlayersManager gives it a CpuBrain.</summary>
+    public bool          IsCpu;
+    /// <summary>1..5, see CpuLevels.</summary>
+    public int           CpuLevel = CpuLevels.Default;
 }
 
 /// <summary>
@@ -55,6 +60,12 @@ public static class MatchSetup
     /// Editor and Development builds only, so it never reaches the demo.
     /// </summary>
     public static bool SoloTestAllowed => Debug.isDebugBuild;
+
+    /// <summary>
+    /// CPU players (dic 2026, a test tool for now): added in the hen house.
+    /// Editor and Development builds only, like the solo test.
+    /// </summary>
+    public static bool CpuAllowed => Debug.isDebugBuild;
 
     /// <summary>Chickens needed to start a match: 2, or 1 when <see cref="SoloTestAllowed"/>.</summary>
     public static int MinPlayers => SoloTestAllowed ? 1 : 2;

@@ -23,6 +23,15 @@ public sealed class PowSequence : MonoBehaviour
 
     private static PowSequence _instance;
 
+    /// <summary>
+    /// Seconds until everyone on the ground is stunned, or -1 with no POW
+    /// counting down. The same thing the numbers on screen tell a player.
+    /// </summary>
+    public static float SecondsToBlast =>
+        _instance != null && _instance._running && !_instance._blasted
+            ? Mathf.Max(0f, _instance._stepRemaining) + Mathf.Max(0, _instance._number - 1) * StepSeconds
+            : -1f;
+
     private Image _image;
 
     // Simulation state, advanced by the tick only (same split as PlayerItemState):

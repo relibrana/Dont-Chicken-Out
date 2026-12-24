@@ -18,7 +18,8 @@ public sealed class DebugOverlay : MonoBehaviour
 {
     private const float SampleWindow = 0.5f;
 
-    private bool _visible;
+    /// <summary>Shown (F3). Other debug drawings follow it, e.g. what each CPU is thinking.</summary>
+    public static bool Visible { get; private set; }
 
     private int   _frames;
     private float _elapsed;
@@ -42,7 +43,7 @@ public sealed class DebugOverlay : MonoBehaviour
     private void Update()
     {
         if (TogglePressed())
-            _visible = !_visible;
+            Visible = !Visible;
 
         // Unscaled: pausing (timeScale 0) must not freeze or distort the reading.
         float dt = Time.unscaledDeltaTime;
@@ -82,7 +83,7 @@ public sealed class DebugOverlay : MonoBehaviour
 
     private void OnGUI()
     {
-        if (!_visible) return;
+        if (!Visible) return;
 
         _style ??= new GUIStyle(GUI.skin.label) { richText = true };
         _style.fontSize = Mathf.Max(14, Screen.height / 45);

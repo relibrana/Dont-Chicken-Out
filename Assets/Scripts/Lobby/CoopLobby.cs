@@ -16,6 +16,10 @@ using UnityEngine.InputSystem.Utilities;
 ///   · outside → Select (or Start on a pad) to take the first free room
 ///   · in      → Select: ready · Back: leave (host: back to the rules screen)
 ///   · ready   → Back: not ready · host only: Select again to start
+///   · host, ready (editor/dev builds) → a frame they can move to the other
+///     rooms: Select on an empty one adds a CPU, on a CPU's changes it
+///     (left/right = level, Select = done, Back = remove). Back returns the
+///     frame to their own room; Start on a pad starts from anywhere.
 ///
 /// The chickens stand still in their rooms on purpose (design, nov 2026).
 /// </summary>
@@ -51,6 +55,21 @@ public sealed class CoopLobby : LobbyScreen
     [SerializeField] private string hostStartFmt    = "P{0}:  {1}  ¡A jugar!";
     [SerializeField] private string waitingText     = "Esperando a que todos estén listos…";
 
+    [Header("Cursor del anfitrión y CPU (solo editor y builds de desarrollo). {0} Seleccionar, {1} Volver, {2} moverse")]
+    [Tooltip("En su cuarto, listo.")]
+    [SerializeField] private string hostReadyHint   = "{1}  Cancelar\n{2}  Moverte";
+    [Tooltip("En su cuarto, con el marco en otro.")]
+    [SerializeField] private string hostAwayHint    = "{1}  Volver aquí";
+    [Tooltip("Cuarto vacío con el marco encima.")]
+    [SerializeField] private string addCpuHint      = "{0}  Añadir CPU";
+    [Tooltip("Cuarto de una CPU con el marco encima.")]
+    [SerializeField] private string cpuFocusedHint  = "{0}  Cambiar";
+    [Tooltip("Cuarto de una CPU mientras se elige su nivel.")]
+    [SerializeField] private string cpuEditingHint  = "{0}  ¡Listo!\n{1}  Quitar";
+    [Tooltip("Texto de abajo cuando se podría empezar pero el marco está en otro cuarto.")]
+    [SerializeField] private string hostAwayPrompt  = "{1}  Vuelve a tu cuarto para jugar";
+    [SerializeField] private string cpuEditingPrompt = "Elige el nivel de la CPU";
+
     public event Action                  BackRequested;
     public event Action<List<LobbySeat>> StartRequested;
 
@@ -69,10 +88,17 @@ public sealed class CoopLobby : LobbyScreen
         public string           SelectName;
         public string           BackName;
         public Color            Color;
+
+        // CPU seats have no device and no actions. Move is only read from the host.
+        public bool             IsCpu;
+        public InputAction      Move;
+        public Vector2Int       LastMove;
     }
 
     private readonly Seat[] _seats = new Seat[MatchSetup.MaxSeats];
     private int             _hostSlot = -1;
+    private int             _cursor  = -1; // room under the host's frame (-1: no frame)
+    private int             _editing = -1; // CPU room whose level is being chosen
     private bool            _starting;
     private IDisposable     _anyButton;
 
@@ -107,7 +133,9 @@ public sealed class CoopLobby : LobbyScreen
 
         for (int i = 0; i < _seats.Length; i++)
             ReleaseSeat(i);
-        _hostSlot = -1;
+        for (int i = 0; i < rooms.Length; i++)
+            rooms[i].SetFocus(false, default);
+        _hostSlot = _cursor = _editing = -1;
 
         base.Exit();
     }
@@ -129,21 +157,30 @@ public sealed class CoopLobby : LobbyScreen
         for (int slot = 0; slot < _seats.Length; slot++)
         {
             Seat seat = _seats[slot];
-            if (seat == null || Time.frameCount <= seat.JoinedFrame) continue;
+            if (seat == null || seat.IsCpu || Time.frameCount <= seat.JoinedFrame) continue;
 
-            if (seat.Select.WasPressedThisFrame())
+            bool select = seat.Select.WasPressedThisFrame();
+            bool back   = !select && seat.Back.WasPressedThisFrame();
+
+            // Start lives in the Back action of the pad's UI map. In the
+            // lobby it reads as "go": mashing Start must not kick you out.
+            bool start = back && seat.Back.activeControl?.device is Gamepad pad && seat.Back.activeControl == pad.startButton;
+            if (start) back = false;
+
+            if (slot == _hostSlot)
             {
-                OnSelect(slot);
+                // Read every frame, used or not: it only reports fresh presses.
+                Vector2Int step = ReadStep(seat);
+                if (CursorActive)
+                {
+                    DriveCursor(select, back, start, step);
+                    if (_starting) return;
+                    continue;
+                }
             }
-            else if (seat.Back.WasPressedThisFrame())
-            {
-                // Start lives in the Back action of the pad's UI map. In the
-                // lobby it reads as "go": mashing Start must not kick you out.
-                if (seat.Back.activeControl?.device is Gamepad pad && seat.Back.activeControl == pad.startButton)
-                    OnSelect(slot);
-                else
-                    OnBack(slot);
-            }
+
+            if (select || start) OnSelect(slot);
+            else if (back)       OnBack(slot);
 
             if (_starting) return;
         }
@@ -226,6 +263,7 @@ public sealed class CoopLobby : LobbyScreen
             Back        = ui.FindAction("Back",   throwIfNotFound: true),
             JoinedFrame = Time.frameCount,
             Color       = ColorFor(slot),
+            Move        = ui.FindAction("MoveUI"),
         };
         seat.SelectName = ButtonName(seat.Select, scheme, null);
         seat.BackName   = ButtonName(seat.Back,   scheme, "<Gamepad>/start");
@@ -249,12 +287,11 @@ public sealed class CoopLobby : LobbyScreen
         if (slot == _hostSlot)
         {
             // Only reachable through a disconnect: the next player in line hosts.
+            // A CPU left half chosen stays as it was.
             _hostSlot = FirstTakenSlot();
-            if (_hostSlot >= 0)
-            {
-                rooms[_hostSlot].SetHost(true);
-                rooms[_hostSlot].SetHint(HintFor(_hostSlot));
-            }
+            _cursor   = _hostSlot >= 0 && _seats[_hostSlot].Ready ? _hostSlot : -1;
+            if (_hostSlot >= 0) rooms[_hostSlot].SetHost(true);
+            if (_editing >= 0) FinishCpu();
         }
 
         RefreshGlobal();
@@ -265,9 +302,155 @@ public sealed class CoopLobby : LobbyScreen
         Seat seat = _seats[slot];
         if (seat == null) return;
 
-        seat.Actions.Disable();
-        Destroy(seat.Actions);
+        if (seat.Actions != null)
+        {
+            seat.Actions.Disable();
+            Destroy(seat.Actions);
+        }
         _seats[slot] = null;
+    }
+
+    // ── Host cursor and CPU players (dic 2026) ────────────────────────────────
+    // Once the host is ready, a frame in their colour marks their room and they
+    // can move it to the others. What Select does depends on the room under it,
+    // with the same three controls everyone already uses. Editor and development
+    // builds only: without CPUs there is nothing to do in another room yet
+    // (inviting someone could live here later).
+
+    private bool CursorActive => MatchSetup.CpuAllowed && _cursor >= 0;
+
+    /// <summary>Fresh press of a direction: one step per push of the stick, never diagonal.</summary>
+    private static Vector2Int ReadStep(Seat host)
+    {
+        if (host.Move == null) return Vector2Int.zero;
+
+        Vector2 v = host.Move.ReadValue<Vector2>();
+        var now  = new Vector2Int(AxisStep(v.x), AxisStep(v.y));
+        var step = new Vector2Int(now.x != host.LastMove.x ? now.x : 0, now.y != host.LastMove.y ? now.y : 0);
+        host.LastMove = now;
+        return step.x != 0 ? new Vector2Int(step.x, 0) : step;
+    }
+
+    private static int AxisStep(float v) => v > 0.5f ? 1 : v < -0.5f ? -1 : 0;
+
+    private void DriveCursor(bool select, bool back, bool start, Vector2Int step)
+    {
+        if (_editing >= 0)
+        {
+            if (select || start)  FinishCpu();
+            else if (back)        RemoveCpu(_editing);
+            else if (step.x != 0) ChangeCpuLevel(_editing, step.x);
+            return;
+        }
+
+        if (start)
+        {
+            if (CanStart()) BeginMatch();
+            return;
+        }
+
+        if (step != Vector2Int.zero)
+        {
+            int next = RoomTowards(_cursor, step);
+            if (next >= 0) MoveCursor(next);
+            return;
+        }
+
+        if (_cursor == _hostSlot)
+        {
+            if (select)    OnSelect(_hostSlot);
+            else if (back) OnBack(_hostSlot);
+            return;
+        }
+
+        if (back)
+        {
+            MoveCursor(_hostSlot);
+        }
+        else if (select)
+        {
+            Seat seat = _seats[_cursor];
+            if (seat == null)    AddCpu(_cursor);
+            else if (seat.IsCpu) EditCpu(_cursor);
+        }
+    }
+
+    private void MoveCursor(int slot)
+    {
+        _cursor = slot;
+        PlayUISound("button_hover");
+        RefreshGlobal();
+    }
+
+    /// <summary>The nearest room that way on screen, or -1. By position, so the hen house can change shape.</summary>
+    private int RoomTowards(int from, Vector2Int direction)
+    {
+        Vector2 origin = rooms[from].ChickenAnchor.position;
+        int   best = -1;
+        float bestScore = float.PositiveInfinity;
+        for (int i = 0; i < rooms.Length; i++)
+        {
+            if (i == from) continue;
+            Vector2 offset = (Vector2)rooms[i].ChickenAnchor.position - origin;
+            float along  = Vector2.Dot(offset, direction);
+            float across = Mathf.Abs(offset.x * direction.y - offset.y * direction.x);
+            if (along <= 0.5f || across > along * 2.5f) continue;
+
+            float score = along + across * 2f;
+            if (score < bestScore) { bestScore = score; best = i; }
+        }
+        return best;
+    }
+
+    /// <summary>A CPU takes the room, not ready yet: the host picks its level first.</summary>
+    private void AddCpu(int slot)
+    {
+        var seat = new Seat
+        {
+            Data  = new LobbySeat { Slot = slot, IsCpu = true, CpuLevel = CpuLevels.Default },
+            IsCpu = true,
+            Color = ColorFor(slot),
+        };
+        _seats[slot] = seat;
+
+        rooms[slot].ShowTaken(slot, seat.Color, false, "", SpawnChicken(slot));
+        rooms[slot].MarkAsCpu();
+        PlayUISound("lobby_join");
+        EditCpu(slot);
+    }
+
+    private void EditCpu(int slot)
+    {
+        _editing = slot;
+        if (_seats[slot].Ready) SetReady(slot, false);
+        else RefreshGlobal();
+    }
+
+    private void FinishCpu()
+    {
+        int slot = _editing;
+        _editing = -1;
+        SetReady(slot, true);
+    }
+
+    private void RemoveCpu(int slot)
+    {
+        _editing = -1;
+        ReleaseSeat(slot);
+        rooms[slot].ShowEmpty(joinHint);
+        PlayUISound("lobby_leave");
+        RefreshGlobal();
+    }
+
+    private void ChangeCpuLevel(int slot, int delta)
+    {
+        LobbySeat data = _seats[slot].Data;
+        int level = CpuLevels.Clamp(data.CpuLevel + delta);
+        if (level == data.CpuLevel) return;
+
+        data.CpuLevel = level;
+        PlayUISound("button_hover");
+        RefreshRooms();
     }
 
     private void OnDeviceChange(InputDevice device, InputDeviceChange change)
@@ -287,6 +470,7 @@ public sealed class CoopLobby : LobbyScreen
     {
         Seat seat = _seats[slot];
         seat.Ready = ready;
+        if (slot == _hostSlot) _cursor = ready ? slot : -1; // configured: now they can look at the other rooms
         rooms[slot].SetReady(ready, seat.Color, HintFor(slot));
         PlayUISound(ready ? "lobby_ready" : "lobby_unready");
         RefreshGlobal();
@@ -336,24 +520,62 @@ public sealed class CoopLobby : LobbyScreen
         if (startPrompt != null)
         {
             bool canStart = CanStart() && _hostSlot >= 0;
-            startPrompt.text = canStart
-                ? string.Format(hostStartFmt, _hostSlot + 1, _seats[_hostSlot].SelectName)
-                : (taken >= MinPlayers ? waitingText : "");
+            startPrompt.text = canStart ? StartPrompt(_seats[_hostSlot])
+                : _editing >= 0         ? cpuEditingPrompt
+                : taken >= MinPlayers   ? waitingText : "";
         }
 
-        // The host's hint depends on everyone else (start vs. wait).
-        if (_hostSlot >= 0 && _seats[_hostSlot] != null)
-            rooms[_hostSlot].SetHint(HintFor(_hostSlot));
+        RefreshRooms();
+    }
+
+    /// <summary>What starts the match right now: with the frame in another room, Select does something else.</summary>
+    private string StartPrompt(Seat host)
+    {
+        if (!CursorActive || _cursor == _hostSlot)
+            return string.Format(hostStartFmt, _hostSlot + 1, host.SelectName);
+        if (host.Data.Device is Gamepad pad)
+            return string.Format(hostStartFmt, _hostSlot + 1, pad.startButton.displayName);
+        return string.Format(hostAwayPrompt, host.SelectName, host.BackName);
+    }
+
+    /// <summary>Every room's sign and the host's frame, from the seats as they are now.</summary>
+    private void RefreshRooms()
+    {
+        Color hostColor = _hostSlot >= 0 && _seats[_hostSlot] != null ? _seats[_hostSlot].Color : Color.white;
+        for (int slot = 0; slot < rooms.Length; slot++)
+        {
+            bool focused = CursorActive && slot == _cursor;
+            rooms[slot].SetFocus(focused, hostColor);
+
+            Seat seat = _seats[slot];
+            if (seat != null && seat.IsCpu)
+                rooms[slot].ShowCpuSign(seat.Data.CpuLevel, slot == _editing, focused ? CpuActions(slot) : "");
+            else if (seat == null && focused)
+                rooms[slot].ShowInvite(HostText(addCpuHint));
+            else
+                rooms[slot].SetHint(HintFor(slot));
+        }
+    }
+
+    private string CpuActions(int slot) => HostText(slot == _editing ? cpuEditingHint : cpuFocusedHint);
+
+    private string HostText(string format)
+    {
+        Seat host = _seats[_hostSlot];
+        string move = host.Data.Scheme == "Keyboard1" ? "WASD" : host.Data.Scheme == "Keyboard2" ? "Flechas" : "Stick";
+        return string.Format(format, host.SelectName, host.BackName, move);
     }
 
     private string HintFor(int slot)
     {
         Seat seat = _seats[slot];
         if (seat == null) return joinHint;
+        if (seat.IsCpu) return ""; // it has its own sign (RefreshRooms)
 
         if (!seat.Ready)
             return string.Format(slot == _hostSlot ? hostNotReadyHint : notReadyHint, seat.SelectName, seat.BackName);
-
+        if (slot == _hostSlot && CursorActive)
+            return HostText(_cursor == slot ? hostReadyHint : hostAwayHint);
         return string.Format(readyHint, seat.SelectName, seat.BackName);
     }
 
@@ -455,7 +677,7 @@ public sealed class CoopLobby : LobbyScreen
     {
         foreach (Seat seat in _seats)
         {
-            if (seat == null) continue;
+            if (seat == null || seat.IsCpu) continue;
             if (device is Keyboard ? seat.Data.Scheme == scheme : seat.Data.Device == device)
                 return true;
         }
@@ -470,10 +692,11 @@ public sealed class CoopLobby : LobbyScreen
         return -1;
     }
 
+    /// <summary>First room with a human in it (a CPU can't host).</summary>
     private int FirstTakenSlot()
     {
         for (int i = 0; i < _seats.Length; i++)
-            if (_seats[i] != null) return i;
+            if (_seats[i] != null && !_seats[i].IsCpu) return i;
         return -1;
     }
 

@@ -16,6 +16,8 @@ public class PlayersManager : MonoBehaviour
     [SerializeField] private Transform[]  spawnPoints;
     [SerializeField] private MaterialsSO  materialsSO;
     [SerializeField] private GameObject   playerPrefab;
+    [Tooltip("Opcional: niveles de la CPU (Create > Don't Chicken Out > CPU Tuning). Vacío = tabla por defecto.")]
+    [SerializeField] private CpuTuningSO  cpuTuning;
 
     [Tooltip("Seconds between the scene transition finishing and the 3-2-1, "
              + "so the chickens are seen arriving before the countdown.")]
@@ -40,6 +42,11 @@ public class PlayersManager : MonoBehaviour
     {
         foreach (LobbySeat seat in MatchSetup.Seats)
         {
+            if (seat.IsCpu)
+            {
+                SeatCpu(seat.Slot, seat.CpuLevel);
+                continue;
+            }
             if (seat.Device == null || !seat.Device.added)
             {
                 Debug.LogWarning($"[PlayersManager] P{seat.Slot + 1}'s device is gone; seat skipped.");
@@ -102,5 +109,43 @@ public class PlayersManager : MonoBehaviour
         _seated++;
 
         newPlayer.SendMessage("OnAssignedScheme", schemeName, SendMessageOptions.DontRequireReceiver);
+    }
+
+    /// <summary>
+    /// Same prefab as a human, driven by a <see cref="CpuBrain"/> instead of a
+    /// device. Built inside an inactive holder so neither PlayerInput (would
+    /// grab a free pad or the keyboard) nor the input handler (would bind
+    /// actions that hear every device) wake up as a human first.
+    /// </summary>
+    private void SeatCpu(int slot, int level)
+    {
+        if (slot < 0 || slot >= spawnPoints.Length || slot >= materialsSO.playerMaterials.Count)
+        {
+            Debug.LogWarning($"[PlayersManager] No spawn point / material for CPU slot {slot}.");
+            return;
+        }
+
+        var holder = new GameObject("CpuHolder");
+        holder.SetActive(false);
+
+        GameObject cpu = Instantiate(playerPrefab, holder.transform);
+        cpu.name = $"CPU_P{slot + 1}";
+        if (cpu.TryGetComponent(out PlayerInput playerInput)) playerInput.enabled = false;
+        cpu.GetComponent<PlayerInputHandler>().DriveByCpu();
+        cpu.AddComponent<CpuBrain>().Configure(level, CpuLevels.Get(level, cpuTuning));
+
+        cpu.transform.SetParent(null, true); // wakes up here, already a CPU
+        Destroy(holder);
+
+        PlayerController playerController = cpu.GetComponent<PlayerController>();
+        playerController.TeleportTo(spawnPoints[slot].position);
+        GameManager.instance.AddPlayer(
+            playerController,
+            spawnPoints[slot].position,
+            materialsSO.playerMaterials[slot],
+            slot
+        );
+        playerController.SetDisplayName($"CPU {slot + 1} · Nv{CpuLevels.Clamp(level)}");
+        _seated++;
     }
 }

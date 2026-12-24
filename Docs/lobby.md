@@ -28,6 +28,8 @@ P3 arriba-der, P4 abajo-der** (como el mockup).
 | Vacío | Puerta cerrada con la oveja durmiendo + "Pulsa A · E · Shift Der. para entrar" |
 | Ocupado | Se abre la puerta, aparece el pollo en su color (quieto, solo idle), badge `P#` con el color del jugador, "Personalizar · Próximamente" bloqueado, pista de botones |
 | Listo | Sello "¡LISTO!" en el color del jugador + saltito del pollo |
+| Con el marco del anfitrión encima (editor/dev) | Marco de su color. Si está vacío, la tabla pasa al centro de la puerta con "Añadir CPU" |
+| CPU | Badge `CPU` y letrero con su nivel (cinco rombos) |
 
 Arriba: contador global **"LISTOS x/y"** (o "Faltan pollos: mínimo 2"). Abajo: "P1: [botón] ¡A jugar!" cuando se
 puede empezar.
@@ -71,6 +73,8 @@ Para limpiar una escena que aún los tenga y conectar el marcador: **Tools > Don
   (`MatchSetup.SoloTestAllowed` = `Debug.isDebugBuild`), así que P1 puede iniciar solo. La ronda sigue viva
   mientras el pollo vive, recibe piezas de rango `Neutral` y al morir cuenta como empate: no suma huevo y
   arranca otra ronda. Se sale desde la pausa. En un build normal (demo, Steam) el mínimo sigue en 2.
+- **CPUs (solo testeo, dic 2026):** con el anfitrión listo, un marco se mueve entre los cuartos para añadir CPUs, elegir su
+  nivel (1–5) o quitarlas. Controles, arquitectura y niveles en `Docs/cpu.md`. Mismo filtro que el modo un jugador (`MatchSetup.CpuAllowed`).
 
 ## Dónde vive cada cosa
 

@@ -88,12 +88,12 @@ public sealed class PlayerInputHandler : MonoBehaviour
     private void Awake()
     {
         _playerInput = GetComponent<PlayerInput>();
-        BindActions();
+        if (!IsCpuDriven) BindActions();
     }
 
     private void OnEnable()
     {
-        EnableActions();
+        if (!IsCpuDriven) EnableActions();
     }
 
     private void OnDisable()
@@ -124,6 +124,72 @@ public sealed class PlayerInputHandler : MonoBehaviour
         _placeBlockPressed = false;
         _kickPressed      = false;
         _cluckPressed     = false;
+    }
+
+    // ── CPU (dic 2026) ────────────────────────────────────────────────────────
+    // A CPU chicken goes through exactly the same path as a human: its brain
+    // "presses" these virtual buttons, the same flags and events fire, and
+    // everything downstream (movement, placing, kicks) can't tell the
+    // difference. Same idea the netcode needs: input in, simulation out.
+
+    /// <summary>Driven by a <see cref="CpuBrain"/>: no device, no actions.</summary>
+    public bool IsCpuDriven { get; private set; }
+
+    /// <summary>
+    /// Hands this chicken to a CPU. Call it before the object wakes up (the
+    /// CPU is built inactive) so no action is ever bound to a device; later
+    /// also works, it just unbinds them.
+    /// </summary>
+    public void DriveByCpu()
+    {
+        if (IsCpuDriven) return;
+        IsCpuDriven = true;
+
+        DisableActions();
+        UnbindActions();
+        _moveAction = _jumpAction = _placeBlockAction = _kickAction = null;
+        _useItemAction = _cluckAction = _pauseAction = _backUIAction = null;
+    }
+
+    /// <summary>Held state for this tick: stick direction (-1..1) and the jump button.</summary>
+    public void CpuSetHeld(float move, bool jumpHeld)
+    {
+        if (!IsCpuDriven) return;
+
+        float previous = _moveDirection;
+        _moveDirection = Mathf.Clamp(move, -1f, 1f);
+        _jumpHeld      = jumpHeld;
+
+        if (_moveDirection != 0f && (previous == 0f || Mathf.Sign(previous) != Mathf.Sign(_moveDirection)))
+            OnMovePressed?.Invoke(_moveDirection);
+    }
+
+    public void CpuPressJump()
+    {
+        if (!IsCpuDriven) return;
+        _jumpPressed = true;
+        _jumpHeld    = true;
+        OnJumpPressed?.Invoke();
+    }
+
+    public void CpuPressPlaceBlock()
+    {
+        if (!IsCpuDriven) return;
+        _placeBlockPressed = true;
+        OnPlaceBlockPressed?.Invoke();
+    }
+
+    public void CpuPressKick()
+    {
+        if (!IsCpuDriven) return;
+        _kickPressed = true;
+        OnKickPressed?.Invoke();
+    }
+
+    public void CpuPressUseItem()
+    {
+        if (!IsCpuDriven) return;
+        OnUseItemPressed?.Invoke();
     }
 
     // ── Input binding ─────────────────────────────────────────────────────────

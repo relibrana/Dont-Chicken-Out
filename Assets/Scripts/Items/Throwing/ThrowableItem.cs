@@ -23,6 +23,17 @@ public abstract class ThrowableItem : HoldableItem
 
     protected bool Launched { get; private set; }
 
+    /// <summary>In the world, thrown by someone (not waiting in a slot).</summary>
+    public bool InPlay => Launched && gameObject.activeInHierarchy;
+
+    /// <summary>Speed it leaves the hand with when thrown to that side, and its gravity in flight (the CPU aims with them).</summary>
+    public Vector2 LaunchVelocity(float facingSign)
+    {
+        float rad = launchAngle * Mathf.Deg2Rad;
+        return new Vector2(Mathf.Cos(rad) * Mathf.Sign(facingSign), Mathf.Sin(rad)) * throwSpeed;
+    }
+    public float FlightGravity => projectileGravity * -Physics2D.gravity.y;
+
     private float _launchTime;
 
     public override bool BypassPlacementChecks => true;
@@ -39,11 +50,8 @@ public abstract class ThrowableItem : HoldableItem
         _launchTime = Time.time;
 
         float sign = Owner != null ? Owner.FacingSign : Mathf.Sign(transform.localScale.x);
-        float rad  = launchAngle * Mathf.Deg2Rad;
-        Vector2 direction = new Vector2(Mathf.Cos(rad) * sign, Mathf.Sin(rad));
-
         rb2d.gravityScale   = projectileGravity;
-        rb2d.linearVelocity = direction * throwSpeed;
+        rb2d.linearVelocity = LaunchVelocity(sign);
     }
 
     protected override void OnDisable()

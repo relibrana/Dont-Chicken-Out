@@ -107,6 +107,9 @@ public sealed class PlayerController : MonoBehaviour, IKickable
     /// <summary>While true, incoming kicks and impulses are ignored (pollo metálico).</summary>
     public bool ImpulseImmune { get; set; }
 
+    /// <summary>Movement tuning this chicken runs on (read-only use: the CPU plans its jumps with it).</summary>
+    public PlatformerValuesSO Values => valuesSO;
+
     /// <summary>Facing sign of the sprite: 1 = right, -1 = left. Used by throwable items.</summary>
     public float FacingSign => Mathf.Sign(transform.localScale.x);
 
