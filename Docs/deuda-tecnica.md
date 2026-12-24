@@ -10,7 +10,10 @@ Orden: por cuánto duele, no por cuánto cuesta.
 
 ## Abierto
 
-Nada (oct 2026). Todo lo que había está arreglado en código; falta probarlo (lista de abajo).
+- **Un evento de FMOD que falta puede parar la partida.** `AudioManager.PlaySfx` deja escapar la excepción de FMOD y corta a quien pidió el sonido. Visto el 23 dic en una copia sin los bancos: el pollo lanzaba el error en cada tick al tocar el suelo y la partida nunca arrancaba. Arreglo: capturarla en `PlaySfx`, avisar una vez por sonido y seguir.
+- **`DestroyImmediate` en los retratos del marcador.** `ChickenPortraitStudio.Build` lo usa, y si la ronda acaba con una muerte por contacto se ejecuta dentro de un callback de física, donde Unity no lo permite (error rojo). Visto una vez el 23 dic en una prueba sin gráficos. Es el mismo caso ya arreglado en `ChickenSkin.SpawnDeathCopy`.
+
+Lo anterior a oct 2026 está arreglado en código; falta probarlo (lista de abajo).
 
 ---
 
@@ -75,4 +78,5 @@ Apuntado para que nadie pierda una tarde re-diagnosticando algo que ya tiene due
 | Un yunque podía sobrevivir a la ronda | `AnvilPickup` lo instanciaba fuera del pool, así que `ResetPool` no lo veía. Ahora sale de `PoolingManager.GetPooledItem(prefab)` y vuelve con `SetActive(false)`; su columna se cierra en `OnDisable` | oct 2026 (pendiente de probar en editor) |
 | El rango de `Block Damage` de la súper patada estaba tapado (con 3 de vida, de 3 en adelante daba igual) | Decisión de diseño (oct 2026): **la súper patada rompe de un golpe el sub-bloque tocado, no la pieza entera**. Ya no es un valor tuneable: `SuperKickState.BlockDamage` es una constante que mata el sub-bloque sea cual sea su vida, así que sigue valiendo si un día se sube la vida de los bloques | oct 2026 (pendiente de probar en editor) |
 | Los pollos no morían, se teletransportaban a una "zona de muertos" con `isOnGame` en `true` (contaban como el rival más alto; el teleporte a veces "hacía desaparecer" al pollo) | `PlayerController.SetAlive(false)` apaga al pollo **donde murió**: `Rigidbody2D.simulated = false` (fuera de toda consulta), sin tick, sin renderers, sin patada, sin cacarear (diseño, oct 2026), `isOnGame = false`. El GameObject y el `PlayerInput` siguen activos, así el mando no se desempareja. `GameManager.ResetPlayer` lo revive en su punto de inicio. `deathPos`/`DeathSpot` ya no existen; el teleporte descarta a cualquier pollo con `IsAlive == false`. Con Fusion 2 el objeto sobrevive a la muerte e `IsAlive` pasa a ser un flag replicado | oct 2026 (pendiente de probar en editor) |
+| Error rojo en consola cada vez que moría un pollo | `ChickenSkin.SpawnDeathCopy` usaba `DestroyImmediate` sobre el `PlayerAnimController` de la copia, y los pollos mueren dentro de un callback de física, donde Unity lo rechaza: el componente se quedaba y los eventos de sus clips podían llegar al jugador real. Ahora se silencia (`MuteEvents`) y se quita con `Destroy` | dic 2026 (pendiente de probar en editor) |
 | "Finales de línea mezclados" | Ya había `.gitattributes` con `* text=auto` desde el commit inicial y el índice está entero en LF: git no se ensucia. Lo mezclado era solo la copia local (3 scripts con CRLF y LF en el mismo archivo, ya normalizados) | oct 2026 |

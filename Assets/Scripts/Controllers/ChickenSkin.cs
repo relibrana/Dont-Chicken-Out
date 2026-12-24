@@ -182,8 +182,13 @@ public sealed class ChickenSkin : MonoBehaviour
         copy.transform.localScale = transform.lossyScale;
 
         // The clips' events (kick collider, steps) must not reach the real player.
+        // Not DestroyImmediate: chickens die inside a physics callback, where Unity
+        // refuses it and the component stayed (error on every death, dic 2026).
         foreach (PlayerAnimController anim in copy.GetComponentsInChildren<PlayerAnimController>(true))
-            DestroyImmediate(anim);
+        {
+            anim.MuteEvents();
+            Destroy(anim);
+        }
         foreach (Animator animator in copy.GetComponentsInChildren<Animator>(true))
             if (!animator.TryGetComponent(out LobbyAnimEventSink _))
                 animator.gameObject.AddComponent<LobbyAnimEventSink>();

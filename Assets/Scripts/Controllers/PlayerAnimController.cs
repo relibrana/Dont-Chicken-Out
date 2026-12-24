@@ -146,6 +146,15 @@ public sealed class PlayerAnimController : MonoBehaviour
 
     // ── Animation event receivers (called by Animation clips) ─────────────────
 
+    private bool _muted;
+
+    /// <summary>
+    /// From now on the clips' events do nothing here. For the copy left behind
+    /// when a chicken dies: its events still point at the real player, and a
+    /// component removed with Destroy keeps receiving them until the frame ends.
+    /// </summary>
+    public void MuteEvents() => _muted = true;
+
     /// <summary>
     /// Called by Animation clips via an Animation Event.
     /// Routes to the corresponding UnityEvent in the animationEvents list.
@@ -153,6 +162,8 @@ public sealed class PlayerAnimController : MonoBehaviour
     /// </summary>
     public void PlayAnimEvent(int id)
     {
+        if (_muted) return;
+
         if (id < 0 || id >= animationEvents.Count)
         {
             Debug.LogWarning($"[PlayerAnimController] Animation event id {id} is out of range.");
@@ -165,9 +176,13 @@ public sealed class PlayerAnimController : MonoBehaviour
     /// <summary>
     /// Called by Animation clips via an Animation Event to play a sound by id.
     /// </summary>
-    public void PlaySFX(string sfxName) =>
-        AudioManager.Instance.PlaySound(sfxName);
-    
-    public void PlayBGM(string bgmName) =>
-        AudioManager.Instance.PlayMusic(bgmName);
+    public void PlaySFX(string sfxName)
+    {
+        if (!_muted) AudioManager.Instance.PlaySound(sfxName);
+    }
+
+    public void PlayBGM(string bgmName)
+    {
+        if (!_muted) AudioManager.Instance.PlayMusic(bgmName);
+    }
 }
