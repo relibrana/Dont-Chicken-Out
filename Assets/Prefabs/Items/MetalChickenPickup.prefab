@@ -44,10 +44,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f1eaa88fd9950384e9d277e05bf3f160, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  duration: 6
+  duration: 10
   jumpMultiplier: 1
   gravityMultiplier: 1
   fallGravityMultiplier: 1.8
-  kickMultiplier: 3
+  kickMultiplier: 1.62
   disableGlide: 0
   metalTint: {r: 0.62, g: 0.66, b: 0.72, a: 1}

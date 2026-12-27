@@ -27,6 +27,9 @@ public sealed class PlayerInputHandler : MonoBehaviour
     /// <summary>Fired when the player presses Kick.</summary>
     public event Action OnKickPressed;
 
+    /// <summary>Fired when the player lets go of Kick (the super kick is charged by holding it).</summary>
+    public event Action OnKickReleased;
+
     /// <summary>Fired when the player presses PlaceBlock.</summary>
     public event Action OnPlaceBlockPressed;
 
@@ -179,11 +182,19 @@ public sealed class PlayerInputHandler : MonoBehaviour
         OnPlaceBlockPressed?.Invoke();
     }
 
-    public void CpuPressKick()
+    /// <summary>A tap: pressed and let go. With <paramref name="hold"/>, held down until <see cref="CpuReleaseKick"/> (the super kick charges that way).</summary>
+    public void CpuPressKick(bool hold = false)
     {
         if (!IsCpuDriven) return;
         _kickPressed = true;
         OnKickPressed?.Invoke();
+        if (!hold) OnKickReleased?.Invoke();
+    }
+
+    public void CpuReleaseKick()
+    {
+        if (!IsCpuDriven) return;
+        OnKickReleased?.Invoke();
     }
 
     public void CpuPressUseItem()
@@ -214,6 +225,7 @@ public sealed class PlayerInputHandler : MonoBehaviour
         _jumpAction.canceled        += OnJumpCanceled;
         _placeBlockAction.started   += OnPlaceBlockStarted;
         _kickAction.started         += OnKickStarted;
+        _kickAction.canceled        += OnKickCanceled;
         if (_useItemAction != null)
             _useItemAction.started  += OnUseItemStarted;
         _cluckAction.started        += OnCluckStarted;
@@ -238,6 +250,7 @@ public sealed class PlayerInputHandler : MonoBehaviour
         }
         if (_placeBlockAction != null) _placeBlockAction.started -= OnPlaceBlockStarted;
         if (_kickAction != null)       _kickAction.started       -= OnKickStarted;
+        if (_kickAction != null)       _kickAction.canceled      -= OnKickCanceled;
         if (_useItemAction != null)    _useItemAction.started    -= OnUseItemStarted;
         if (_cluckAction != null)      _cluckAction.started      -= OnCluckStarted;
         if (_pauseAction != null)      _pauseAction.started      -= OnPauseStarted;
@@ -331,6 +344,8 @@ public sealed class PlayerInputHandler : MonoBehaviour
         _kickPressed = true;
         OnKickPressed?.Invoke();
     }
+
+    private void OnKickCanceled(InputAction.CallbackContext ctx) => OnKickReleased?.Invoke();
 
     private void OnUseItemStarted(InputAction.CallbackContext ctx) =>
         OnUseItemPressed?.Invoke();

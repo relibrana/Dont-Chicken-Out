@@ -12,16 +12,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 594e724782a94e447bb9bdf9f9bf3a91, type: 3}
   m_Name: MateoSet1
   m_EditorClassIdentifier: 
-  maxSpeed: 8.5
-  accelerationTime: 0.25
-  decelerationTime: 0.1
+  maxSpeed: 9.5
+  accelerationTime: 0.1
+  decelerationTime: 0.035
+  airAccelerationTime: 0.08
   maxJumpSpeed: 16
-  peakHeight: 3
+  peakHeight: 3.5
   timeToPeak: 0.5
   fallMultiplier: 2.75
   lowJumpMultiplier: 3
   glideResistance: 2.6
+  glideFallSpeed: 2.8
   coyoteTime: 0.25
   jumpBufferTime: 0.15
-  kickForce: {x: 20, y: 17.5}
-  blockPlacementCD: 0.55
+  kickForce: {x: 20, y: 14}
+  blockPlacementCD: 0

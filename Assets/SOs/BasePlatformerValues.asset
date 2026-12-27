@@ -14,7 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   maxSpeed: 10
   accelerationTime: 0.1
-  decelerationTime: 0.1
+  decelerationTime: 0.035
+  airAccelerationTime: 0.15
   peakHeight: 4
   timeToPeak: 0.4
   fallMultiplier: 2.5

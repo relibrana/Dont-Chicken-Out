@@ -55,10 +55,10 @@ un punto disputado, y es la parte del diseño que el código respeta literalment
 |---|---|---|---|
 | Cámara | +6 | — | `GameManager.TickCameraAutoMove` |
 | Vel. lateral | +5 | — | `PlayerMovement.HandleHorizontalMovement` |
-| Caída de bloque | +9 | — | `PoolingManager.SetBlock` (gravityScale) |
+| Caída de bloque | +9 | — | `BlockScript` (aceleración y tope de caída, dic 2026) |
 | Push | +7 | — | **No se consume.** Ver §5.2 |
 | Generación de bloque | −6 | 50% | `PlayerBlockHandler.GenerationDelay` |
-| Cadencia de colocación | −6 | 50% | `PlayerBlockHandler.PlacementCooldown` |
+| Cadencia de colocación | −6 | 50% | `PlayerBlockHandler.PlacementCooldown`. **Sin efecto desde dic 2026:** `blockPlacementCD` = 0, el GDD ya no pide espera |
 | Pausa de cámara | −8 | 40% | `GameManager.TickCameraAutoMove` (recuperación) |
 
 Todas se consumen igual: `valor base * escalar`. Fase 1 = 100%. Incrementos aditivos, mitad de tasa
@@ -206,6 +206,8 @@ cambiar el ritmo actual**, los 0.3 s se reparten entre las dos variables del doc
 mitades son reales y escalan.
 
 ### 5.7 Caída de bloque — a corroborar en test
+> **Dic 2026:** las piezas ya no usan la gravedad de la física: aceleran a 8 hasta un tope de 12 (`BlockScript`), y esta variable multiplica las dos. Lo de abajo describe lo anterior.
+
 Escalada sobre la gravedad del bloque, aplicada al salir del pool. Los bloques ya colocados
 conservan la suya: cambiarla bajo una torre asentada daría un tirón a todo el nivel.
 Recordatorio: la gravedad también cambia cómo se asienta y rebota la torre, no solo la velocidad de

@@ -256,6 +256,7 @@ public sealed partial class CpuBrain : MonoBehaviour
         DodgeInAir(senses);
         DodgePow(senses);
         TickItem(senses);
+        ChargeSuperKick(senses);
         Output();
     }
 
@@ -321,7 +322,8 @@ public sealed partial class CpuBrain : MonoBehaviour
         _input.CpuSetHeld(_move, _jumpHeld);
         if (_pressJump)  _input.CpuPressJump();
         if (_pressPlace) _input.CpuPressPlaceBlock();
-        if (_pressKick)  _input.CpuPressKick();
+        // Charging a super kick, the button is already down: letting go is the kick.
+        if (_pressKick) { if (_holdsKick) LetGo(); else _input.CpuPressKick(); }
     }
 
     // ── Senses ───────────────────────────────────────────────────────────────
@@ -499,8 +501,9 @@ public sealed partial class CpuBrain : MonoBehaviour
     private struct Model
     {
         public float JumpSpeed, Gravity, FallGravity;
-        public float RunSpeed, AccelTime, DecelTime;
+        public float RunSpeed, AccelTime, AirAccelTime, DecelTime;
         public float MaxRise;
+        public float EdgeHang;   // running off an edge it stays up this long (coyote time)
     }
 
     private Model _model;
@@ -518,8 +521,10 @@ public sealed partial class CpuBrain : MonoBehaviour
             JumpSpeed      = 2f * peak / tPeak * _movement.JumpMultiplier,
             Gravity        = g,
             FallGravity    = g * _movement.FallGravityMultiplier * (v != null ? v.fallMultiplier : 2.5f),
-            RunSpeed       = (v != null ? v.maxSpeed : 8.5f) * ProgressionManager.Get(ProgressionVar.LateralSpeed) * _movement.SpeedMultiplier,
+            RunSpeed       = (v != null ? v.maxSpeed : 8.5f) * ProgressionManager.Get(ProgressionVar.LateralSpeed) * _movement.SpeedMultiplier * _movement.ChargeSpeedMultiplier,
             AccelTime      = v != null ? Mathf.Max(0.01f, v.accelerationTime) : 0.1f,
+            AirAccelTime   = v != null ? Mathf.Max(0.01f, v.airAccelerationTime) : 0.1f,
+            EdgeHang       = v != null ? v.coyoteTime : 0f,
             DecelTime      = v != null ? Mathf.Max(0.01f, v.decelerationTime) : 0.2f,
             MaxRise        = peak * _movement.JumpMultiplier * _movement.JumpMultiplier / Mathf.Max(0.1f, _movement.GravityMultiplier),
         };
@@ -1181,6 +1186,8 @@ public sealed partial class CpuBrain : MonoBehaviour
         float half = ChickenHeight * 0.5f;
         Vector2 c  = new Vector2(feet.x, feet.y + half + 0.01f);
         float vy   = drop ? 0f : _model.JumpSpeed;
+        float hang = drop ? _model.EdgeHang : 0f;
+        _simBraking = false;
 
         while (time < SimMaxSeconds)
         {
@@ -1189,11 +1196,18 @@ public sealed partial class CpuBrain : MonoBehaviour
 
             // Sideways: same steering as the motor; a wall stops it, it keeps rising along it.
             float want = AirSteer(tx - c.x, vx) * _model.RunSpeed;
-            vx = StepSpeed(vx, want, ref smoothing, dt);
+            vx = StepSpeed(vx, want, ref smoothing, dt, inAir: !drop || hang < _model.EdgeHang);
             float nx = c.x + vx * dt;
             if (!_simTire && HitsTire(new Vector2(nx, c.y))) _simTire = true;
             if (BoxFree(new Vector2(nx, c.y), extra)) c.x = nx;
             else vx = smoothing = 0f;
+
+            // Running off an edge it stays up, level with it, as long as it could still jump.
+            if (hang > 0f)
+            {
+                if (BoxFree(new Vector2(c.x, c.y - 0.08f), extra)) hang = Mathf.Abs(vx) > 1f || hang < _model.EdgeHang ? hang - dt : 0f;
+                if (hang > 0f) { vy = 0f; continue; }
+            }
 
             // Up and down: full jump held to the top, then the heavier fall.
             // The step covers two real ticks; the height is what those two would add.
@@ -1259,9 +1273,15 @@ public sealed partial class CpuBrain : MonoBehaviour
         return Mathf.Sign(dx);
     }
 
-    /// <summary>One step of the chicken's sideways speed, as PlayerMovement does it.</summary>
-    private float StepSpeed(float vx, float want, ref float smoothing, float dt) =>
-        Mathf.SmoothDamp(vx, want, ref smoothing, Mathf.Abs(want) > 0.01f ? _model.AccelTime : _model.DecelTime, Mathf.Infinity, dt);
+    private bool _simBraking;
+
+    /// <summary>One step of the chicken's sideways speed, as PlayerMovement does it: letting go, turning round or slowing down uses the brake.</summary>
+    private float StepSpeed(float vx, float want, ref float smoothing, float dt, bool inAir = false)
+    {
+        bool braking = Mathf.Abs(want) < 0.01f || (Mathf.Sign(want) != Mathf.Sign(vx) && Mathf.Abs(vx) > 0.01f) || Mathf.Abs(want) < Mathf.Abs(vx);
+        if (braking != _simBraking) { smoothing = 0f; _simBraking = braking; }
+        return Mathf.SmoothDamp(vx, want, ref smoothing, braking ? _model.DecelTime : inAir ? _model.AirAccelTime : _model.AccelTime, Mathf.Infinity, dt);
+    }
 
     /// <summary>Speed after running that far from the speed it has now.</summary>
     private float SpeedAfter(float run, float dir)

@@ -106,6 +106,7 @@ public sealed class PlayerController : MonoBehaviour, IKickable
 
     /// <summary>While true, incoming kicks and impulses are ignored (pollo metálico).</summary>
     public bool ImpulseImmune { get; set; }
+    public const float MetalKickTaken = 0.15f; // share of a kick a metal chicken still takes
 
     /// <summary>Movement tuning this chicken runs on (read-only use: the CPU plans its jumps with it).</summary>
     public PlatformerValuesSO Values => valuesSO;
@@ -253,6 +254,7 @@ public sealed class PlayerController : MonoBehaviour, IKickable
     private void SubscribeToInputEvents()
     {
         _inputHandler.OnKickPressed       += HandleKick;
+        _inputHandler.OnKickReleased      += HandleKickReleased;
         _inputHandler.OnMovePressed       += HandleMovePress;
         _inputHandler.OnPlaceBlockPressed += HandlePlaceBlock;
         _inputHandler.OnUseItemPressed    += HandleUseItem;
@@ -267,6 +269,7 @@ public sealed class PlayerController : MonoBehaviour, IKickable
         if (_inputHandler == null) return;
 
         _inputHandler.OnKickPressed       -= HandleKick;
+        _inputHandler.OnKickReleased      -= HandleKickReleased;
         _inputHandler.OnMovePressed       -= HandleMovePress;
         _inputHandler.OnPlaceBlockPressed -= HandlePlaceBlock;
         _inputHandler.OnUseItemPressed    -= HandleUseItem;
@@ -304,14 +307,36 @@ public sealed class PlayerController : MonoBehaviour, IKickable
 
         if (IsMovementLocked) return;
 
+        // With the super kick, pressing starts the charge; the kick comes out on release.
+        if (TryGetComponent(out SuperKickState charging) && charging.IsActive)
+        {
+            charging.StartCharge();
+            return;
+        }
+
         // GDD (patear): a minimum time between two kicks of the same chicken.
         if (Time.time < _nextKickTime) return;
+        DoKick(false);
+    }
+
+    // Letting go of the charge. Half a bar: knocks out and breaks pieces; full (red): kills; less: a normal kick.
+    private void HandleKickReleased()
+    {
+        if (!TryGetComponent(out SuperKickState charging) || !charging.Charging) return;
+        int level = charging.ReleaseCharge();
+        if (IsOnPause() || !IsAlive || IsMovementLocked) return;
+        // Quick taps still wait for the time between kicks, as without the item.
+        if (Time.time < _nextKickTime) return;
+        DoKick(level > 0);
+    }
+
+    private void DoKick(bool superKick)
+    {
         _nextKickTime = Time.time + valuesSO.kickCooldown;
         LastKickTime  = Time.time;
 
         animController.PlayKick();
 
-        bool superKick = TryGetComponent(out SuperKickState superKickState) && superKickState.IsActive;
         SimEvents.Raise(superKick ? SimEvent.PlayerSuperKicked : SimEvent.PlayerKicked, transform.position, this);
 
         FeatherVFXController.Instance?.EmitKickDealt(
@@ -437,7 +462,8 @@ public sealed class PlayerController : MonoBehaviour, IKickable
 
     public void ReceiveKick(Vector2 kickImpulse)
     {
-        if (ImpulseImmune) return;
+        // A metal chicken does not ignore the kick: it takes a little of it, so the hit is felt.
+        if (ImpulseImmune) kickImpulse *= MetalKickTaken;
 
         _movement.AddImpulse(kickImpulse);
 

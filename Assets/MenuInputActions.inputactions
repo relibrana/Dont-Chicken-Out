@@ -191,6 +191,17 @@
                 },
                 {
                     "name": "",
+                    "id": "7c1e5b2a-4d3f-4a8e-9b61-2f0d8c3e5a17",
+                    "path": "<Keyboard>/e",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Submit",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
                     "id": "fcb2d88b-b6ae-4eb5-9a38-e8a13a706485",
                     "path": "<Keyboard>/rightShift",
                     "interactions": "",

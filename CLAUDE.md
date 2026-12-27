@@ -4,7 +4,7 @@ Party game 2D (Unity 6, Built-in RP) para 2–4 jugadores: pollos trepan bloques
 
 ## Reglas para ahorrar tokens (importante)
 
-- **NUNCA leer el PDF del GDD** (`E:\GameDev\Raymi Games\GDD - Don't Chicken Out.docx.pdf`, 7 MB). Su contenido está condensado en `Docs/gdd.md`.
+- **NUNCA leer el PDF del GDD** (`E:\GameDev\Raymi Games\GDD - Don't Chicken Out.docx.pdf`, 7 MB). Está superado por el GDD en texto de `E:\GameDev\Raymi Games\DCO-game-design-document`: leer ahí solo la ficha que haga falta (`C. sistemas/`, `D. meta/CHANGELOG.md`). Es de Mateo y Liliana: no editarlo.
 - **NUNCA explorar** `Library/`, `Temp/`, `Logs/`, `obj/`, `UserSettings/`, ni los `.csproj`/`.slnx` — es todo generado.
 - Los `.meta` de Unity no aportan contexto; ignorarlos salvo que el problema sea de GUIDs/referencias.
 - Las escenas (`.unity`) y prefabs son YAML enorme: buscar con Grep dirigido, no leerlos enteros.
@@ -14,7 +14,8 @@ Party game 2D (Unity 6, Built-in RP) para 2–4 jugadores: pollos trepan bloques
 
 | Doc | Qué contiene |
 |---|---|
-| `Docs/gdd.md` | GDD condensado: concepto, loop, mecánicas (movimiento, bloques, kick, block life) |
+| `Docs/gdd.md` | GDD condensado de jun 2026 (viejo): concepto, loop, mecánicas. Lo vigente está en el repositorio del GDD |
+| `Docs/integracion-mateo.md` | Rama de diseño de Mateo integrada el 24 dic 2026: qué entró, cómo se resolvió, qué falta probar y qué no coincide con el GDD |
 | `Docs/backlog.md` | Matriz de prioridades (pizarra), desglose del cuadrante 1 ordenado, tareas de la semana, responsables |
 | `Docs/overview.md` | Visión, scope por milestone, stack, métricas de éxito |
 | `Docs/sprintplan.md` | Plan sprint a sprint (VS→Launch) + estado de sistemas en código |

@@ -1,5 +1,7 @@
 # GDD condensado — Don't Chicken Out!
 
+> **Desactualizado (24 dic 2026).** El GDD vigente es un repositorio aparte, en texto: `E:\GameDev\Raymi Games\DCO-game-design-document` (lo que cambia el juego está en `C. sistemas/`; los cambios por versión, en `D. meta/CHANGELOG.md`). Si este resumen y ese repositorio difieren, vale el repositorio. Solo lectura: lo editan Mateo y Liliana.
+
 **Fuente:** `GDD - Don't Chicken Out.docx.pdf` v4.4.0 (14/06/2026) · Este resumen reemplaza la lectura del PDF en sesiones de trabajo. Solo consultar el PDF original para imágenes (control scheme, block catalogue, blueprint) o si esta versión quedó desactualizada.
 **Editores autorizados del GDD:** Mateo Cayo y Liliana Bravo (design leads); otros requieren aprobación.
 

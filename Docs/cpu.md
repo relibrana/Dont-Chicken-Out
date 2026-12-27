@@ -52,13 +52,12 @@ Todo se multiplica por la `aggression` del nivel. Según cómo vaya:
 
 - **Patada:** va hasta él por su suelo, o de un salto si está en otra plataforma; vale más si detrás del rival no hay suelo. Persigue un poco, nunca se tira de su plataforma, y ve al rival con su tiempo de reacción: un nivel bajo patea donde *estaba*. No van varias CPUs a la vez a por el mismo pollo si tienen algo mejor que hacer.
 - **De paso:** si un rival o un huevo le queda justo delante mientras hace otra cosa, puede patearlo sin cambiar de plan.
-- No patea al pollo metálico (no se mueve) ni al que está pegado en moco (lo soltaría).
-- **Súper patada activa:** atacar pasa por delante de casi todo.
+- No patea al pollo metálico (apenas se mueve) ni al que está pegado en moco (lo soltaría).
+- **Súper patada activa:** atacar pasa por delante de casi todo. Mantiene la patada para cargar mientras se acerca o trepa y suelta al tener al rival delante, con media barra (aturde) o llena (mata); a más nivel, más a menudo espera a la llena. Mientras carga no da patadas de paso; si tiene que huir, suelta lo que lleve desde media barra.
 - **Papa caliente en la mano** (mira el reloj, que todos ven en el pulso):
   - **Con tiempo:** sigue trepando con la velocidad extra, sin alejarse mucho de los demás, y solo la pasa si tiene a alguien a mano (5 u).
   - **Con poco tiempo:** lo suelta todo y persigue hasta el final (`CpuBrain.Hunt.cs`, en F3 "Pasar la papa"). Empieza cuando quedan 4 s (nivel 5), 5,8 s (nivel 3) o casi desde el principio (nivel 1), y un poco antes si todos están lejos (`PassSecondsLow`/`PassSecondsTop`).
   - **Si solo queda un rival y se la devuelve de una patada,** va a por él al momento, tenga el tiempo que tenga: no hay nadie más a quien pasársela. Con más jugadores no: medido, no compensa.
-  - No patea en el medio segundo en que una papa recién recibida no se puede pasar: solo mandaría lejos al rival.
   - Si cae sobre la cabeza del rival se baja a un lado y patea al caer.
   - **Guardarla a propósito hasta el final no conviene:** medido contra pasarla cuanto antes, gana el 42 % y muere más por papa.
 
@@ -95,8 +94,8 @@ A los 6 s de tenerlo acepta un uso peor con tal de liberar el hueco. Con `itemSk
 
 En cada decisión, con los pies en el suelo, compara todas sus formas de subir con una sola puntuación: **altura ganada − coste × segundos que tarda** (coste 0,8/s trepando, 1,4/s huyendo) − penalización por gente:
 
-- **Saltar a un saliente.** Salientes = columnas seguidas a la misma altura donde cabe el pollo, entre 0,6 u y su altura de salto (3 u). Apunta un poco dentro del extremo más cercano. Antes de elegirlo **simula el salto** con los valores reales del pollo (`PlatformerValuesSO`, progresión, ítems): carrerilla por su suelo sin huecos ni escalones, arco completo, se desliza por las paredes que roza, choca con techos. Solo se queda con saltos que aterrizan en el objetivo. Prueba varios puntos de despegue (1,2 / 1,8 / 0,6 / 2,5 / 3,2 u antes del objetivo y, para huecos anchos, el final de su suelo). Acelera y frena con la misma fórmula que `PlayerMovement`, y cuenta dónde se detiene, no solo dónde toca.
-- **Apurar el borde.** Un escalón de 3 bloques (2,96 u) queda un pelo por encima de su salto (2,88 u). Como hace un jugador, llega pegado al canto, los pies lo tocan y salta otra vez desde ahí (penalización 0,4).
+- **Saltar a un saliente.** Salientes = columnas seguidas a la misma altura donde cabe el pollo, entre 0,6 u y su altura de salto (3,5 u). Apunta un poco dentro del extremo más cercano. Antes de elegirlo **simula el salto** con los valores reales del pollo (`PlatformerValuesSO`, progresión, ítems): carrerilla por su suelo sin huecos ni escalones, arco completo, se desliza por las paredes que roza, choca con techos. Solo se queda con saltos que aterrizan en el objetivo. Prueba varios puntos de despegue (1,2 / 1,8 / 0,6 / 2,5 / 3,2 u antes del objetivo y, para huecos anchos, el final de su suelo). Acelera y frena con la misma fórmula que `PlayerMovement`, y cuenta dónde se detiene, no solo dónde toca.
+- **Apurar el borde.** Para un escalón un pelo por encima de su salto (desde dic 2026 salta 3,36 u y uno de 3 bloques ya le entra). Como hace un jugador, llega pegado al canto, los pies lo tocan y salta otra vez desde ahí (penalización 0,4).
 - **Colocar su pieza y subirse.** Predice dónde caerá la pieza (la vista previa, reflejada si mira al otro lado, cae recta hasta apoyarse) y qué escalón deja, y simula subirse. Lo prueba quieto y desde varios sitios de su suelo (±0,5, 1, 1,5 y 2,5 u), mirando a cada lado: en lo alto de una torre estrecha solo colocando desde el borde correcto la pieza cae encima y no al vacío. Bonus +0,4: usar una pieza es casi gratis, la siguiente llega en unos 0,7 s. Llega a su sitio ya mirando al lado correcto (girarse con un toque en el canto la tiraba) y justo antes de colocar comprueba que desde donde se ha parado sigue siendo un escalón. Tras colocar espera a que la pieza se pose y vuelve a mirar con la geometría real; si la ve caer por debajo de donde tenía que quedar el escalón, no espera más.
 
 #### Si no hay forma de subir: abrirse paso (rehecho tras la prueba del 21 dic)
@@ -131,6 +130,8 @@ Cada nivel mueve todas las perillas a la vez. Tabla en `CpuLevels.Defaults`; par
 
 Además: lo que tarda en seguir con lo que él mismo provocó (`reflexFactor`, fracción de la reacción), retraso al saltar y saltos cortos por error.
 
+**Sin volver a medir con la rama de Mateo (24 dic).** Primer dato con ella: 4 CPUs de niveles 2 a 5, 24 rondas en Unity; ganan 9 el 5, 8 el 4, 3 el 3 y 1 el 2 (3 sin ganador). Lo de abajo es de antes.
+
 Los valores de la tabla son del 23 dic. Los porcentajes del banco se volvieron a medir el 24 dic, con la persecución nueva:
 
 - **Banco de simulación aparte** (física simplificada, no el juego), 80 rondas por pareja. Con huevos cada 6 s, que es el ritmo de `Main_Level`, el nivel superior gana al inmediato inferior: 2 contra 1, 70 %; 3 contra 2, 54 %; 4 contra 3, 61 %; 5 contra 4, 58 %. A dos niveles de distancia: 3 contra 1, 64 %; 5 contra 3, 71 %. Con pocos huevos (cada 22 s): 76, 53, 55 y 68 %. **El 2 y el 3 son casi iguales**: con 80 rondas, un 54 % no se distingue de un empate.
@@ -152,7 +153,7 @@ En el editor, con Gizmos: una línea de los pies al despegue y del despegue al o
 - No patea de vuelta una bomba ni aprovecha las llantas para rebotar.
 - **Por debajo de 50 FPS juega peor.** Medido: con menos cuadros que ticks las CPUs casi no suben. Probable causa: la vista previa de la pieza se actualiza una vez por cuadro (`PlayerBlockHandler.Update`). Sin arreglar.
 - Junto a una llanta a veces se queda sin opciones y da saltos "a la desesperada".
-- La rama de Mateo cambia el salto, la súper patada y el metálico: ver `Docs/integracion-mateo.md` §6.
+- No esquiva a un rival que tiene la barra de la súper patada llena.
 - **Trepando** planifica un salto cada vez: no encadena rutas largas (solo busca ruta para pasar la papa). Baja o cruza a otra plataforma solo cuando se atasca.
 - Solo planea para salvarse si la tiran, no para llegar más lejos en un salto normal.
 - Los niveles 1–3 todavía pasan ratos sin ganar altura con mucha gente encima (caídas y empujones).

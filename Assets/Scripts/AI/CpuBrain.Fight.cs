@@ -18,7 +18,6 @@ public sealed partial class CpuBrain
     private const float EggFromBelow   = 0.5f;   // the kick breaks it with the feet this far below its floor
     private const float HotWorth       = 9f;     // pass the potato on or die
     private const float HotCalm        = 4f;     // …with time left: only if there is someone at hand
-    private const float PassImmunity   = 0.4f;   // just received it cannot be passed for 0.5 s (HotPotatoState): a kick before only sends the rival away
     private const float PassSecondsLow = 8.5f;   // fuse left when it starts looking for someone to pass it to: with no item skill, from the start…
     private const float PassSecondsTop = 4f;     // …with all of it, near the end: until then it climbs with the potato's speed
 
@@ -28,6 +27,8 @@ public sealed partial class CpuBrain
     private float _nextDangerLook, _nextFlee;
 
     private bool  _hot, _superKick;      // it carries the hot potato / a super kick is running
+    private SuperKickState _super;
+    private bool  _holdsKick, _wantsFull; // it is charging it / until it is full, not just half
     private bool  _passNow;              // …and it is time to hand it over
     private bool  _handed, _someoneHot;  // …someone passed it on to it / someone else had it when it last looked
     private float _passableAt;           // it cannot be handed over until then
@@ -41,7 +42,7 @@ public sealed partial class CpuBrain
     private void ForgetFight()
     {
         _noticed.Clear();
-        _inDanger = _hot = _handed = _someoneHot = _passNow = _superKick = _powSeen = _powMine = false;
+        _inDanger = _hot = _handed = _someoneHot = _passNow = _superKick = _powSeen = _powMine = _holdsKick = false;
         _nextFlee = _nextDangerLook = _nextAttackAt = _nextPassingLook = _nextRivalLook = 0f;
         ForgetItem();
     }
@@ -62,9 +63,9 @@ public sealed partial class CpuBrain
         _hot       = TryGetComponent(out HotPotatoState potato) && potato.IsActive;
         _fuse      = _hot ? potato.FuseRemaining : 0f;
         _handed    = _hot && (had ? _handed : _someoneHot);
-        if (_hot && !had) _passableAt = Now + PassImmunity;
+        if (_hot && !had) _passableAt = Now + HotPotatoState.TransferImmunitySeconds + Settings.reactionTime;
         _someoneHot = SomeoneElseHot();
-        _superKick = TryGetComponent(out SuperKickState super) && super.IsActive;
+        _superKick = TryGetComponent(out _super) && _super.IsActive;
         WatchFuse(s);
 
         CpuItems.Refresh();
@@ -81,6 +82,8 @@ public sealed partial class CpuBrain
         foreach (CpuItems.Danger d in CpuItems.Dangers)
         {
             if (_noticed.ContainsKey(d.Source)) continue;
+            // Its own potato is not something to run from: that one it has to hand over.
+            if (d.Owner == _controller && d.Source is HotPotatoState) { _noticed[d.Source] = float.PositiveInfinity; continue; }
             bool sees = d.Owner == _controller || Random.value < Settings.caution;
             _noticed[d.Source] = sees ? Now + Settings.reactionTime * Random.Range(1f, 1.8f) : float.PositiveInfinity;
         }
@@ -264,10 +267,51 @@ public sealed partial class CpuBrain
 
     private bool Fighting(PlayerController other) => other != _controller && other.isOnGame && other.IsAlive && !other.InTransit;
 
-    /// <summary>Worth kicking: the metal chicken does not move, and kicking one stuck in moco sets it free.</summary>
+    /// <summary>Worth kicking: the metal chicken hardly moves, and kicking one stuck in moco helps it out.</summary>
     private bool Kickable(PlayerController other) =>
-        Fighting(other) && (_hot || _superKick || !other.ImpulseImmune)
+        Fighting(other) && (_hot || !other.ImpulseImmune)
         && !(other.TryGetComponent(out MocoStuckState stuck) && stuck.IsActive);
+
+    // ── Super kick ───────────────────────────────────────────────────────────
+
+    private const float HalfBar = 0.5f;
+
+    private float Bar => _superKick && _super != null ? _super.ChargeT : 0f;
+
+    /// <summary>The bar is where it wants it. With the state about to end, half of it will do.</summary>
+    private bool BarReady => Bar >= (_wantsFull && _super.TimeLeft > 1f ? 1f : HalfBar);
+
+    /// <summary>
+    /// The super kick is charged by holding the button: it holds it while it
+    /// goes about its business and lets go with a rival in front. The better it
+    /// is with items, the more often it waits for the full bar, the one that
+    /// kills. From half a bar it runs slower, so escaping the bottom comes first.
+    /// </summary>
+    private void ChargeSuperKick(in CpuSenses s)
+    {
+        if (!_superKick) { _holdsKick = false; return; }
+
+        if (_holdsKick && _super.Charging)
+        {
+            if (s.Urgent && Bar >= HalfBar && !_pressKick) LetGo();
+            return;
+        }
+
+        _holdsKick = false;
+        // Not with too little time left to get to half, nor with something more pressing at hand.
+        if (_pressKick || _hot || s.Urgent || _inDanger || _super.TimeLeft < SuperKickState.ChargeSeconds * HalfBar + 0.3f) return;
+        if (Now < _nextStrike) return;
+        _holdsKick = true;
+        _wantsFull = Random.value < 0.15f + 0.8f * Settings.itemSkill;
+        _input.CpuPressKick(hold: true);
+    }
+
+    private void LetGo()
+    {
+        _holdsKick  = false;
+        _nextStrike = Now + 0.4f;
+        _input.CpuReleaseKick();
+    }
 
     private float NearestRival(Vector2 from)
     {
@@ -285,11 +329,14 @@ public sealed partial class CpuBrain
     {
         if (Hunting) { AddHuntOptions(s); return; }
         if (s.Urgent || _inDanger) return;
-        if (!_hot && !_superKick && Now < _nextAttackAt) return;
+        // With the bar still low, a kick now would waste it: it goes on with its own until it is worth something.
+        bool loaded = Bar >= (_wantsFull ? 0.75f : 0.4f);
+        if (_superKick && !loaded && !_hot) return;
+        if (!_hot && !loaded && Now < _nextAttackAt) return;
 
         float headroom = ChickenHeight + 0.05f;
         float timeCost = TimeCost(false);
-        float range    = _hot ? 5f : _superKick ? 7f : 3f + 3f * Settings.aggression;
+        float range    = _hot ? 5f : loaded ? 7f : 3f + 3f * Settings.aggression;
 
         foreach (PlayerController rival in PlayerController.Active)
         {
@@ -302,7 +349,7 @@ public sealed partial class CpuBrain
             float dir   = d.x >= 0f ? 1f : -1f;
             float worth;
             if (_hot) worth = HotCalm;
-            else if (_superKick) worth = 4f + 2f * Settings.aggression;
+            else if (loaded) worth = 4f + 2f * Settings.aggression;
             else
             {
                 float taste = s.Rank switch { CpuRank.Even => 1.2f, CpuRank.Ahead => 0.9f, _ => 0.5f };
@@ -499,6 +546,7 @@ public sealed partial class CpuBrain
             _motorNote = "patea a un rival";
             if (_controller.FacingSign != dir) { _move = dir; return; }
             if (Now < _nextStrike || (_hot && Now < _passableAt)) return;
+            if (_superKick && !_hot && _holdsKick && !BarReady) { _motorNote = "carga la súper patada"; return; }
             if (_strikes >= 1 + Mathf.RoundToInt(Settings.aggression * 2f) && !_hot && !_superKick) { EndAttack(); return; }
             Strike();
             return;
@@ -629,6 +677,7 @@ public sealed partial class CpuBrain
         foreach (PlayerController rival in PlayerController.Active)
         {
             if (!Kickable(rival) || !InKickReach((Vector2)rival.transform.position - s.Position, facing)) continue;
+            if (_superKick && !_hot && !BarReady) return;   // not yet: the bar is still filling
             if (Random.value > (sure ? 0.9f : Settings.aggression * 0.45f)) return;
             // It would also hit (and shove) the piece it is about to use.
             if (!sure && PieceBeside(s, facing) != null) return;

@@ -36,7 +36,7 @@ public sealed class MenuInputRouter : MonoBehaviour
     // WASD-side → Keyboard1
     private static readonly Key[] Keyboard1Keys =
     {
-        Key.W, Key.A, Key.S, Key.D, Key.F, Key.Space,
+        Key.W, Key.A, Key.S, Key.D, Key.F, Key.E, Key.Space,
     };
 
     // Arrow-side → Keyboard2

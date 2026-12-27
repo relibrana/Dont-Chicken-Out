@@ -114,6 +114,7 @@ public sealed class PowSequence : MonoBehaviour
     /// </summary>
     private void Cancel()
     {
+        _stunShakeRemaining = 0f;
         if (!_running) return;
 
         Finish();
@@ -168,8 +169,25 @@ public sealed class PowSequence : MonoBehaviour
             Blast();
     }
 
+    // Tras el golpe, la cámara sigue temblando (más suave) y se va apagando hasta que termina el aturdimiento.
+    // Es un solo temblor largo: el rig ya lo baja poco a poco (shakeFalloff).
+    private const float StunShakeAmplitude = 0.25f;
+    private float _stunShakeRemaining;
+    private float _stunShakeDelay;
+
     private void FixedUpdate()
     {
+        if (_stunShakeRemaining > 0f)
+        {
+            _stunShakeRemaining -= Time.fixedDeltaTime;
+            _stunShakeDelay     -= Time.fixedDeltaTime;
+            if (_stunShakeDelay <= 0f && _stunShakeRemaining > 0f) // ya terminó el golpe inicial, que es más fuerte
+            {
+                ScreenShake.Punch(_stunShakeRemaining, StunShakeAmplitude);
+                _stunShakeRemaining = 0f;
+            }
+        }
+
         if (!_running) return;
 
         _stepRemaining -= Time.fixedDeltaTime;
@@ -218,6 +236,8 @@ public sealed class PowSequence : MonoBehaviour
         ScreenShake.Punch(_shakeDuration, _shakeAmplitude);
 
         StunGroundedPlayers(_stunSeconds, _stunTint);
+        _stunShakeRemaining = _stunSeconds;
+        _stunShakeDelay     = _shakeDuration + 0.05f;
 
         Action onFinished = _onFinished;
         _onFinished = null;
@@ -242,7 +262,8 @@ public sealed class PowSequence : MonoBehaviour
             if (!player.isOnGame) continue;
 
             // In the air, or standing on another chicken (a rival's head is not ground, GDD).
-            if (!player.IsGrounded || player.IsOnPlayer)
+            // Al pollo metálico no lo aturde nada (diseño, dic 2026).
+            if (!player.IsGrounded || player.IsOnPlayer || ExplosionBlast.IsMetal(player))
             {
                 // Esquivó saltando: sólo un toque de vibración para que note
                 // que la onda pasó por debajo.

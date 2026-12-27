@@ -53,6 +53,9 @@ public sealed class PlayerMovement : MonoBehaviour
     /// <summary>Lateral speed multiplier (papa caliente). 1 = normal.</summary>
     public float SpeedMultiplier { get; set; } = 1f;
 
+    /// <summary>Slows down while charging the super kick. Apart from SpeedMultiplier, so it adds to the potato's. 1 = normal.</summary>
+    public float ChargeSpeedMultiplier { get; set; } = 1f;
+
     /// <summary>Initial jump velocity multiplier (pollo metálico). 1 = normal.</summary>
     public float JumpMultiplier { get; set; } = 1f;
 
@@ -98,6 +101,8 @@ public sealed class PlayerMovement : MonoBehaviour
 
     private Rigidbody2D          _rb;
     private CapsuleCollider2D    _capsule;
+    private BoxCollider2D        _body;
+    private const float BodyCornerRadius = 0.12f;
     private int                  _solidMask;     // groundLayer without chickens (corner correction)
     private float                _descentTime;   // seconds falling this time (glide entry delay)
     private Rigidbody2D          _groundBody;    // what the feet stand on (a pushed piece carries the chicken)
@@ -108,6 +113,33 @@ public sealed class PlayerMovement : MonoBehaviour
 
     private Vector2 _currentVelocity;
     private float   _velocitySmoothing;
+    private int     _smoothMode;       // braking / starting on the ground / starting in the air
+
+    // Being hit is kept apart from walking (Mateo, dic 2026): _knockX dies out on
+    // its own (drag), adds to what the player presses and never stops dead.
+    private float   _knockX;
+    private float   _controlLockTimer; // an instant without lateral control after the hit
+    private bool    _launched;         // the rise of a hit does not use the jump cut
+    private bool    _freshImpulse;     // hit after the last tick: the physics does not know yet
+    private float   _pushCap, _pushCapUntil = -1f;
+    private const float KnockDragAir = 3.5f, KnockDragGround = 12f, KnockControlLock = 0.1f, MaxLaunchSpeed = 20f;
+
+    /// <summary>Pushing another chicken it goes no faster than this (as slow as pushing a piece). Renewed every tick.</summary>
+    public void CapPushSpeed(float cap)
+    {
+        _pushCap      = cap;
+        _pushCapUntil = Time.fixedTime + Time.fixedDeltaTime * 1.5f;
+    }
+
+    // The push of a hit ends against whatever stops it sideways (wall, piece).
+    private readonly ContactPoint2D[] _knockContacts = new ContactPoint2D[8];
+    private void OnCollisionStay2D(Collision2D collision)
+    {
+        if (_knockX == 0f) return;
+        int n = collision.GetContacts(_knockContacts);
+        for (int i = 0; i < n; i++)
+            if (_knockContacts[i].normal.x * Mathf.Sign(_knockX) < -0.7f) { _currentVelocity.x -= _knockX; _knockX = 0f; return; }
+    }
 
     // Input arrives every frame; the tick reads the latest one. A press is
     // latched until a tick consumes it, so it is never lost on high refresh
@@ -135,6 +167,11 @@ public sealed class PlayerMovement : MonoBehaviour
     private bool _isGliding;
 
     private float _coyoteTimer;
+
+    // Running off an edge, the chicken stays up, level with the platform, for as long
+    // as it can still jump (coyote time); then it falls. 1 = all of it, 0 = falls at once.
+    private const float CoyoteHang = 1f;
+    private bool _coyoteHanging;
     private float _jumpBufferTimer;
     private float _jumpLockTimer;
 
@@ -151,6 +188,22 @@ public sealed class PlayerMovement : MonoBehaviour
     {
         _rb = GetComponent<Rigidbody2D>();
         _capsule   = GetComponent<CapsuleCollider2D>();
+
+        // Flat feet and head (Mateo, dic 2026): the round base of the capsule rolled off the
+        // corner of the blocks. The body is a rectangle of the same size with rounded corners:
+        // it holds on an edge, another chicken can stand on its head and the corners still
+        // slide when they brush something. The capsule stays, switched off, as its measurements.
+        if (_capsule != null)
+        {
+            _body = gameObject.AddComponent<BoxCollider2D>();
+            _body.edgeRadius     = BodyCornerRadius;
+            _body.size           = _capsule.size - Vector2.one * (2f * BodyCornerRadius);
+            _body.offset         = _capsule.offset;
+            _body.sharedMaterial = _capsule.sharedMaterial;
+            _body.includeLayers  = _capsule.includeLayers;
+            _body.excludeLayers  = _capsule.excludeLayers;
+            _capsule.enabled     = false;
+        }
         _solidMask = groundLayer.value & ~(1 << LayerMask.NameToLayer("Player"));
 
         _rb.gravityScale   = 0f;
@@ -191,12 +244,21 @@ public sealed class PlayerMovement : MonoBehaviour
         UpdateTimers(dt);
         CheckGround();
 
+        // If the physics held the fall (caught on a corner, resting where the rays do not
+        // reach), the fall speed does not keep building up underneath: it takes the real one.
+        // Otherwise the chicken hung there and then dropped at full speed. Not with a hit the
+        // physics has not seen yet, only in the air and never upwards.
+        if (!_freshImpulse && !_isGrounded && _currentVelocity.y < 0f && _rb.linearVelocity.y > _currentVelocity.y + 0.5f)
+            _currentVelocity.y = Mathf.Min(_rb.linearVelocity.y, 0f);
+        _freshImpulse = false;
+
         _isHoldingJump = _input.jumpHeld;
 
         if (HoldPosition)
         {
             _currentVelocity   = Vector2.zero;
             _velocitySmoothing = 0f;
+            _knockX            = 0f;
         }
         else
         {
@@ -211,7 +273,9 @@ public sealed class PlayerMovement : MonoBehaviour
         UpdateShownGrounded(dt);
         _animController?.SetVelocityY(_currentVelocity.y);
 
-        _currentVelocity.y = Mathf.Min(_currentVelocity.y, valuesSO.maxJumpSpeed);
+        if (_launched && (_currentVelocity.y <= 0f || _isGrounded)) _launched = false;
+        // Thrown by a hit: not held to the jump's limit, but to a safety one in case forces add up.
+        _currentVelocity.y = Mathf.Min(_currentVelocity.y, _launched ? MaxLaunchSpeed : valuesSO.maxJumpSpeed);
         ApplyCornerCorrection(dt);
         ApplyCeilingCut();
         ApplyVelocityToRigidbody();
@@ -241,9 +305,13 @@ public sealed class PlayerMovement : MonoBehaviour
     /// </summary>
     public void AddImpulse(Vector2 impulse, bool resetSpeed = false)
     {
-        if (resetSpeed) _currentVelocity = Vector2.zero;
+        if (resetSpeed) { _currentVelocity = Vector2.zero; _knockX = 0f; }
 
         _currentVelocity += impulse;
+        _knockX          += impulse.x;
+        _launched         = impulse.y > 0f;
+        _freshImpulse     = true;
+        _controlLockTimer = KnockControlLock;
         _isGrounded       = false;
         _coyoteTimer      = 0f;
     }
@@ -257,6 +325,7 @@ public sealed class PlayerMovement : MonoBehaviour
     {
         _currentVelocity.x = 0f;
         _velocitySmoothing = 0f;
+        _knockX            = 0f;
     }
 
     /// <summary>
@@ -274,6 +343,8 @@ public sealed class PlayerMovement : MonoBehaviour
 
         _currentVelocity   = Vector2.zero;
         _velocitySmoothing = 0f;
+        _knockX            = 0f;
+        _launched          = false;
         _isGrounded        = false;
         _coyoteTimer       = 0f;
     }
@@ -293,23 +364,38 @@ public sealed class PlayerMovement : MonoBehaviour
     {
         // Lateral speed is one of the seven progression variables. The jump is
         // deliberately left untouched (doc §4.3), so only the arc width changes.
-        float targetSpeed = moveDirection * valuesSO.maxSpeed * ProgressionManager.Get(ProgressionVar.LateralSpeed) * SpeedMultiplier;
+        float targetSpeed = moveDirection * valuesSO.maxSpeed * ProgressionManager.Get(ProgressionVar.LateralSpeed) * SpeedMultiplier * ChargeSpeedMultiplier;
+
+        // An instant without lateral control after a hit, so it is felt.
+        if (_controlLockTimer > 0f) { _controlLockTimer -= dt; moveDirection = 0f; targetSpeed = 0f; }
 
         if (moveDirection != 0f)
             transform.localScale = new Vector3(Mathf.Sign(moveDirection), 1f, 1f);
 
-        float smoothTime = Mathf.Abs(targetSpeed) > 0.01f
-            ? valuesSO.accelerationTime
-            : valuesSO.decelerationTime;
+        // Walking is worked out without the push of a hit, which is added at the end.
+        float moveX = _currentVelocity.x - _knockX;
 
-        _currentVelocity.x = Mathf.SmoothDamp(
-            _currentVelocity.x,
-            targetSpeed,
-            ref _velocitySmoothing,
-            smoothTime,
-            Mathf.Infinity,
-            dt
-        );
+        // Turning round or going faster than asked uses the brake; only gaining speed uses the start.
+        bool braking = Mathf.Abs(targetSpeed) < 0.01f
+                    || Mathf.Sign(targetSpeed) != Mathf.Sign(moveX) && Mathf.Abs(moveX) > 0.01f
+                    || Mathf.Abs(targetSpeed) < Mathf.Abs(moveX);
+        bool accelGrounded = !braking && _isGrounded;
+        // Changing mode, the smoothing does not carry its own inertia over.
+        int mode = braking ? 0 : accelGrounded ? 1 : 2;
+        if (mode != _smoothMode) { _velocitySmoothing = 0f; _smoothMode = mode; }
+
+        float smoothTime = braking
+            ? valuesSO.decelerationTime
+            : (accelGrounded ? valuesSO.accelerationTime : valuesSO.airAccelerationTime);
+
+        moveX = Mathf.SmoothDamp(moveX, targetSpeed, ref _velocitySmoothing, smoothTime, Mathf.Infinity, dt);
+        if (Time.fixedTime <= _pushCapUntil) moveX = Mathf.Clamp(moveX, -_pushCap, _pushCap);
+
+        // Little drag in the air (a long arc), a lot when sliding along the ground.
+        _knockX *= Mathf.Exp(-(_isGrounded ? KnockDragGround : KnockDragAir) * dt);
+        if (Mathf.Abs(_knockX) < 0.1f) _knockX = 0f;
+
+        _currentVelocity.x = moveX + _knockX;
 
         _animController?.SetSpeed(Mathf.Abs(_currentVelocity.x));
     }
@@ -358,6 +444,9 @@ public sealed class PlayerMovement : MonoBehaviour
         OnJumped?.Invoke();
     }
 
+    // A jump, a hit or a teleport set _coyoteTimer to 0 and end it.
+    private bool HangsInCoyote => _coyoteHanging && !_isGrounded && _coyoteTimer > valuesSO.coyoteTime * (1f - CoyoteHang);
+
     private void HandleGravity(float dt)
     {
         if (HoldPosition)
@@ -370,6 +459,12 @@ public sealed class PlayerMovement : MonoBehaviour
         {
             if (_currentVelocity.y <= 0f)
                 _currentVelocity.y = -0.1f;
+            return;
+        }
+
+        if (HangsInCoyote)
+        {
+            _currentVelocity.y = 0f;
             return;
         }
 
@@ -419,7 +514,7 @@ public sealed class PlayerMovement : MonoBehaviour
                 _currentVelocity.y = Mathf.Clamp(nextY, fallLimit, 50f);
             }
         }
-        else if (_currentVelocity.y > 0f && !_isHoldingJump)
+        else if (_currentVelocity.y > 0f && !_isHoldingJump && !_launched)
         {
             _currentVelocity.y += gravity * (valuesSO.lowJumpMultiplier - 1f) * dt;
         }
@@ -459,10 +554,10 @@ public sealed class PlayerMovement : MonoBehaviour
         filter.SetLayerMask(_solidMask);
 
         Vector2 centre   = _rb.position + _capsule.offset;
-        Vector2 size     = _capsule.size;
+        Vector2 size     = _capsule.size - new Vector2(0.02f, 0f); // a wall it is touching is not a corner
         float   distance = _currentVelocity.y * dt + 0.02f;
 
-        if (!CapsuleBlocked(centre, size, filter, distance)) return;
+        if (!BodyBlocked(centre, size, filter, distance)) return;
 
         const float step = 0.03f;
         for (float shift = step; shift <= valuesSO.cornerCorrection + 0.0001f; shift += step)
@@ -470,8 +565,8 @@ public sealed class PlayerMovement : MonoBehaviour
             foreach (float side in new[] { -1f, 1f })
             {
                 Vector2 moved = centre + new Vector2(side * shift, 0f);
-                if (Physics2D.OverlapCapsule(moved, size, _capsule.direction, 0f, filter, _overlapHits) > 0) continue;
-                if (CapsuleBlocked(moved, size, filter, distance)) continue;
+                if (Physics2D.OverlapBox(moved, size, 0f, filter, _overlapHits) > 0) continue;
+                if (BodyBlocked(moved, size, filter, distance)) continue;
 
                 _rb.position += new Vector2(side * shift, 0f);
                 return;
@@ -494,15 +589,25 @@ public sealed class PlayerMovement : MonoBehaviour
         var filter = new ContactFilter2D { useTriggers = false };
         filter.SetLayerMask(_solidMask);
 
-        if (CapsuleBlocked(_rb.position + _capsule.offset, _capsule.size, filter, CeilingSkin))
+        // Only the flat of the head: its round corners slide past a block's corner or a wall on their own.
+        Vector2 head = _capsule.size - new Vector2(HeadCornerSlack * 2f, 0f);
+        if (BodyBlocked(_rb.position + _capsule.offset, head, filter, CeilingSkin))
             _currentVelocity.y = 0f;
     }
 
     /// <summary>How close the head must be to a block to count as touching it.</summary>
     private const float CeilingSkin = 0.02f;
 
-    private bool CapsuleBlocked(Vector2 centre, Vector2 size, ContactFilter2D filter, float distance) =>
-        Physics2D.CapsuleCast(centre, size, _capsule.direction, 0f, Vector2.up, filter, _castHits, distance) > 0;
+    /// <summary>How much of each side of the head a block may cover without counting as a ceiling.</summary>
+    private const float HeadCornerSlack = 0.04f;
+
+    /// <summary>
+    /// Something right above. Only the top half of the body looks: stuck in a
+    /// narrow gap, the pieces at its feet counted as a ceiling and it could
+    /// not jump out.
+    /// </summary>
+    private bool BodyBlocked(Vector2 centre, Vector2 size, ContactFilter2D filter, float distance) =>
+        Physics2D.BoxCast(centre + new Vector2(0f, size.y * 0.25f), new Vector2(size.x, size.y * 0.5f), 0f, Vector2.up, filter, _castHits, distance) > 0;
 
     // ── Ground detection ──────────────────────────────────────────────────────
 
@@ -512,11 +617,21 @@ public sealed class PlayerMovement : MonoBehaviour
         // (drawn) position and lags up to one tick behind.
         Vector2 pos = _rb.position;
 
-        Collider2D footL = RaycastNonTrigger(new Vector2(pos.x - checkSpacing, pos.y - spacingY), Vector2.down);
-        Collider2D footC = RaycastNonTrigger(new Vector2(pos.x, pos.y - spacingY - 0.07f), Vector2.down);
-        Collider2D footR = RaycastNonTrigger(new Vector2(pos.x + checkSpacing, pos.y - spacingY), Vector2.down);
+        // Flat feet: the three rays start at the same height and span the whole body.
+        // Closer together, a chicken standing on the tip of its foot did not know it was on ground.
+        float feet = _body != null ? _body.size.x * 0.5f + _body.edgeRadius - 0.04f : checkSpacing;
+        float mid  = _body != null ? 0f : 0.07f;
 
+        Collider2D footL = RaycastNonTrigger(new Vector2(pos.x - feet, pos.y - spacingY), Vector2.down);
+        Collider2D footC = RaycastNonTrigger(new Vector2(pos.x, pos.y - spacingY - mid), Vector2.down);
+        Collider2D footR = RaycastNonTrigger(new Vector2(pos.x + feet, pos.y - spacingY), Vector2.down);
+
+        bool wasGrounded = _isGrounded;
         _isGrounded = footL != null || footC != null || footR != null || IsWedged();
+        if (!wasGrounded && _isGrounded) MetalLandingDamage(footL, footC, footR);
+        // Only if it walked off: with the floor taken from under it, it falls as always.
+        if (wasGrounded && !_isGrounded)
+            _coyoteHanging = _currentVelocity.y <= 0f && Mathf.Abs(_currentVelocity.x - _knockX) > 1f;
         _groundBody = PickGroundBody(footC) ?? PickGroundBody(footL) ?? PickGroundBody(footR);
         // Needs a foot ray on a chicken: wedged between pieces hits no ray at all.
         IsOnPlayer  = (footL != null || footC != null || footR != null)
@@ -534,8 +649,8 @@ public sealed class PlayerMovement : MonoBehaviour
     }
 
     /// <summary>
-    /// Dropped into a gap narrower than the chicken, the round bottom rests on
-    /// the two inner corners and every foot ray points into the gap: it was
+    /// Dropped into a gap narrower than the chicken, the round of its feet rests
+    /// on the two inner corners and every foot ray points into the gap: it was
     /// "falling" forever, could not jump (no ground) and the fall speed pinned
     /// it in place (dic 2026, reporte de Ana). Wedged = a corner under the
     /// round bottom and a solid on the other side (corner or wall), so it
@@ -551,9 +666,9 @@ public sealed class PlayerMovement : MonoBehaviour
         int count = _rb.GetContacts(filter, _contacts);
         if (count < 2) return false;
 
-        // Centre of the bottom half-circle: below it is the round underside.
-        float arcCentreY = _rb.position.y + _capsule.offset.y
-                         - _capsule.size.y * 0.5f + _capsule.size.x * 0.5f;
+        // Below this the body is round (the corners of the flat feet).
+        float round      = _body != null ? _body.edgeRadius : _capsule.size.x * 0.5f;
+        float arcCentreY = _rb.position.y + _capsule.offset.y - _capsule.size.y * 0.5f + round;
 
         // A corner under the round bottom pushes the chicken sideways (and up);
         // it is wedged when something on the other side stops that: another
@@ -583,12 +698,31 @@ public sealed class PlayerMovement : MonoBehaviour
     /// <summary>Contacts flatter than this are walls, not a corner holding the chicken up.</summary>
     private const float WedgeMinNormalY = 0.05f;
 
+    // A metal chicken landing on a piece takes one life from it (one per piece and landing),
+    // from any height. The minimum only leaves out the tiny hops physics gives when pushing.
+    private const float MetalLandingMinSpeed = 1.5f;
+    private void MetalLandingDamage(params Collider2D[] feet)
+    {
+        if (-_currentVelocity.y < MetalLandingMinSpeed) return;
+        if (!TryGetComponent(out MetalChickenState metal) || !metal.IsActive) return;
+        PlayerController self = GetComponent<PlayerController>();
+
+        var hit = new System.Collections.Generic.HashSet<UnityEngine.Object>();
+        foreach (Collider2D col in feet)
+        {
+            if (col == null || !col.TryGetComponent(out BlockDamageable block)) continue;
+            if (hit.Add(block.Piece != null ? block.Piece : (UnityEngine.Object)block)) block.TakeDamage(1, self);
+        }
+    }
+
     private Collider2D RaycastNonTrigger(Vector2 origin, Vector2 direction)
     {
         RaycastHit2D[] hits = Physics2D.RaycastAll(origin, direction, raycastDistance, groundLayer);
         foreach (var hit in hits)
         {
-            if (!hit.collider.isTrigger)
+            // Not its own body, which reaches where the foot rays start (it floated), nor
+            // what the ray starts inside of (a chicken or a block against its side).
+            if (!hit.collider.isTrigger && hit.collider.attachedRigidbody != _rb && hit.distance > 0f)
                 return hit.collider;
         }
         return null;
@@ -649,6 +783,7 @@ public sealed class PlayerMovement : MonoBehaviour
         }
 
         _airTime += dt;
+        if (HangsInCoyote) return; // still up on the edge
         if (_airByJump || _airTime >= AirShowDelay)
             ShowGrounded(false);
     }

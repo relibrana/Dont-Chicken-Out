@@ -1,9 +1,9 @@
 using UnityEngine;
 
 /// <summary>
-/// Pollo metálico (item catalog #9), Metal Cap style: the jump stays the same,
-/// the fall is heavier and the glide is off, so descents are fast and precise.
-/// Immune to pushes, stronger kick. The only defensive item in the catalog.
+/// Pollo metálico (item catalog #9, GDD 0.7.0), Metal Cap style: it jumps as
+/// high as always, but falls and glides faster. A kick hardly moves it, no item
+/// kills or stuns it, and its own kick is stronger. The only defensive item.
 /// Queried by KickCollider for the kick impulse multiplier.
 ///
 /// Look (nov 2026): the new rig puts on its "Metal" pieces (helmet, armour,
@@ -41,6 +41,16 @@ public sealed class MetalChickenState : PlayerItemState
         float glideSpeedMultiplier = 2f,
         float massMultiplier = 3f)
     {
+        // Si ya está activo, solo se renueva el tiempo (antes se apagaba y encendía todo
+        // de nuevo y al reactivarlo el efecto podía quedar a medias).
+        if (IsActive)
+        {
+            Remaining = duration;
+            _blinkOff = false;
+            if (Controller != null && Controller.Skin != null) Controller.Skin.SetMetal(true);
+            return;
+        }
+
         _glideSpeedMultiplier = Mathf.Max(1f, glideSpeedMultiplier);
         _massMultiplier       = Mathf.Max(1f, massMultiplier);
         _jumpMultiplier        = jumpMultiplier;

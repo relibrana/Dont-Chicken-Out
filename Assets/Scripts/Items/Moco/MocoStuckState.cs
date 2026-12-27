@@ -19,6 +19,7 @@ using UnityEngine;
 public sealed class MocoStuckState : PlayerItemState
 {
     private const float ReleaseImmunitySeconds = 1f;
+    private const float MetalStruggle = 2f; // fuerza del pollo metálico al forcejear
 
     private float _struggleNeeded;
     private float _struggleFilled;
@@ -66,7 +67,8 @@ public sealed class MocoStuckState : PlayerItemState
         _yankDecay      = Mathf.Max(0.01f, yankDecay);
         _stuckTint      = tint;
 
-        BeginState(maxStuckSeconds, tint);
+        // Sin tope de tiempo; solo sale al gastar la vida del moco.
+        BeginState(1e6f, tint);
     }
 
     /// <summary>
@@ -74,11 +76,16 @@ public sealed class MocoStuckState : PlayerItemState
     /// A kick is worth more than a movement press: the kick is the intended
     /// escape, movement is the fallback so the state never feels unresponsive.
     /// </summary>
-    public void OnStrugglePress(bool fromKick, float direction)
+    public void OnStrugglePress(bool fromKick, float direction, bool fromOther = false)
     {
         if (!IsActive) return;
 
-        _struggleFilled += fromKick ? _kickPoints : _movePoints;
+        // Moverse, saltar o patear valen lo mismo (una pulsación = un punto de vida del moco).
+        // El pollo metálico también queda pegado, pero cada pulsación suya quita dos (diseño, dic 2026).
+        // La patada de otro pollo (fromOther) siempre quita uno.
+        float points = Mathf.Max(_kickPoints, _movePoints);
+        if (!fromOther && ExplosionBlast.IsMetal(Controller)) points *= MetalStruggle;
+        _struggleFilled += points;
 
         float yank = fromKick ? _kickYank : _moveYank;
         float sign = direction != 0f ? Mathf.Sign(direction) : 1f;
@@ -131,6 +138,66 @@ public sealed class MocoStuckState : PlayerItemState
         _yankOffset = Mathf.MoveTowards(_yankOffset, 0f, _yankDecay * Time.deltaTime);
 
         _visual.localPosition = _visualBase + new Vector3(_yankOffset, 0f, 0f);
+    }
+
+    // ── Barra de vida del moco sobre la cabeza (como la de la súper patada) ──
+    private static readonly Vector3 BarOffset = new(0f, 2f, 0f);
+    private const float BarWidth = 1.2f, BarHeight = 0.16f;
+    private SpriteRenderer _barBack, _barFill;
+    private readonly System.Collections.Generic.List<SpriteRenderer> _barMarks = new();
+
+    private void LateUpdate()
+    {
+        if (!IsActive)
+        {
+            if (_barBack != null) { _barBack.enabled = _barFill.enabled = false; foreach (var m in _barMarks) m.enabled = false; }
+            return;
+        }
+
+        if (_barBack == null)
+        {
+            Sprite px = Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 4, 4), new Vector2(0.5f, 0.5f), 4f);
+            _barBack = MakeBar("MocoBarBack", px, new Color(0f, 0f, 0f, 0.6f), 460);
+            _barBack.transform.localScale = new Vector3(BarWidth + 0.08f, BarHeight + 0.08f, 1f);
+            _barFill = MakeBar("MocoBarFill", px, new Color(0.55f, 0.9f, 0.3f, 1f), 461);
+            // Una raya entre cada punto de vida.
+            int lives = Mathf.RoundToInt(_struggleNeeded);
+            for (int i = 1; i < lives; i++)
+            {
+                SpriteRenderer m = MakeBar("MocoBarMark", px, Color.black, 462);
+                m.transform.localScale = new Vector3(0.04f, BarHeight, 1f);
+                _barMarks.Add(m);
+            }
+        }
+
+        float life = 1f - StruggleNormalized;
+        Vector3 p = transform.position + BarOffset;
+        _barBack.enabled = _barFill.enabled = true;
+        _barBack.transform.position   = p;
+        _barFill.transform.localScale = new Vector3(BarWidth * life, BarHeight, 1f);
+        _barFill.transform.position   = p + Vector3.left * (BarWidth * (1f - life) * 0.5f);
+        for (int i = 0; i < _barMarks.Count; i++)
+        {
+            _barMarks[i].enabled = true;
+            _barMarks[i].transform.position = p + Vector3.right * (BarWidth * ((i + 1f) / (_barMarks.Count + 1f) - 0.5f));
+        }
+    }
+
+    private static SpriteRenderer MakeBar(string name, Sprite sprite, Color color, int order)
+    {
+        var sr = new GameObject(name).AddComponent<SpriteRenderer>();
+        sr.sprite = sprite;
+        sr.color  = color;
+        sr.sortingLayerName = "Characters";
+        sr.sortingOrder     = order;
+        return sr;
+    }
+
+    private void OnDestroy()
+    {
+        if (_barBack != null) Destroy(_barBack.gameObject);
+        if (_barFill != null) Destroy(_barFill.gameObject);
+        foreach (var m in _barMarks) if (m != null) Destroy(m.gameObject);
     }
 
     protected override void OnStateEnded()

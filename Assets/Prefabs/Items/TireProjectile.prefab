@@ -108,7 +108,7 @@ BoxCollider2D:
     m_Bits: 0
   m_ExcludeLayers:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 128
   m_LayerOverridePriority: 0
   m_ForceSendLayers:
     serializedVersion: 2
@@ -300,6 +300,10 @@ MonoBehaviour:
   ownerGraceSeconds: 0.25
   spriteRenderer: {fileID: 2464309141000911678}
   bounceForce: {x: 25, y: 35}
+  bounceSpeed: 20
+  bounceMaxUpSpeed: 15
+  bounceSideLift: 6
+  bounceUnderDown: 8
   hitPushForce: {x: 16, y: 8}
   detectLayer:
     serializedVersion: 2

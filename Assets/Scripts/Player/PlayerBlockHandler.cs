@@ -24,9 +24,6 @@ public sealed class PlayerBlockHandler : MonoBehaviour
     [SerializeField, Min(0f), Tooltip("Velocidad a la que se mueve lo empujado (escala con la variable Empuje de la progresión).")]
     private float pushSpeed = 3f;
 
-    [SerializeField, Min(1f), Tooltip("El pollo metálico empuja piezas más rápido (GDD).")]
-    private float metalPushMultiplier = 1.5f;
-
     [Header("Colocar")]
     [SerializeField, Min(0f), Tooltip("Margen de colocación: la pieza se crea aunque se meta hasta esto en otra pieza ya colocada, y al colocarla empuja a esa vecina (y lo que lleve encima) hacia fuera. Más que esto, o contra suelo, paredes, pollos u objetos, se rechaza. 0 = cualquier roce rechaza.")]
     private float placementTolerance = 0.25f;
@@ -46,6 +43,13 @@ public sealed class PlayerBlockHandler : MonoBehaviour
     private Collider2D _blocker;
 
     private float _pushInsist;
+    // The pushed piece gets a few millimetres ahead and the short sensor kept losing it: the push
+    // started over and its animation flickered. While pushing, the sensor reaches further and
+    // forgives losing it for an instant; the animation holds a moment after the contact.
+    private const float PushReachExtra = 0.3f, PushMissGrace = 0.15f, PushAnimHold = 0.15f;
+    private float _pushMiss, _pushAnimHold;
+    private const float MetalPushedFactor = 0.7f; // a metal chicken is pushed at 70 %
+    private bool Pushing => _pushInsist >= pushThreshold;
     private PlayerInputHandler _inputHandler;
 
     // ── Public API ────────────────────────────────────────────────────────────
@@ -72,6 +76,7 @@ public sealed class PlayerBlockHandler : MonoBehaviour
     private PlayerMovement      _movement;
     private PlayerAnimController _animController;
     private PlayerController    _controller;
+    private Rigidbody2D         _rb;
 
     private PlatformerValuesSO _values;
 
@@ -101,15 +106,17 @@ public sealed class PlayerBlockHandler : MonoBehaviour
         _movement     = GetComponent<PlayerMovement>();
         _controller   = GetComponent<PlayerController>();
         _inputHandler = GetComponent<PlayerInputHandler>();
+        _rb           = GetComponent<Rigidbody2D>();
     }
 
     private void Update()
     {
-        if (!IsInGame) return;
+        // Pushing works the same during the 3-2-1 as in the round. The push
+        // animation keeps updating during the placement cooldown: the player is
+        // still leaning on the block either way.
+        if (_controller != null && _controller.IsAlive) CheckPushing();
 
-        // The push animation keeps updating during the placement cooldown —
-        // the player is still leaning on the block either way.
-        CheckPushing();
+        if (!IsInGame) return;
 
         if (!IsAvailable) return;
 
@@ -121,6 +128,18 @@ public sealed class PlayerBlockHandler : MonoBehaviour
         float dt = Time.fixedDeltaTime;
 
         TickPush(dt);
+
+        // Pushing another chicken is as slow as pushing a piece.
+        if (_inputHandler != null && _movement != null && _controller != null && _controller.IsAlive)
+        {
+            float move = _inputHandler.CurrentInput.moveDirection;
+            Rigidbody2D other = Mathf.Abs(move) >= 0.5f && Mathf.Sign(move) == Mathf.Sign(transform.localScale.x) ? ChickenInFront() : null;
+            if (other != null)
+            {
+                bool heavy = other.TryGetComponent(out MetalChickenState m) && m.IsActive;
+                _movement.CapPushSpeed(pushSpeed * ProgressionManager.Get(ProgressionVar.Push) * (heavy ? MetalPushedFactor : 1f));
+            }
+        }
 
         if (_generationPending)
         {
@@ -168,7 +187,17 @@ public sealed class PlayerBlockHandler : MonoBehaviour
         {
             if (!CanPlaceBlock) return;
         }
-        else if (!_movement.IsGrounded || !CanPlaceBlock || IsBlockUnavailable)
+        else
+        {
+            // On the run the drawn chicken is up to a tick behind its body: placed from
+            // there, the piece would land on the chicken itself. It leaves from where the
+            // body really is, checked again right before letting go.
+            CurrentBlock.transform.position = PhysicalHoldPosition;
+            UpdateBlockAvailability();
+            if (CurrentBlock.Body != null) CurrentBlock.Body.position = CurrentBlock.transform.position;
+        }
+
+        if (!CurrentBlock.BypassPlacementChecks && (!_movement.IsGrounded || !CanPlaceBlock || IsBlockUnavailable))
         {
             if (!_movement.IsGrounded || !CanPlaceBlock)
                 return;
@@ -254,6 +283,15 @@ public sealed class PlayerBlockHandler : MonoBehaviour
         _generationTimer   = GenerationDelay;
     }
 
+    /// <summary>
+    /// Where the held piece goes measured from the body, not from the drawn
+    /// (interpolated) chicken: on the run they differ by up to a tick, and
+    /// checking the drawn one made the preview flicker red.
+    /// </summary>
+    private Vector3 PhysicalHoldPosition => _rb != null
+        ? blockPosition.position + (Vector3)(_rb.position - (Vector2)transform.position)
+        : blockPosition.position;
+
     private void UpdateBlockTransform()
     {
         CurrentBlock.transform.position   = blockPosition.position;
@@ -269,9 +307,8 @@ public sealed class PlayerBlockHandler : MonoBehaviour
             return;
         }
 
-        // GDD (colocar pieza): only still and supported. Walking or sliding to a
-        // stop shows the preview red and placing does nothing.
-        IsBlockUnavailable = !_movement.IsGrounded || _movement.SpeedX > StillSpeed;
+        // Standing on something is enough: it can be placed on the run (Mateo, dic 2026).
+        IsBlockUnavailable = !_movement.IsGrounded;
 
         if (!IsBlockUnavailable)
             IsBlockUnavailable = !CanPlaceHere();
@@ -318,7 +355,7 @@ public sealed class PlayerBlockHandler : MonoBehaviour
         if (col is BoxCollider2D box)
         {
             Transform t      = box.transform;
-            Vector2   centre = t.TransformPoint(box.offset);
+            Vector2   centre = t.TransformPoint(box.offset) + (PhysicalHoldPosition - CurrentBlock.transform.position);
             Vector3   scale  = t.lossyScale;
             Vector2   size   = new Vector2(box.size.x * Mathf.Abs(scale.x), box.size.y * Mathf.Abs(scale.y));
             mine  = new Rect(centre - size * 0.5f, size);
@@ -417,14 +454,20 @@ public sealed class PlayerBlockHandler : MonoBehaviour
     // instead of a new List per call (that was ~16 lists a frame with 4 players).
     private readonly List<Collider2D> _overlapResults = new();
 
-    /// <summary>Horizontal speed under which the chicken counts as still for placing.</summary>
-    private const float StillSpeed = 0.25f;
+    private static readonly RaycastHit2D[] ChickenHits = new RaycastHit2D[4];
 
-    /// <summary>
-    /// Drives the push animation bool. There is no push force by design:
-    /// pushing is the player walking into a block, so it already scales with
-    /// the lateral speed progression variable.
-    /// </summary>
+    /// <summary>Another chicken right in front: it is something to push too.</summary>
+    private Rigidbody2D ChickenInFront()
+    {
+        var filter = new ContactFilter2D { useTriggers = false };
+        filter.SetLayerMask(1 << LayerMask.NameToLayer("Player"));
+        int n = Physics2D.Raycast(blockCheckPoint.position, transform.right * transform.localScale.x, filter, ChickenHits, blockDetectDistance + 0.05f);
+        for (int i = 0; i < n; i++)
+            if (ChickenHits[i].rigidbody != null && ChickenHits[i].rigidbody != _rb) return ChickenHits[i].rigidbody;
+        return null;
+    }
+
+    /// <summary>Drives the push animation bool.</summary>
     private void CheckPushing()
     {
         RaycastHit2D hit = Physics2D.Raycast(
@@ -434,7 +477,8 @@ public sealed class PlayerBlockHandler : MonoBehaviour
             blockLayer
         );
 
-        _animController.SetTouchingBlock(hit.collider != null);
+        _pushAnimHold = hit.collider != null || Pushing || ChickenInFront() != null ? PushAnimHold : _pushAnimHold - Time.deltaTime;
+        _animController.SetTouchingBlock(_pushAnimHold > 0f);
     }
 
     /// <summary>
@@ -444,7 +488,7 @@ public sealed class PlayerBlockHandler : MonoBehaviour
     /// </summary>
     private void TickPush(float dt)
     {
-        if (_controller == null || _inputHandler == null || !_controller.isOnGame || _controller.IsMovementLocked)
+        if (_controller == null || _inputHandler == null || !_controller.IsAlive || _controller.IsMovementLocked)
         {
             _pushInsist = 0f;
             return;
@@ -458,20 +502,22 @@ public sealed class PlayerBlockHandler : MonoBehaviour
             return;
         }
 
-        RaycastHit2D hit = Physics2D.Raycast(blockCheckPoint.position, Vector2.right * facing, blockDetectDistance, blockLayer);
+        float reach = blockDetectDistance + (Pushing ? PushReachExtra : 0f);
+        RaycastHit2D hit = Physics2D.Raycast(blockCheckPoint.position, Vector2.right * facing, reach, blockLayer);
         BlockScript piece = hit.collider != null ? hit.collider.GetComponentInParent<BlockScript>() : null;
         if (piece == null || !piece.IsPlacedPiece)
         {
+            if (Pushing && (_pushMiss += dt) < PushMissGrace) return;
             _pushInsist = 0f;
+            _pushMiss   = 0f;
             return;
         }
+        _pushMiss = 0f;
 
         _pushInsist += dt;
         if (_pushInsist < pushThreshold) return;
 
         float speed = pushSpeed * ProgressionManager.Get(ProgressionVar.Push);
-        if (_controller.TryGetComponent(out MetalChickenState metal) && metal.IsActive) speed *= metalPushMultiplier;
-
         BlockScript.PushGroup(piece, facing, speed, dt * 2.5f);
     }
 

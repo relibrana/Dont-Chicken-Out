@@ -24,7 +24,7 @@ public static class CpuItems
 
     public enum DangerKind
     {
-        Blast,   // a bomb about to go off: get out of its reach
+        Blast,   // a bomb, or someone's hot potato, about to go off: get out of its reach
         Column,  // the anvil's lane: get out from under it
         Goo,     // a mucous piece: do not touch it
     }
@@ -63,9 +63,10 @@ public static class CpuItems
     public const float TireRadius = 0.95f;
 
     // How far from the source a chicken's centre has to be, with a little margin.
-    private const float BlastRadius   = 2.25f;  // the bomb's 2, with a little margin
+    private const float BlastRadius   = 2.25f;  // the bomb's 2 (the potato's too), with a little margin
     private const float BlastReach    = 3.3f;   // box around it that holds any chicken it could touch
     private const float AnvilHalfLane = 1.15f;
+    private const float PotatoSeconds = 1.8f;   // fuse left when whoever carries it is worth running from: its blast kills those around
 
     private static float _refreshedAt = float.NegativeInfinity;
     private static readonly RaycastHit2D[] Hits = new RaycastHit2D[8];
@@ -96,6 +97,12 @@ public static class CpuItems
                 GameObject item = items.GetChild(i).gameObject;
                 if (item.activeSelf) AddItem(item);
             }
+        }
+
+        foreach (PlayerController chicken in PlayerController.Active)
+        {
+            if (!chicken.IsAlive || !chicken.TryGetComponent(out HotPotatoState potato) || !potato.IsActive || potato.FuseRemaining > PotatoSeconds) continue;
+            AddBlast(potato, chicken, chicken.transform.position);
         }
 
         foreach (GameObject parent in pool.blockList)
@@ -141,12 +148,7 @@ public static class CpuItems
         else if (item.TryGetComponent(out BombItem bomb))
         {
             if (!bomb.InPlay) return;
-            Vector2 at = Centre(bomb);
-            Dangers.Add(new Danger
-            {
-                Kind = DangerKind.Blast, Source = bomb, Owner = bomb.Owner,
-                Area = new Rect(at.x - BlastReach, at.y - BlastReach, BlastReach * 2f, BlastReach * 2f),
-            });
+            AddBlast(bomb, bomb.Owner, Centre(bomb));
         }
         else if (item.TryGetComponent(out AnvilFall anvil))
         {
@@ -159,6 +161,12 @@ public static class CpuItems
             });
         }
     }
+
+    private static void AddBlast(Object source, PlayerController owner, Vector2 at) => Dangers.Add(new Danger
+    {
+        Kind = DangerKind.Blast, Source = source, Owner = owner,
+        Area = new Rect(at.x - BlastReach, at.y - BlastReach, BlastReach * 2f, BlastReach * 2f),
+    });
 
     /// <summary>An item's root is its corner, as with the pieces: where it really is, its collider knows.</summary>
     private static Vector2 Centre(HoldableItem item)
