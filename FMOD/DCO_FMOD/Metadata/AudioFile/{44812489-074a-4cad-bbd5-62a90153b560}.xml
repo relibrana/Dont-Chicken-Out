@@ -1,11 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <objects serializationModel="Studio.02.03.00">
-	<object class="AudioFile" id="{e44182c7-dc40-415e-ae07-67667e17d7cd}">
-		<property name="color">
-			<value>Yellow Light 1</value>
-		</property>
+	<object class="AudioFile" id="{44812489-074a-4cad-bbd5-62a90153b560}">
 		<property name="assetPath">
-			<value>SFX/UI/Button/sfx_dco_button2.wav</value>
+			<value>SFX/UI/Button/sfx_dco_button_select.mp3</value>
 		</property>
 		<property name="frequencyInKHz">
 			<value>48</value>
@@ -14,7 +11,7 @@
 			<value>2</value>
 		</property>
 		<property name="length">
-			<value>0.05560416666666667</value>
+			<value>0.192</value>
 		</property>
 		<relationship name="masterAssetFolder">
 			<destination>{314f77b0-b70e-432e-a6b1-5d226fa946ae}</destination>
