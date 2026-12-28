@@ -5,6 +5,8 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "Materials")]
 public class MaterialsSO : ScriptableObject
 {
+    [Tooltip("Uno por jugador, en el orden de color del pollo (ChickenSkin.ColorLabels): "
+             + "P1 amarillo, P2 azul, P3 verde, P4 rosa.")]
     public List<PlayerMaterial> playerMaterials;
 }
 

@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 /// <summary>
 /// World-space "Player 1..4" tag that floats over a chicken, in that player's
@@ -30,6 +31,9 @@ public sealed class PlayerNameTag : MonoBehaviour
         new Color(1f,    0.83f, 0.30f, 1f),
         new Color(0.42f, 0.88f, 0.42f, 1f),
     };
+
+    /// <summary>Over the chickens, under the item icon (450) and the bars over the head.</summary>
+    private const int TagOrder = 400;
 
     private const float BackdropPaddingX = 0.22f;
     private const float BackdropPaddingY = 0.10f;
@@ -74,12 +78,18 @@ public sealed class PlayerNameTag : MonoBehaviour
         // counts inside a layer: on 'Default' it sat under the pieces ('Items').
         MeshRenderer labelRenderer = tag._label.GetComponent<MeshRenderer>();
         labelRenderer.sortingLayerName = SortingLayerName;
-        labelRenderer.sortingOrder     = 400;
+        labelRenderer.sortingOrder     = TagOrder;
 
         tag._label.rectTransform.sizeDelta = new Vector2(4f, 1f);
 
         tag.CreateBackdrop(backdropColor);
         tag.FitBackdrop();
+
+        // Text and backdrop as one: when two tags overlap, one covers the other
+        // instead of both texts ending up over both backdrops.
+        SortingGroup group = go.AddComponent<SortingGroup>();
+        group.sortingLayerName = SortingLayerName;
+        group.sortingOrder     = TagOrder + owner.playerIndex;
 
         return tag;
     }
@@ -107,7 +117,7 @@ public sealed class PlayerNameTag : MonoBehaviour
         _backdrop.sprite       = _backdropSprite;
         _backdrop.color        = backdropColor;
         _backdrop.sortingLayerName = SortingLayerName;
-        _backdrop.sortingOrder     = 399; // justo por detrás del texto
+        _backdrop.sortingOrder     = TagOrder - 1; // justo por detrás del texto
     }
 
     private void FitBackdrop()

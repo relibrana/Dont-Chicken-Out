@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Rendering;
 
 /// <summary>
 /// Plays a list of sprites on a SpriteRenderer at a fixed frame rate, for art
@@ -70,6 +71,10 @@ public sealed class SpriteFlipbook : MonoBehaviour
     /// <summary>Sorting layer and order range of everything drawn under <paramref name="root"/> (e.g. a chicken).</summary>
     public static (int layerId, int minOrder, int maxOrder) SortingOf(Transform root)
     {
+        // Drawn as one whole: from outside only the group's own order counts.
+        SortingGroup group = root.GetComponentInChildren<SortingGroup>();
+        if (group != null && group.enabled) return (group.sortingLayerID, group.sortingOrder, group.sortingOrder);
+
         int layer = 0, min = int.MaxValue, max = int.MinValue;
         bool any = false;
         foreach (SpriteRenderer sr in root.GetComponentsInChildren<SpriteRenderer>())

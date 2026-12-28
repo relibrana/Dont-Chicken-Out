@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using DG.Tweening;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.InputSystem;
 
 /// <summary>
@@ -193,6 +194,26 @@ public sealed class PlayerController : MonoBehaviour, IKickable
         int defaultLayer = SortingLayer.NameToID("Default");
         foreach (SpriteRenderer sr in GetComponentsInChildren<SpriteRenderer>(true))
             if (sr.sortingLayerID == defaultLayer) sr.sortingLayerID = layer;
+    }
+
+    private const int DrawOrderStep = 10; // room between two chickens for their own effects (teleport hole, poof)
+
+    /// <summary>
+    /// Draws each chicken as one whole. Every rig uses the same layer and the
+    /// same part orders, so two chickens that overlapped mixed their parts (the
+    /// wing of one between the body and the eyes of the other). Higher slots go
+    /// in front. Always below 0: what is alone on the layer (anvil, potato) and
+    /// the tags stay over every chicken. On the rig root, so the death copy and
+    /// the portraits carry it too.
+    /// </summary>
+    private void SetDrawOrder(int slot)
+    {
+        Transform root = Skin != null ? Skin.transform : VisualRoot;
+        if (!root.TryGetComponent(out SortingGroup group)) group = root.gameObject.AddComponent<SortingGroup>();
+
+        int layer = SortingLayer.NameToID(drawSortingLayer);
+        if (SortingLayer.IsValid(layer)) group.sortingLayerID = layer;
+        group.sortingOrder = (slot - ChickenSkin.ColorLabels.Length) * DrawOrderStep;
     }
 
     private void OnDestroy()
@@ -657,6 +678,7 @@ public sealed class PlayerController : MonoBehaviour, IKickable
             block.SetBlockSprite(BlockSprite);
 
         if (skin != null) skin.SetColor(slot);
+        SetDrawOrder(slot);
 
         var renderers = GetComponentsInChildren<SpriteRenderer>();
         foreach (var sr in renderers)
