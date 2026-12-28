@@ -64,6 +64,7 @@ public sealed class LobbyFlow : MonoBehaviour
             if (uiModule != null && uiModule.cancel != null && uiModule.cancel.action != null
                 && uiModule.cancel.action.WasPressedThisFrame())
             {
+                if (AudioManager.Instance != null) AudioManager.Instance.MakeButtonSelectedSound();
                 _current.OnCancel();
                 return;
             }

@@ -486,6 +486,32 @@ public class AudioManager : MonoBehaviour
     public void MakeDeathSound() => PlaySound("player_death");
     public void MakeJoinSound()  => PlaySound("player_spawn");
 
-    public void MakeButtonSelectedSound() => PlaySound("button_selected");
-    public void MakeButtonHoverSound()    => PlaySound("button_hover");
+    // ── UI (Audio, dic 2026) ──────────────────────────────────────────────────
+    // Toda la interfaz comparte tres sonidos: dos para moverse y uno al pulsar.
+
+    private int _lastPressFrame = -1;
+
+    /// <summary>
+    /// El foco, un marco o un valor se movió hacia ahí: arriba y derecha comparten
+    /// sonido, abajo e izquierda el otro. Sin dirección no suena.
+    /// </summary>
+    public void MakeButtonMoveSound(Vector2 direction)
+    {
+        float step = Mathf.Abs(direction.x) > Mathf.Abs(direction.y) ? direction.x : direction.y;
+        if (step == 0f) return;
+
+        PlaySound(step > 0f ? "button_hover_up" : "button_hover_down");
+    }
+
+    /// <summary>
+    /// Se pulsó algo. El botón y lo que abre lo piden los dos en el mismo cuadro:
+    /// suena una sola vez, no dos encimadas.
+    /// </summary>
+    public void MakeButtonSelectedSound()
+    {
+        if (_lastPressFrame == Time.frameCount) return;
+
+        _lastPressFrame = Time.frameCount;
+        PlaySound("button_selected");
+    }
 }

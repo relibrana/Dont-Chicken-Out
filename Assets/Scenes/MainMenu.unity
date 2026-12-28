@@ -917,6 +917,7 @@ GameObject:
   m_Component:
   - component: {fileID: 238164400}
   - component: {fileID: 238164399}
+  - component: {fileID: 1641911465}
   m_Layer: 0
   m_Name: Slider
   m_TagString: Untagged
@@ -975,6 +976,18 @@ MonoBehaviour:
   m_OnValueChanged:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &1641911465
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 238164398}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0cf3872e23883d74db98cb2a920c099a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonSFX
 --- !u!224 &238164400
 RectTransform:
   m_ObjectHideFlags: 0
@@ -1007,6 +1020,7 @@ GameObject:
   m_Component:
   - component: {fileID: 253726505}
   - component: {fileID: 253726504}
+  - component: {fileID: 1690917939}
   m_Layer: 0
   m_Name: Slider
   m_TagString: Untagged
@@ -1065,6 +1079,18 @@ MonoBehaviour:
   m_OnValueChanged:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &1690917939
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 253726503}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0cf3872e23883d74db98cb2a920c099a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonSFX
 --- !u!224 &253726505
 RectTransform:
   m_ObjectHideFlags: 0
@@ -2026,6 +2052,7 @@ GameObject:
   m_Component:
   - component: {fileID: 384530694}
   - component: {fileID: 384530695}
+  - component: {fileID: 1258690946}
   m_Layer: 0
   m_Name: Slider
   m_TagString: Untagged
@@ -2106,6 +2133,18 @@ MonoBehaviour:
   m_OnValueChanged:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &1258690946
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 384530693}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0cf3872e23883d74db98cb2a920c099a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonSFX
 --- !u!1 &437993738
 GameObject:
   m_ObjectHideFlags: 0
@@ -3289,6 +3328,7 @@ GameObject:
   m_Component:
   - component: {fileID: 641317281}
   - component: {fileID: 641317280}
+  - component: {fileID: 1187448643}
   m_Layer: 0
   m_Name: Slider
   m_TagString: Untagged
@@ -3347,6 +3387,18 @@ MonoBehaviour:
   m_OnValueChanged:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &1187448643
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 641317279}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0cf3872e23883d74db98cb2a920c099a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonSFX
 --- !u!224 &641317281
 RectTransform:
   m_ObjectHideFlags: 0
@@ -6524,6 +6576,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1327804222}
   - component: {fileID: 1327804223}
+  - component: {fileID: 2078611209}
   m_Layer: 0
   m_Name: Slider
   m_TagString: Untagged
@@ -6604,6 +6657,18 @@ MonoBehaviour:
   m_OnValueChanged:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &2078611209
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1327804221}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0cf3872e23883d74db98cb2a920c099a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonSFX
 --- !u!1 &1362700444
 GameObject:
   m_ObjectHideFlags: 0
@@ -7382,6 +7447,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1433191580}
   - component: {fileID: 1433191579}
+  - component: {fileID: 1155792266}
   m_Layer: 0
   m_Name: Slider
   m_TagString: Untagged
@@ -7440,6 +7506,18 @@ MonoBehaviour:
   m_OnValueChanged:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &1155792266
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1433191578}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0cf3872e23883d74db98cb2a920c099a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonSFX
 --- !u!224 &1433191580
 RectTransform:
   m_ObjectHideFlags: 0
@@ -8061,6 +8139,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1553270155}
   - component: {fileID: 1553270154}
+  - component: {fileID: 1380726037}
   m_Layer: 0
   m_Name: Slider
   m_TagString: Untagged
@@ -8119,6 +8198,18 @@ MonoBehaviour:
   m_OnValueChanged:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &1380726037
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1553270153}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0cf3872e23883d74db98cb2a920c099a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonSFX
 --- !u!224 &1553270155
 RectTransform:
   m_ObjectHideFlags: 0
@@ -10850,6 +10941,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2083641198}
   - component: {fileID: 2083641197}
+  - component: {fileID: 1181295963}
   m_Layer: 0
   m_Name: Slider
   m_TagString: Untagged
@@ -10908,6 +11000,18 @@ MonoBehaviour:
   m_OnValueChanged:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &1181295963
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2083641196}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0cf3872e23883d74db98cb2a920c099a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonSFX
 --- !u!224 &2083641198
 RectTransform:
   m_ObjectHideFlags: 0

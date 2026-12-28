@@ -58,4 +58,10 @@ public abstract class LobbyScreen : MonoBehaviour
     {
         if (AudioManager.Instance != null) AudioManager.Instance.PlaySound(id);
     }
+
+    /// <summary>For what is moved without the menu's own navigation (the hen house frame, a CPU's level).</summary>
+    protected static void PlayMoveSound(Vector2 direction)
+    {
+        if (AudioManager.Instance != null) AudioManager.Instance.MakeButtonMoveSound(direction);
+    }
 }

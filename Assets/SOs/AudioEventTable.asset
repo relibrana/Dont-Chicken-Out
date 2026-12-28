@@ -222,14 +222,25 @@ MonoBehaviour:
     sustained: 1
     pitchParameter: 
     panParameter: 
-  - id: button_hover
+  - id: button_hover_up
     eventRef:
       Guid:
         Data1: -1132985366
         Data2: 1175203059
         Data3: 1687672247
         Data4: 1470056276
-      Path: event:/SFX/UI/Button Hover
+      Path: event:/SFX/UI/Button Hover Up
+    sustained: 0
+    pitchParameter: 
+    panParameter: 
+  - id: button_hover_down
+    eventRef:
+      Guid:
+        Data1: -1673195360
+        Data2: 1081929890
+        Data3: 1784463757
+        Data4: -554552277
+      Path: event:/SFX/UI/Button Hover Down
     sustained: 0
     pitchParameter: 
     panParameter: 
@@ -321,6 +332,61 @@ MonoBehaviour:
     sustained: 0
     pitchParameter: 
     panParameter: 
+  - id: lobby_join
+    eventRef:
+      Guid:
+        Data1: -1310524387
+        Data2: 1191311058
+        Data3: -1174554973
+        Data4: 147838373
+      Path: event:/SFX/Player/Spawn
+    sustained: 0
+    pitchParameter:
+    panParameter:
+  - id: lobby_ready
+    eventRef:
+      Guid:
+        Data1: -1930756512
+        Data2: 1094720920
+        Data3: -182165346
+        Data4: 1355167570
+      Path: event:/SFX/UI/Button Press
+    sustained: 0
+    pitchParameter:
+    panParameter:
+  - id: lobby_unready
+    eventRef:
+      Guid:
+        Data1: -1673195360
+        Data2: 1081929890
+        Data3: 1784463757
+        Data4: -554552277
+      Path: event:/SFX/UI/Button Hover Down
+    sustained: 0
+    pitchParameter:
+    panParameter:
+  - id: lobby_leave
+    eventRef:
+      Guid:
+        Data1: -1673195360
+        Data2: 1081929890
+        Data3: 1784463757
+        Data4: -554552277
+      Path: event:/SFX/UI/Button Hover Down
+    sustained: 0
+    pitchParameter:
+    panParameter:
+  - id: lobby_start
+    eventRef:
+      Guid:
+        Data1: 700978533
+        Data2: 1308073538
+        Data3: 1081932725
+        Data4: 1198024525
+      Path: event:/SFX/UI/Start Round
+    sustained: 0
+    pitchParameter:
+    panParameter:
   music:
   - id: Game
     eventRef:
@@ -374,61 +440,6 @@ MonoBehaviour:
         Data3: -670552141
         Data4: -1038299578
       Path: event:/BGM/Menu
-    sustained: 0
-    pitchParameter:
-    panParameter:
-  - id: lobby_join
-    eventRef:
-      Guid:
-        Data1: -1310524387
-        Data2: 1191311058
-        Data3: -1174554973
-        Data4: 147838373
-      Path: event:/SFX/Player/Spawn
-    sustained: 0
-    pitchParameter:
-    panParameter:
-  - id: lobby_ready
-    eventRef:
-      Guid:
-        Data1: -1930756512
-        Data2: 1094720920
-        Data3: -182165346
-        Data4: 1355167570
-      Path: event:/SFX/UI/Button Press
-    sustained: 0
-    pitchParameter:
-    panParameter:
-  - id: lobby_unready
-    eventRef:
-      Guid:
-        Data1: -1132985366
-        Data2: 1175203059
-        Data3: 1687672247
-        Data4: 1470056276
-      Path: event:/SFX/UI/Button Hover
-    sustained: 0
-    pitchParameter:
-    panParameter:
-  - id: lobby_leave
-    eventRef:
-      Guid:
-        Data1: -1132985366
-        Data2: 1175203059
-        Data3: 1687672247
-        Data4: 1470056276
-      Path: event:/SFX/UI/Button Hover
-    sustained: 0
-    pitchParameter:
-    panParameter:
-  - id: lobby_start
-    eventRef:
-      Guid:
-        Data1: 700978533
-        Data2: 1308073538
-        Data3: 1081932725
-        Data4: 1198024525
-      Path: event:/SFX/UI/Start Round
     sustained: 0
     pitchParameter:
     panParameter:

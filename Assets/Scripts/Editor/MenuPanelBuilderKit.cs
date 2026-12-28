@@ -222,6 +222,7 @@ internal static class MenuPanelBuilderKit
         slider.minValue = 0f;
         slider.maxValue = 1f;
         slider.value    = 1f;
+        go.AddComponent<UIButtonSFX>();
         return slider;
     }
 
