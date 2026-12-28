@@ -36,7 +36,7 @@ Hecha el 24 dic 2026: 9 commits sobre a11a968, fusionados con `main` (cea5f6c). 
 - Suelta el botón de la patada y sabe cargar la súper: espera a media barra o, más a menudo cuanto mayor el nivel, a la llena. Si tiene que huir, suelta lo que lleve desde media barra.
 - Simula el control en el aire, el frenado y el margen de borde nuevos.
 - Se aparta de la papa de un rival cuando está por explotar, porque ahora mata.
-- No sabe todavía esquivar a un rival con la barra roja.
+- Desde el 28 dic se aparta de un rival con la súper patada cargada, y los cinco niveles están vueltos a medir (`Docs/cpu.md`).
 
 ## Comprobado
 

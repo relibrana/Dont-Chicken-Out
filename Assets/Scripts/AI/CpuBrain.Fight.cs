@@ -82,8 +82,8 @@ public sealed partial class CpuBrain
         foreach (CpuItems.Danger d in CpuItems.Dangers)
         {
             if (_noticed.ContainsKey(d.Source)) continue;
-            // Its own potato is not something to run from: that one it has to hand over.
-            if (d.Owner == _controller && d.Source is HotPotatoState) { _noticed[d.Source] = float.PositiveInfinity; continue; }
+            // Its own potato is not something to run from: that one it has to hand over. Nor its own full bar.
+            if (d.Owner == _controller && (d.Source is HotPotatoState or SuperKickState)) { _noticed[d.Source] = float.PositiveInfinity; continue; }
             bool sees = d.Owner == _controller || Random.value < Settings.caution;
             _noticed[d.Source] = sees ? Now + Settings.reactionTime * Random.Range(1f, 1.8f) : float.PositiveInfinity;
         }

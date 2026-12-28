@@ -55,7 +55,7 @@ public sealed class CoopLobby : LobbyScreen
     [SerializeField] private string hostStartFmt    = "P{0}:  {1}  ¡A jugar!";
     [SerializeField] private string waitingText     = "Esperando a que todos estén listos…";
 
-    [Header("Cursor del anfitrión y CPU (solo editor y builds de desarrollo). {0} Seleccionar, {1} Volver, {2} moverse")]
+    [Header("Cursor del anfitrión y CPU. {0} Seleccionar, {1} Volver, {2} moverse")]
     [Tooltip("En su cuarto, listo.")]
     [SerializeField] private string hostReadyHint   = "{1}  Cancelar\n{2}  Moverte";
     [Tooltip("En su cuarto, con el marco en otro.")]
@@ -69,6 +69,8 @@ public sealed class CoopLobby : LobbyScreen
     [Tooltip("Texto de abajo cuando se podría empezar pero el marco está en otro cuarto.")]
     [SerializeField] private string hostAwayPrompt  = "{1}  Vuelve a tu cuarto para jugar";
     [SerializeField] private string cpuEditingPrompt = "Elige el nivel de la CPU";
+    [Tooltip("Texto de abajo cuando el anfitrión está listo y faltan pollos: puede jugar contra una CPU.")]
+    [SerializeField] private string addCpuPrompt     = "Muévete para añadir una CPU";
 
     public event Action                  BackRequested;
     public event Action<List<LobbySeat>> StartRequested;
@@ -313,8 +315,8 @@ public sealed class CoopLobby : LobbyScreen
     // ── Host cursor and CPU players (dic 2026) ────────────────────────────────
     // Once the host is ready, a frame in their colour marks their room and they
     // can move it to the others. What Select does depends on the room under it,
-    // with the same three controls everyone already uses. Editor and development
-    // builds only: without CPUs there is nothing to do in another room yet
+    // with the same three controls everyone already uses. Without CPUs
+    // (MatchSetup.CpuAllowed) there is nothing to do in another room yet
     // (inviting someone could live here later).
 
     private bool CursorActive => MatchSetup.CpuAllowed && _cursor >= 0;
@@ -522,7 +524,8 @@ public sealed class CoopLobby : LobbyScreen
             bool canStart = CanStart() && _hostSlot >= 0;
             startPrompt.text = canStart ? StartPrompt(_seats[_hostSlot])
                 : _editing >= 0         ? cpuEditingPrompt
-                : taken >= MinPlayers   ? waitingText : "";
+                : taken >= MinPlayers   ? waitingText
+                : CursorActive          ? addCpuPrompt : "";
         }
 
         RefreshRooms();

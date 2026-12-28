@@ -323,6 +323,10 @@ public sealed class PlayerInputHandler : MonoBehaviour
 
     private void OnJumpStarted(InputAction.CallbackContext ctx)
     {
+        // The jump waits for the next tick: pressed in a menu (A on "Continuar"),
+        // it would come out as a hop when the game goes on.
+        if (PauseManager.instance != null && PauseManager.instance.isPaused) return;
+
         _jumpPressed = true;
         OnJumpPressed?.Invoke();
     }
@@ -345,7 +349,14 @@ public sealed class PlayerInputHandler : MonoBehaviour
         OnKickPressed?.Invoke();
     }
 
-    private void OnKickCanceled(InputAction.CallbackContext ctx) => OnKickReleased?.Invoke();
+    private void OnKickCanceled(InputAction.CallbackContext ctx)
+    {
+        KickReleasedByDisconnect = ctx.control != null && !ctx.control.device.added;
+        OnKickReleased?.Invoke();
+    }
+
+    /// <summary>The last kick was not let go: its device went away with the button held.</summary>
+    public bool KickReleasedByDisconnect { get; private set; }
 
     private void OnUseItemStarted(InputAction.CallbackContext ctx) =>
         OnUseItemPressed?.Invoke();

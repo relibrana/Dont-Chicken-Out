@@ -33,7 +33,8 @@ public sealed class ChickenPortraitStudio : MonoBehaviour
     }
 
     private static ChickenPortraitStudio _instance;
-    private readonly Dictionary<int, Booth> _booths = new();
+    private readonly Dictionary<int, Booth> _booths  = new();
+    private readonly HashSet<Object>        _viewers = new();
 
     /// <summary>Portrait texture of <paramref name="player"/> (slot = colour and booth). Null if no player.</summary>
     public static RenderTexture PortraitOf(PlayerController player, int slot, int size = 256)
@@ -47,10 +48,18 @@ public sealed class ChickenPortraitStudio : MonoBehaviour
         return _instance.Get(player, slot, size);
     }
 
-    /// <summary>Turns the booth cameras and chickens on (portraits visible) or off.</summary>
-    public static void SetLive(bool live)
+    /// <summary>
+    /// <paramref name="viewer"/> has portraits on screen, or no longer does. The
+    /// booths run while anyone is looking: the scoreboard and the lost-pad menu
+    /// can overlap, and closing one must not freeze the other's chickens.
+    /// </summary>
+    public static void SetLive(Object viewer, bool visible)
     {
         if (_instance == null) return;
+        if (visible) _instance._viewers.Add(viewer);
+        else         _instance._viewers.Remove(viewer);
+
+        bool live = _instance._viewers.Count > 0;
         foreach (Booth booth in _instance._booths.Values)
         {
             if (booth.Camera  != null) booth.Camera.enabled = live;

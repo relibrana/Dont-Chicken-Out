@@ -27,6 +27,7 @@ public static class CpuItems
         Blast,   // a bomb, or someone's hot potato, about to go off: get out of its reach
         Column,  // the anvil's lane: get out from under it
         Goo,     // a mucous piece: do not touch it
+        Kick,    // a rival charging a super kick: half a bar stuns, a full one kills
     }
 
     public struct Danger
@@ -45,7 +46,7 @@ public static class CpuItems
             if (Kind == DangerKind.Goo) return 1f;
 
             Vector2 off = centre - Area.center;
-            if (Kind == DangerKind.Column) return 1f - Mathf.Abs(off.x) / (Area.width * 0.5f);
+            if (Kind is DangerKind.Column or DangerKind.Kick) return 1f - Mathf.Abs(off.x) / (Area.width * 0.5f);
 
             // The blast is a circle and has to touch the body, not its centre.
             float x = Mathf.Max(0f, Mathf.Abs(off.x) - 0.4f), y = Mathf.Max(0f, Mathf.Abs(off.y) - 1f);
@@ -66,6 +67,10 @@ public static class CpuItems
     private const float BlastRadius   = 2.25f;  // the bomb's 2 (the potato's too), with a little margin
     private const float BlastReach    = 3.3f;   // box around it that holds any chicken it could touch
     private const float AnvilHalfLane = 1.15f;
+    private const float BarSeen       = 0.6f;   // past half, on its way to the red one: anyone would step back by now
+    private const float KickHalfWidth = 3.4f;   // its reach (1.7) and as much again, to either side: it runs and turns in no time
+    private const float KickBelow     = 1.7f;   // it hits those standing a bit lower…
+    private const float KickAbove     = 0.9f;   // …hardly those higher up: one hop is enough
     private const float PotatoSeconds = 1.8f;   // fuse left when whoever carries it is worth running from: its blast kills those around
 
     private static float _refreshedAt = float.NegativeInfinity;
@@ -97,6 +102,17 @@ public static class CpuItems
                 GameObject item = items.GetChild(i).gameObject;
                 if (item.activeSelf) AddItem(item);
             }
+        }
+
+        foreach (PlayerController chicken in PlayerController.Active)
+        {
+            if (!chicken.IsAlive || !chicken.TryGetComponent(out SuperKickState super) || !super.IsActive || super.ChargeT < BarSeen) continue;
+            Vector2 at = chicken.transform.position;
+            Dangers.Add(new Danger
+            {
+                Kind = DangerKind.Kick, Source = super, Owner = chicken,
+                Area = new Rect(at.x - KickHalfWidth, at.y - KickBelow, KickHalfWidth * 2f, KickBelow + KickAbove),
+            });
         }
 
         foreach (PlayerController chicken in PlayerController.Active)

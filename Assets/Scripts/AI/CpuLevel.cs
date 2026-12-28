@@ -39,7 +39,7 @@ public struct CpuLevelSettings
     [Tooltip("Ganas de pelear: cuánto vale para él ir a patear a un rival frente a seguir subiendo, cuántas patadas da y si aprovecha las que le quedan a mano. 0 = nunca busca pelea.")]
     [Range(0f, 1f)] public float aggression;
 
-    [Tooltip("Probabilidad de darse cuenta de cada peligro (bomba, yunque, POW, papa caliente de otro, pieza con moco).")]
+    [Tooltip("Probabilidad de darse cuenta de cada peligro (bomba, yunque, POW, papa caliente de otro, súper patada cargada, pieza con moco).")]
     [Range(0f, 1f)] public float caution;
 
     [Tooltip("Lo bien que elige el momento de usar su ítem. Bajo = lo gasta en cuanto lo tiene y sin apuntar.")]

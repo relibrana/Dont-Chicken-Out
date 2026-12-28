@@ -62,10 +62,10 @@ public static class MatchSetup
     public static bool SoloTestAllowed => Debug.isDebugBuild;
 
     /// <summary>
-    /// CPU players (dic 2026, a test tool for now): added in the hen house.
-    /// Editor and Development builds only, like the solo test.
+    /// CPU players (dic 2026): added in the hen house, in every build, demo
+    /// included. False hides them and the host's frame.
     /// </summary>
-    public static bool CpuAllowed => Debug.isDebugBuild;
+    public static bool CpuAllowed => true;
 
     /// <summary>Chickens needed to start a match: 2, or 1 when <see cref="SoloTestAllowed"/>.</summary>
     public static int MinPlayers => SoloTestAllowed ? 1 : 2;

@@ -1,6 +1,6 @@
 # CPU (jugadores controlados por la máquina)
 
-Herramienta de testeo por ahora: solo en el editor y en builds de desarrollo (`MatchSetup.CpuAllowed`). Plan acordado el 18 dic 2026 con Andrés.
+Sale en todas las builds, demo incluida, desde el 28 dic 2026 (`MatchSetup.CpuAllowed`: ponerlo en `false` la quita junto con el marco del anfitrión). Empezar una partida solo, sin CPU, sigue siendo cosa del editor y de las builds de desarrollo. Plan acordado el 18 dic 2026 con Andrés.
 
 ## Cómo meter una CPU
 
@@ -15,6 +15,7 @@ En el Gallinero, cuando el anfitrión está listo aparece un **marco de su color
 
 - Moverse: stick o cruceta, WASD o flechas. En mando, **Start** empieza la partida con el marco en cualquier cuarto (si se está eligiendo un nivel, lo confirma).
 - El letrero de la CPU muestra su nivel con cinco rombos. Mientras se elige no está lista, así que no se puede empezar a medias.
+- Con el anfitrión listo y nadie más, abajo se lee «Muévete para añadir una CPU» (`CoopLobby.addCpuPrompt`). En el editor no sale, porque ahí uno solo ya puede empezar.
 - Una CPU cuenta para el mínimo de jugadores y nunca es anfitriona. En la arena su etiqueta es `CPU N · NvX`.
 - El marco y el letrero los construye `LobbyRoom` al vuelo con la tabla y la fuente del propio cuarto: no hay que regenerar la escena `Lobby`. Los textos se cambian en `CoopLobby`. A futuro, «Invitar» iría en el mismo sitio que «Añadir CPU».
 
@@ -24,7 +25,7 @@ Tres capas, en `CpuBrain` (partido en cuatro archivos: `CpuBrain.cs` subir y mov
 
 1. **Sentidos:** solo lo que ve un humano. Altura de los pies en pantalla (0 = borde inferior), posición frente al rival más alto (atrás / igualado / adelante, banda de ±2 u) y el terreno.
    - **Mapa compartido (`CpuTerrain`):** la pantalla en columnas de 0,25 u; cada columna lista las superficies donde cabe un pollo y el hueco libre encima. Se escanea como mucho cada 0,1 s, la primera CPU que pregunta, y todas razonan sobre el mismo mapa. Solo cuenta lo sólido y quieto: suelo, paredes y piezas colocadas que no estén cayendo. Cada columna mira una franja de 0,08 u y no una línea: entre los bloques de una pieza hay una rendija de 0,02 u, y una línea que cayera justo ahí veía un precipicio en medio de la torre (la CPU se quedaba clavada encima).
-   - **Lo que hay en juego (`CpuItems`):** igual de compartido, cada 0,1 s: huevos y dónde van a caer, zonas de peligro (radio de la bomba, columna del yunque, piezas con moco) y llantas.
+   - **Lo que hay en juego (`CpuItems`):** igual de compartido, cada 0,1 s: huevos y dónde van a caer, zonas de peligro (radio de la bomba, columna del yunque, alrededores de quien carga una súper patada, piezas con moco) y llantas.
 2. **Intenciones** (*utility AI*, `CpuIntents.cs`): cada intención propone las cosas que podría hacer desde ahí y gana la opción con más puntos. Todas usan la misma moneda (**unidades de altura − coste × segundos**), así que pelear o ir por un huevo solo ocurre si vale más que la altura que cuesta. Para añadir una, subclase de `CpuIntent` y meterla en la lista de `CpuBrain`.
 3. **Motor:** convierte el plan en botones de `PlayerInputHandler` (`CpuSetHeld`, `CpuPressJump`, `CpuPressPlaceBlock`…). Es el mismo camino que un mando, así que movimiento, colocar y patadas funcionan igual, y para el netcode la CPU es solo input.
 
@@ -34,7 +35,7 @@ Tres capas, en `CpuBrain` (partido en cuatro archivos: `CpuBrain.cs` subir y mov
 
 | Intención | Cuándo | Qué hace |
 |---|---|---|
-| Esquivar | Está dentro de una bomba o de la columna de un yunque y se ha dado cuenta | Sale caminando por su suelo o salta a otro |
+| Esquivar | Está al alcance de una bomba, bajo un yunque o cerca de un rival con la súper patada cargada, y se ha dado cuenta | Sale caminando por su suelo o salta a otro |
 | Trepar | Siempre | Lo mejor entre saltar a un saliente y colocar su pieza y subirse; si nada sirve, abrirse paso (ver abajo) |
 | Escapar | Es Trepar con los pies por debajo de `dangerHeight` | Lo mismo con más prisa, sin equivocarse de objetivo, sin pelear y sin ir a por huevos |
 | Atacar | Fuera de peligro, con pausas de 1,6 s (muy agresivo) a 6 s entre ataques | Patear a un rival o usar piezas contra él (ver abajo) |
@@ -77,6 +78,8 @@ Camina o salta hasta quedar al lado y lo patea. Si cayó en lo alto de una torre
 ### Peligros
 
 Cada peligro nuevo lo nota o no según la `caution` del nivel, una sola vez y tras su reacción; el que lanza ella misma lo nota siempre. Al notarlo suelta lo que hacía y sale; si está en el aire, se aparta. Además evita aterrizar en un peligro, en moco o chocar con una llanta, se aleja de quien lleva la papa y **salta justo antes de que estalle el POW**.
+
+**Súper patada de otro (28 dic):** cuando la barra de un rival pasa del 60 % (va camino de la roja, la que mata), sus alrededores son peligro: 3,4 u a cada lado, 1,7 por debajo y 0,9 por encima, así que basta con subirse a un escalón. Constantes en `CpuItems` (`BarSeen`, `KickHalfWidth`…). Medido con mitad de CPUs esquivando y mitad no, niveles 4 y 5, dando súper patadas a propósito cada 5 s (214 rondas): mueren así 41 de las que esquivan y 60 de las que no. En la partida entera no se nota: duran lo mismo. Se probó una zona de 4,4 u y no compensa: ganan menos.
 
 ### Su ítem (`PlayerItemSlot`)
 
@@ -130,11 +133,23 @@ Cada nivel mueve todas las perillas a la vez. Tabla en `CpuLevels.Defaults`; par
 
 Además: lo que tarda en seguir con lo que él mismo provocó (`reflexFactor`, fracción de la reacción), retraso al saltar y saltos cortos por error.
 
-**Sin volver a medir con la rama de Mateo (24 dic).** Primer dato con ella: 4 CPUs de niveles 2 a 5, 24 rondas en Unity; ganan 9 el 5, 8 el 4, 3 el 3 y 1 el 2 (3 sin ganador). Lo de abajo es de antes.
+Los valores de la tabla son del 23 dic.
 
-Los valores de la tabla son del 23 dic. Los porcentajes del banco se volvieron a medir el 24 dic, con la persecución nueva:
+**Medido con el juego actual (28 dic, después de integrar a Mateo).** Build normal del juego sin pantalla, dos CPUs de un nivel contra dos del siguiente, en `Main_Level`. Rondas que gana el nivel superior (al azar sería 50 %):
 
-- **Banco de simulación aparte** (física simplificada, no el juego), 80 rondas por pareja. Con huevos cada 6 s, que es el ritmo de `Main_Level`, el nivel superior gana al inmediato inferior: 2 contra 1, 70 %; 3 contra 2, 54 %; 4 contra 3, 61 %; 5 contra 4, 58 %. A dos niveles de distancia: 3 contra 1, 64 %; 5 contra 3, 71 %. Con pocos huevos (cada 22 s): 76, 53, 55 y 68 %. **El 2 y el 3 son casi iguales**: con 80 rondas, un 54 % no se distingue de un empate.
+| Pareja | Gana el superior | Rondas |
+|---|---|---|
+| 2 contra 1 | 60 % | 201 |
+| 3 contra 2 | 64 % | 219 |
+| 4 contra 3 | 63 % | 171 |
+| 5 contra 4 | 61 % | 226 |
+
+- **El 2 y el 3 no eran casi iguales**, como decía el banco: fue azar de una muestra corta. Se probó a separarlos más (bajar el 2, subir el 3 y el 4) y no mejoró: 63 % en 393 rondas, contra el 64 % de los valores de siempre. Se dejaron como estaban.
+- **Hacen falta unas 200 rondas por pareja.** Con los mismos valores, el 4 contra el 3 dio 66 % en una tanda de 148 y 52 % en otra de 112.
+
+### Mediciones antiguas (antes de la rama de Mateo)
+
+- **Banco de simulación aparte** (física simplificada, no el juego), 80 rondas por pareja. Con huevos cada 6 s, que es el ritmo de `Main_Level`, el nivel superior gana al inmediato inferior: 2 contra 1, 70 %; 3 contra 2, 54 %; 4 contra 3, 61 %; 5 contra 4, 58 %. A dos niveles de distancia: 3 contra 1, 64 %; 5 contra 3, 71 %. Con pocos huevos (cada 22 s): 76, 53, 55 y 68 %.
 - **Unity de verdad** (23 dic, copia del proyecto, 4 CPUs de niveles mezclados, 23 rondas): el 5 gana 14; el 1 gana 1 de las 14 que juega. Muestra pequeña: sirve para el orden, no para porcentajes.
 
 **La altura de huida alta perjudica.** Con 36 % el nivel 5 apenas le ganaba al 3 (58 %): pasaba demasiado rato huyendo, que es dar pasos cortos y no pelear. Con 20 % ganaba el 74 %.
@@ -143,7 +158,7 @@ Los valores de la tabla son del 23 dic. Los porcentajes del banco se volvieron a
 
 ## Depurar
 
-**F3** (o L3+R3), el mismo que el panel de rendimiento: encima de cada CPU sale un cartel `NvX · intención` con lo que está haciendo ("corre a saltar", "construir: va a su sitio", "espera que caiga su pieza", "patea para salir", "suelta la pieza", "apura el borde", "a por un rival", "patea la pieza de un rival", "salta a por el huevo", "se aparta en el aire", "salta el POW"…), una **X** del color del pollo en su objetivo y una **^** donde va a despegar. Funciona también en builds de desarrollo.
+**F3** (o L3+R3), el mismo que el panel de rendimiento: encima de cada CPU sale un cartel `NvX · intención` con lo que está haciendo ("corre a saltar", "construir: va a su sitio", "espera que caiga su pieza", "patea para salir", "suelta la pieza", "apura el borde", "a por un rival", "patea la pieza de un rival", "salta a por el huevo", "se aparta en el aire", "salta el POW"…), una **X** del color del pollo en su objetivo y una **^** donde va a despegar. Funciona en cualquier build, igual que el panel.
 
 En el editor, con Gizmos: una línea de los pies al despegue y del despegue al objetivo (cian = activo, gris = todavía reaccionando).
 
@@ -153,7 +168,6 @@ En el editor, con Gizmos: una línea de los pies al despegue y del despegue al o
 - No patea de vuelta una bomba ni aprovecha las llantas para rebotar.
 - **Por debajo de 50 FPS juega peor.** Medido: con menos cuadros que ticks las CPUs casi no suben. Probable causa: la vista previa de la pieza se actualiza una vez por cuadro (`PlayerBlockHandler.Update`). Sin arreglar.
 - Junto a una llanta a veces se queda sin opciones y da saltos "a la desesperada".
-- No esquiva a un rival que tiene la barra de la súper patada llena.
 - **Trepando** planifica un salto cada vez: no encadena rutas largas (solo busca ruta para pasar la papa). Baja o cruza a otra plataforma solo cuando se atasca.
 - Solo planea para salvarse si la tiran, no para llegar más lejos en un salto normal.
 - Los niveles 1–3 todavía pasan ratos sin ganar altura con mucha gente encima (caídas y empujones).

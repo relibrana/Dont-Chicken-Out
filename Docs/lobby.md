@@ -46,7 +46,7 @@ dos jugadores de teclado no se cruzan y los remapeos futuros se heredan):
 - **P1 (anfitrión)** es quien navegó el menú. Si su mando se desconecta, el siguiente jugador pasa a ser anfitrión.
 - **Inicio:** P1 pulsa Listo otra vez cuando **todos los que están dentro** están listos y hay **≥ 2**.
 - Start en un mando ya sentado cuenta como "Listo", no como "salir" (machacar Start no te saca del cuarto).
-- Un mando que se desconecta deja su cuarto libre.
+- Un mando que se desconecta deja su cuarto libre. Ya en la partida es distinto: se para y sale `ControllerLostMenu` hasta que todos vuelvan a tener mando.
 
 ## Al llegar al mapa (nivel = escenario jugable, nada más)
 
@@ -73,8 +73,8 @@ Para limpiar una escena que aún los tenga y conectar el marcador: **Tools > Don
   (`MatchSetup.SoloTestAllowed` = `Debug.isDebugBuild`), así que P1 puede iniciar solo. La ronda sigue viva
   mientras el pollo vive, recibe piezas de rango `Neutral` y al morir cuenta como empate: no suma huevo y
   arranca otra ronda. Se sale desde la pausa. En un build normal (demo, Steam) el mínimo sigue en 2.
-- **CPUs (solo testeo, dic 2026):** con el anfitrión listo, un marco se mueve entre los cuartos para añadir CPUs, elegir su
-  nivel (1–5) o quitarlas. Controles, arquitectura y niveles en `Docs/cpu.md`. Mismo filtro que el modo un jugador (`MatchSetup.CpuAllowed`).
+- **CPUs (en todas las builds desde el 28 dic 2026):** con el anfitrión listo, un marco se mueve entre los cuartos para añadir CPUs, elegir su
+  nivel (1–5) o quitarlas. Controles, arquitectura y niveles en `Docs/cpu.md`. Se quitan con `MatchSetup.CpuAllowed`. En una build normal, una persona sola necesita al menos una CPU para empezar.
 
 ## Dónde vive cada cosa
 

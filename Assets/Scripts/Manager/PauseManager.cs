@@ -14,9 +14,13 @@ public class PauseManager : MonoBehaviour
     [SerializeField] private TextMeshProUGUI playerName;
     [SerializeField] private Image playerUI;
 
+    [Tooltip("Prefab del aviso de mando desconectado (Prefabs/UI/ControllerLostMenu). Vacío = la partida no se para.")]
+    [SerializeField] private ControllerLostMenu controllerLostMenu;
+
     public bool isPaused { get; private set; } = false;
 
     private PlayerController currentPlayerController = null;
+    private int _openedFrame = -1;
 
     // ── Unity lifecycle ───────────────────────────────────────────────────────
 
@@ -26,6 +30,11 @@ public class PauseManager : MonoBehaviour
             instance = this;
         else
             Destroy(gameObject);
+    }
+
+    private void Start()
+    {
+        if (controllerLostMenu != null) Instantiate(controllerLostMenu);
     }
 
     // ── Public API ────────────────────────────────────────────────────────────
@@ -39,29 +48,25 @@ public class PauseManager : MonoBehaviour
     public void Resume()
     {
         if (!pauseMenuUI.activeSelf) return;
+        // Start is also "Back" in the menu: without this, the very press that
+        // opened it could close it (it did, on the first pause of P2, P3 and P4).
+        if (Time.frameCount == _openedFrame) return;
 
         AudioManager.Instance.MakeButtonSelectedSound();
-        isPaused = false;
-        pauseMenuUI.SetActive(false);
-        Time.timeScale = 1f;
-
-        if (currentPlayerController != null)
-        {
-            currentPlayerController.playerInput.SwitchCurrentActionMap("Player");
-            currentPlayerController = null;
-        }
+        ClosePauseMenu();
+        Unfreeze();
 
         EventSystem.current.SetSelectedGameObject(null);
     }
 
     public void Pause(PlayerController currentPC = null)
     {
-        if (pauseMenuUI.activeSelf) return;
+        if (isPaused) return;
 
         AudioManager.Instance.MakeButtonSelectedSound();
-        isPaused = true;
+        Freeze();
         pauseMenuUI.SetActive(true);
-        Time.timeScale = 0f;
+        _openedFrame = Time.frameCount;
 
         if (currentPC != null)
         {
@@ -76,6 +81,43 @@ public class PauseManager : MonoBehaviour
         }
 
         EventSystem.current.SetSelectedGameObject(selectedFirstButton);
+    }
+
+    /// <summary>
+    /// Stops the match for ControllerLostMenu, which decides when it goes on
+    /// (dic 2026). Takes the place of the pause menu if it was open.
+    /// </summary>
+    public void Hold()
+    {
+        ClosePauseMenu();
+        Freeze();
+    }
+
+    public void ReleaseHold() => Unfreeze();
+
+    private void ClosePauseMenu()
+    {
+        pauseMenuUI.SetActive(false);
+        if (currentPlayerController == null) return;
+
+        currentPlayerController.playerInput.SwitchCurrentActionMap("Player");
+        currentPlayerController = null;
+    }
+
+    private void Freeze()
+    {
+        isPaused = true;
+        Time.timeScale = 0f;
+
+        // A rumble ends on game time, which has just stopped.
+        foreach (PlayerController player in GameManager.instance.InGamePlayers)
+            if (player != null) player.StopRumble();
+    }
+
+    private void Unfreeze()
+    {
+        isPaused = false;
+        Time.timeScale = 1f;
     }
 
     public void GoToMenu()

@@ -346,6 +346,7 @@ public sealed class PlayerController : MonoBehaviour, IKickable
         if (!TryGetComponent(out SuperKickState charging) || !charging.Charging) return;
         int level = charging.ReleaseCharge();
         if (IsOnPause() || !IsAlive || IsMovementLocked) return;
+        if (_inputHandler.KickReleasedByDisconnect) return; // the charge is lost, not kicked
         // Quick taps still wait for the time between kicks, as without the item.
         if (Time.time < _nextKickTime) return;
         DoKick(level > 0);
@@ -781,6 +782,22 @@ public sealed class PlayerController : MonoBehaviour, IKickable
         _assignedScheme = schemeName;
         playerInput.SwitchCurrentControlScheme(_assignedScheme, playerInput.devices.ToArray());
         playerInput.SwitchCurrentActionMap("Player");
+    }
+
+    // ── Losing the pad in play (called by ControllerLostMenu) ─────────────────
+
+    /// <summary>A person with a device of their own. A CPU has none to lose.</summary>
+    public bool IsHuman => playerInput != null && playerInput.enabled;
+
+    /// <summary>False from the moment this player's pad goes away until they have one again.</summary>
+    public bool HasDevice => playerInput.devices.Count > 0;
+
+    /// <summary>From now on this player is on <paramref name="device"/>, and only on it.</summary>
+    public void AssignDevice(InputDevice device, string schemeName)
+    {
+        _assignedScheme = schemeName;
+        playerInput.user.UnpairDevices(); // also forgets the lost one: it would pair itself on top when it returns
+        playerInput.SwitchCurrentControlScheme(schemeName, device);
     }
 
     // ── Step sound (called by animation event) ────────────────────────────────

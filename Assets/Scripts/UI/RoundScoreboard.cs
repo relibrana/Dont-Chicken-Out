@@ -76,7 +76,7 @@ public sealed class RoundScoreboard : MonoBehaviour
             }
         }
 
-        ChickenPortraitStudio.SetLive(true);
+        ChickenPortraitStudio.SetLive(this, true);
 
         _fadeTween?.Kill();
         _fadeTween = _group.DOFade(1f, fade).SetUpdate(true);
@@ -91,7 +91,7 @@ public sealed class RoundScoreboard : MonoBehaviour
                            .OnComplete(() =>
                            {
                                gameObject.SetActive(false);
-                               ChickenPortraitStudio.SetLive(false);
+                               ChickenPortraitStudio.SetLive(this, false);
                            });
     }
 

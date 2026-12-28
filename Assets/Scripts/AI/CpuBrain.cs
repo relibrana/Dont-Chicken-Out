@@ -36,8 +36,8 @@ using UnityEngine;
 /// often it rethinks, how sloppy it is and how early it smells danger.
 /// F3 (DebugOverlay) shows over each CPU what it is doing.
 ///
-/// Built by PlayersManager for seats the lobby marked as CPU; editor and
-/// development builds only (MatchSetup.CpuAllowed).
+/// Built by PlayersManager for seats the lobby marked as CPU, in every build
+/// (MatchSetup.CpuAllowed).
 /// </summary>
 [DisallowMultipleComponent]
 public sealed partial class CpuBrain : MonoBehaviour
