@@ -131,7 +131,9 @@ public sealed class DisplaySettingsPanel : SettingsSection
         GameObject selected = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
         bool onRows = (resolutionSlider != null && selected == resolutionSlider.gameObject)
                    || (refreshSlider    != null && selected == refreshSlider.gameObject);
-        if ((SubmitPressed() && onRows) || Time.unscaledTime >= _applyAt) Try(pick);
+        bool pressed = onRows && SubmitPressed();
+        if (pressed) AudioManager.Instance?.MakeButtonSelectedSound();
+        if (pressed || Time.unscaledTime >= _applyAt) Try(pick);
     }
 
     // ── Resolution + frequency ────────────────────────────────────────────────

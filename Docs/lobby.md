@@ -88,7 +88,7 @@ Para limpiar una escena que aún los tenga y conectar el marcador: **Tools > Don
 | Rondas para ganar | Opciones 1 · 3 · 5 (por defecto 3). `GameManager.RoundsToWin` ← `MatchSetup.RoundsToWin` |
 | The Barn | `Map_TheBarn.asset` → escena `Main_Level` (el archivo de escena no se renombró). Preview = captura del inicio del nivel en `Assets/Sprites/Maps/Preview_TheBarn.png`; se rehace con **Tools > Don't Chicken Out > Actualizar preview de The Barn** |
 | Estilo (nov 2026) | Ventanas, botones, tarjetas, insignias, pistas y sello = tablas de madera del menú (`Sprites/NewArt/UIButton_Play` grande y `UIButton_Exit` pequeña, 9-slice; mitad izquierda lisa, derecha con plumas = foco). Fuente `DontChickenOutFont SDF` con CalSans de respaldo. Vive en `MenuPanelBuilderKit` (`PlankImage`, `PlankButton`, `GameFont`): cambiarlo ahí y regenerar la escena |
-| Sonidos | ids `lobby_join`, `lobby_ready`, `lobby_unready`, `lobby_leave`, `lobby_start` en `AudioEventTable.asset`, provisionalmente apuntando a eventos existentes (Spawn, Button Press/Hover, Start Round). Cuaac los cambia en FMOD sin tocar código |
+| Sonidos | ids `lobby_join`, `lobby_ready`, `lobby_unready`, `lobby_leave`, `lobby_start` en `AudioEventTable.asset`, provisionalmente apuntando a eventos existentes (Spawn, Button Press, Button Hover Down, Start Round). Moverse y pulsar: `Docs/audio-fmod.md` §2.1. Cuaac los cambia en FMOD sin tocar código |
 
 **Añadir un mapa:** crear su escena (en Build Settings) → crear un `MapDefinitionSO` → añadirlo a `MapCatalog`
 (y bajar `comingSoonSlots`). Sin código.

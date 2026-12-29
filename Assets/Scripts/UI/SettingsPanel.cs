@@ -73,7 +73,11 @@ public sealed class SettingsPanel : MonoBehaviour
         SettingsSection current = tabs[_active].section;
         if (current != null && current.IsModal)
         {
-            if (CancelPressed()) current.OnCancel();
+            if (CancelPressed())
+            {
+                AudioManager.Instance?.MakeButtonSelectedSound();
+                current.OnCancel();
+            }
             return;
         }
 
@@ -86,7 +90,7 @@ public sealed class SettingsPanel : MonoBehaviour
         int step = TabStep();
         if (step != 0 && tabs.Length > 1)
         {
-            AudioManager.Instance?.MakeButtonSelectedSound();
+            AudioManager.Instance?.MakeButtonMoveSound(new Vector2(step, 0f));
             Show((_active + step + tabs.Length) % tabs.Length, selectFirst: true);
             return;
         }

@@ -354,7 +354,7 @@ public sealed class CoopLobby : LobbyScreen
         if (step != Vector2Int.zero)
         {
             int next = RoomTowards(_cursor, step);
-            if (next >= 0) MoveCursor(next);
+            if (next >= 0) MoveCursor(next, step);
             return;
         }
 
@@ -367,7 +367,7 @@ public sealed class CoopLobby : LobbyScreen
 
         if (back)
         {
-            MoveCursor(_hostSlot);
+            MoveCursor(_hostSlot, Vector2.down);
         }
         else if (select)
         {
@@ -377,10 +377,10 @@ public sealed class CoopLobby : LobbyScreen
         }
     }
 
-    private void MoveCursor(int slot)
+    private void MoveCursor(int slot, Vector2 direction)
     {
         _cursor = slot;
-        PlayUISound("button_hover");
+        PlayMoveSound(direction);
         RefreshGlobal();
     }
 
@@ -451,7 +451,7 @@ public sealed class CoopLobby : LobbyScreen
         if (level == data.CpuLevel) return;
 
         data.CpuLevel = level;
-        PlayUISound("button_hover");
+        PlayMoveSound(new Vector2(delta, 0f));
         RefreshRooms();
     }
 

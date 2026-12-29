@@ -64,7 +64,9 @@ versiones viejas duplicadas (§3.4).
 | `bomb_lighter` | `event:/SFX/Items/Bomb Fuse` — **sostenido**, uno por bomba |
 | `game_countdown` / `game_start` / `win_round` | `event:/SFX/UI/{Countdown,Start Round,Win Round}` |
 | `button_selected` / `select` | `event:/SFX/UI/Button Press` |
-| `button_hover` | `event:/SFX/UI/Button Hover` |
+| `button_hover_up` / `button_hover_down` | `event:/SFX/UI/{Button Hover Up,Button Hover Down}` — moverse por la interfaz (§2.1) |
+| `lobby_join` / `lobby_ready` / `lobby_start` | prestados: `event:/SFX/Player/Spawn`, `event:/SFX/UI/{Button Press,Start Round}` |
+| `lobby_unready` / `lobby_leave` | prestado: `event:/SFX/UI/Button Hover Down` |
 | `Title` | `event:/SFX/UI/Title Animation` — evento de animación `PlaySFX("Title")` en el primer cuadro de `Animation/Title/Appear.anim` |
 | `scene_transitionIn` / `scene_transitionOut` | `event:/SFX/UI/Transition In` / `Transition Out` |
 | `super_kick` | `event:/SFX/Items/Super Kick` — sustituye a la patada normal mientras dura la súper patada |
@@ -117,6 +119,26 @@ Se cambia en el panel de audio del menú principal (`AudioSettingsPanel`, botón
   (`basePitch`/`pitchStep`/`maxPitch`). Ahora manda el índice de la celda.
 - **Paneo**: antes el código lo recortaba al 80% (`maxStereoPan`). Ahora manda el lado de pantalla
   sin recortar.
+
+### 2.1 Los sonidos de la interfaz (28 dic 2026)
+
+Toda la interfaz (menú, ajustes, lobby, Gallinero, pausa, mando desconectado) usa tres sonidos de Cuaac:
+
+| Qué hace la persona | Suena |
+|---|---|
+| Moverse hacia arriba o a la derecha; subir un valor | `button_hover_up` |
+| Moverse hacia abajo o a la izquierda; bajar un valor | `button_hover_down` |
+| Pulsar un botón, o volver con B / Esc | `button_selected` |
+
+- Va en `UI/UIButtonSFX`: **un componente en cada botón y en cada deslizador** (los builders de menús ya lo ponen).
+  Lo que se mueve sin la navegación del menú (el marco y el nivel de la CPU en el Gallinero, LB/RB en Ajustes)
+  llama a `AudioManager.MakeButtonMoveSound(dirección)`.
+- Solo suena lo que hace la persona: abrir una pantalla ya no suena por poner el foco en su primer botón.
+- Pulsar suena **una vez**. Antes lo pedían el botón y la pantalla que abría, y sonaban dos encimados.
+- Un botón desactivado (como «Continuar» sin mando) no suena al pulsarlo. El volumen suena cada 10 %.
+
+> ⚠️ Las filas `lobby_*` estuvieron en la lista `music` de la tabla desde el 16 nov, así que **el Gallinero no sonaba**
+> al entrar, ponerse listo o salir. Corregido el 28 dic: los efectos van en `sfx`.
 
 ---
 
