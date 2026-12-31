@@ -12,9 +12,9 @@ using UnityEngine;
 /// and the original window: the pulse accelerates against the whole window, not
 /// against each carrier's slice of it.
 ///
-/// Seen as the potato over the carrier's head (HotPotatoVisual), pulsing like
-/// the bomb; it goes off with the bomb's explosion where the carrier stands
-/// (design, oct 2026). No tint: the potato itself is the tell.
+/// Prototipo (dic 2026): se ve como un OVNI (HotPotatoVisual) que prende tres luces, sin número. Al terminar se lleva
+/// SOLO a quien persigue: no hay explosión, ni daño a otros pollitos, piezas, cajas o llantas. Al pollo gordo le
+/// quita la panza. Si el portador muere antes por otra causa, el ovni se va. El código conserva el nombre "HotPotato".
 /// </summary>
 public sealed class HotPotatoState : PlayerItemState
 {
@@ -22,14 +22,11 @@ public sealed class HotPotatoState : PlayerItemState
     private float _fuseWindow;
 
     private float _speedMultiplier = 1f;
-    private float _explosionRadius;
-    private float _explosionImpulse;
-    private int   _explosionBlockDamage;
-    private LayerMask _explosionLayers;
 
     private HotPotatoVisual _visualPrefab;
     private Vector3         _visualOffset;
     private HotPotatoVisual _visual;
+    private HotPotatoVisual _incoming; // the UFO that comes flying from whoever passed it
 
     private float _noTransferUntil;
 
@@ -53,44 +50,25 @@ public sealed class HotPotatoState : PlayerItemState
     public void Activate(
         float fuseSeconds,
         float speedMultiplier,
-        float explosionRadius,
-        float explosionImpulse,
-        int explosionBlockDamage,
-        LayerMask explosionLayers,
         HotPotatoVisual visualPrefab,
         Vector3 visualOffset)
     {
-        Begin(
-            fuseSeconds,
-            fuseSeconds,
-            speedMultiplier,
-            explosionRadius,
-            explosionImpulse,
-            explosionBlockDamage,
-            explosionLayers,
-            visualPrefab,
-            visualOffset);
+        Begin(fuseSeconds, fuseSeconds, speedMultiplier, visualPrefab, visualOffset, null);
     }
 
     private void Begin(
         float remaining,
         float window,
         float speedMultiplier,
-        float explosionRadius,
-        float explosionImpulse,
-        int explosionBlockDamage,
-        LayerMask explosionLayers,
         HotPotatoVisual visualPrefab,
-        Vector3 visualOffset)
+        Vector3 visualOffset,
+        HotPotatoVisual incoming)
     {
         _fuseWindow           = Mathf.Max(remaining, window);
         _speedMultiplier      = speedMultiplier;
-        _explosionRadius      = explosionRadius;
-        _explosionImpulse     = explosionImpulse;
-        _explosionBlockDamage = explosionBlockDamage;
-        _explosionLayers      = explosionLayers;
         _visualPrefab         = visualPrefab;
         _visualOffset         = visualOffset;
+        _incoming             = incoming;
         _noTransferUntil      = Time.time + TransferImmunitySeconds;
         _kickGraceUsed        = false;
 
@@ -100,15 +78,17 @@ public sealed class HotPotatoState : PlayerItemState
     protected override void OnStateStarted()
     {
         Movement.SpeedMultiplier = _speedMultiplier;
-        _visual = HotPotatoVisual.Spawn(_visualPrefab, transform, _visualOffset);
+        _visual   = _incoming != null ? _incoming : HotPotatoVisual.Spawn(_visualPrefab, transform, _visualOffset);
+        if (_incoming != null) _visual.Follow(transform);
+        _incoming = null;
     }
 
     protected override void OnStateEnded()
     {
         Movement.SpeedMultiplier = 1f;
 
-        // Hand-off or round reset: the potato just leaves this chicken. When it
-        // explodes, TakeVisual already moved it out of here before EndState.
+        // Carrier dead or round reset: the UFO flies away empty. On a hand-off or an
+        // abduction, TakeVisual already moved it out of here before EndState.
         if (_visual != null) _visual.Discard();
         _visual = null;
     }
@@ -118,21 +98,16 @@ public sealed class HotPotatoState : PlayerItemState
         // Measured against _fuseWindow, so a hand-off does not reset the
         // warning — the new carrier picks it up already pulsing fast.
         float urgency = 1f - Mathf.Clamp01(RenderRemaining / Mathf.Max(0.01f, _fuseWindow));
-        if (_visual != null)
-        {
-            _visual.Pulse(urgency);
-            _visual.SetCountdown(RenderRemaining, urgency);
-        }
+        if (_visual != null) _visual.SetUrgency(urgency);
     }
 
     // EndState goes first so that, when Controller.OnDeath reaches
-    // GameManager.OnPlayersDeath, this potato is no longer active and does not
-    // get detonated a second time.
+    // GameManager.OnPlayersDeath, this state is already over.
     protected override void OnStateExpired()
     {
         // A kick already pressed but whose hitbox has not opened yet: give it
         // the time to land. If it passes the potato, this state ends there and
-        // the receiver gets the (almost spent) clock; if not, it blows up after.
+        // the receiver gets the (almost spent) clock; if not, it is taken after.
         float sinceKick = Time.time - Controller.LastKickTime;
         if (!_kickGraceUsed && sinceKick >= 0f && sinceKick < KickResolveWindow)
         {
@@ -141,27 +116,24 @@ public sealed class HotPotatoState : PlayerItemState
             return;
         }
 
-        HotPotatoVisual visual = TakeVisual();
+        HotPotatoVisual ufo  = TakeVisual();
+        ChickenSkin     skin = Controller.Skin;
         EndState();
-        Explode(visual);
-        // The metal chicken survives its own potato: it goes off around it (GDD).
-        if (!ExplosionBlast.IsMetal(Controller))
-            Controller.OnDeath();
-    }
 
-    /// <summary>
-    /// The carrier died with the potato in hand (design, oct 2026): it goes off
-    /// right there. Called by GameManager before the dead chicken is moved away,
-    /// so the blast happens where they died. The carrier is already dying, so
-    /// it does not kill them again.
-    /// </summary>
-    public void DetonateOnCarrierDeath()
-    {
-        if (!IsActive) return;
+        SimEvents.Raise(SimEvent.HotPotatoExploded, transform.position, this);
 
-        HotPotatoVisual visual = TakeVisual();
-        EndState();
-        Explode(visual);
+        // Nada elimina al pollo gordo: el ovni solo le quita la panza.
+        bool isFat = TryGetComponent(out MetalChickenState fat) && fat.IsActive;
+        if (ufo != null) ufo.Abduct(takesCarrier: !isFat);
+        if (isFat)
+        {
+            fat.EndState();
+            return;
+        }
+
+        if (skin != null) skin.AbductedBy = ufo;
+        Controller.OnDeath();
+        if (skin != null) skin.AbductedBy = null;
     }
 
     /// <summary>
@@ -186,59 +158,16 @@ public sealed class HotPotatoState : PlayerItemState
 
         // Time left AND the original window travel together: the countdown is
         // one continuous clock owned by the potato, not by whoever holds it.
-        theirs.Begin(
-            Remaining,
-            _fuseWindow,
-            _speedMultiplier,
-            _explosionRadius,
-            _explosionImpulse,
-            _explosionBlockDamage,
-            _explosionLayers,
-            _visualPrefab,
-            _visualOffset);
+        theirs.Begin(Remaining, _fuseWindow, _speedMultiplier, _visualPrefab, _visualOffset, TakeVisual());
 
         EndState();
     }
 
-    /// <summary>Hands the potato over to the explosion so EndState does not discard it.</summary>
+    /// <summary>Lets the UFO out of this state so EndState does not send it away.</summary>
     private HotPotatoVisual TakeVisual()
     {
         HotPotatoVisual visual = _visual;
         _visual = null;
         return visual;
-    }
-
-    private void Explode(HotPotatoVisual visual)
-    {
-        Vector2 origin = transform.position;
-
-        if (visual != null) visual.Detonate(origin);
-        SimEvents.Raise(SimEvent.HotPotatoExploded, origin, this);
-
-        // Capsules (item lost), tires and charging bombs break too (GDD).
-        ExplosionBlast.BreakItems(origin, _explosionRadius, this);
-
-        Collider2D[] hits = Physics2D.OverlapCircleAll(origin, _explosionRadius, _explosionLayers);
-        // Un pollo se cuenta una vez aunque tenga varios colliders dentro (cuerpo, cabeza, patada).
-        var pushed = new System.Collections.Generic.HashSet<Rigidbody2D>();
-
-        foreach (Collider2D hit in hits)
-        {
-            if (hit.TryGetComponent(out BlockDamageable block))
-            {
-                block.TakeDamage(_explosionBlockDamage, Controller);
-                continue;
-            }
-
-            Rigidbody2D body = hit.attachedRigidbody;
-            if (body == null || !body.TryGetComponent(out PlayerController other)) continue;
-            if (other == Controller) continue;
-            if (!pushed.Add(body)) continue;
-
-            // Como la bomba, elimina a todo pollito dentro del radio,
-            // salvo el pollo metálico. Antes solo los empujaba.
-            if (!ExplosionBlast.IsMetal(other))
-                other.OnDeath();
-        }
     }
 }

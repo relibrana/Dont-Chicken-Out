@@ -503,7 +503,7 @@ public sealed partial class CpuBrain : MonoBehaviour
         public float JumpSpeed, Gravity, FallGravity;
         public float RunSpeed, AccelTime, AirAccelTime, DecelTime;
         public float MaxRise;
-        public float EdgeHang;   // running off an edge it stays up this long (coyote time)
+        public float EdgeHang;   // running off an edge it stays up this long
     }
 
     private Model _model;
@@ -524,7 +524,7 @@ public sealed partial class CpuBrain : MonoBehaviour
             RunSpeed       = (v != null ? v.maxSpeed : 8.5f) * ProgressionManager.Get(ProgressionVar.LateralSpeed) * _movement.SpeedMultiplier * _movement.ChargeSpeedMultiplier,
             AccelTime      = v != null ? Mathf.Max(0.01f, v.accelerationTime) : 0.1f,
             AirAccelTime   = v != null ? Mathf.Max(0.01f, v.airAccelerationTime) : 0.1f,
-            EdgeHang       = v != null ? v.coyoteTime : 0f,
+            EdgeHang       = v != null ? Mathf.Min(v.coyoteTime, PlayerMovement.EdgeHang) : 0f,
             DecelTime      = v != null ? Mathf.Max(0.01f, v.decelerationTime) : 0.2f,
             MaxRise        = peak * _movement.JumpMultiplier * _movement.JumpMultiplier / Mathf.Max(0.1f, _movement.GravityMultiplier),
         };
@@ -1202,7 +1202,7 @@ public sealed partial class CpuBrain : MonoBehaviour
             if (BoxFree(new Vector2(nx, c.y), extra)) c.x = nx;
             else vx = smoothing = 0f;
 
-            // Running off an edge it stays up, level with it, as long as it could still jump.
+            // Running off an edge it stays up, level with it, for a moment.
             if (hang > 0f)
             {
                 if (BoxFree(new Vector2(c.x, c.y - 0.08f), extra)) hang = Mathf.Abs(vx) > 1f || hang < _model.EdgeHang ? hang - dt : 0f;

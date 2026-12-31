@@ -9,6 +9,9 @@ public class KickCollider : MonoBehaviour
     // The collider is switched on per kick by the animation, so this resets then.
     private readonly System.Collections.Generic.HashSet<Object> _damagedThisKick = new();
 
+    // Prototipo (pollo gordo): el que lo patea sale rebotado en su panza. Perilla: 1 = como si le dieran una patada normal.
+    private const float BellyBounce = 0.64f;
+
     private void OnEnable() => _damagedThisKick.Clear();
 
     private void OnTriggerEnter2D(Collider2D other)
@@ -106,6 +109,20 @@ public class KickCollider : MonoBehaviour
                     && playerController.TryGetComponent(out HotPotatoState potato))
                 {
                     potato.TryTransferByKick(victim);
+                }
+
+                // Prototipo (pollo gordo): se mueve apenas y el que sale volando es quien lo pateó.
+                // No rebotan otro gordo ni la súper patada cargada, que es la respuesta contra él.
+                if (victimMetal)
+                {
+                    victim.Skin?.JiggleBelly();
+                    if (!metalActive && !superActive)
+                    {
+                        Vector2 back = new(-forceDirection.x * Mathf.Sign(transform.lossyScale.x), forceDirection.y);
+                        playerController.ReceiveKick(back * BellyBounce);
+                        gameObject.SetActive(false); // el golpe corta la patada a medias y su evento de cierre no llega
+                        return;
+                    }
                 }
             }
         }

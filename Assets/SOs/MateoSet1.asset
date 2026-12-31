@@ -23,7 +23,11 @@ MonoBehaviour:
   lowJumpMultiplier: 3
   glideResistance: 2.6
   glideFallSpeed: 2.8
-  coyoteTime: 0.25
+  cornerCorrection: 0.28
+  ledgeCorrection: 0.2
+  coyoteTime: 0.15
   jumpBufferTime: 0.15
+  placeBufferTime: 0.1
+  kickBufferTime: 0.05
   kickForce: {x: 20, y: 14}
   blockPlacementCD: 0

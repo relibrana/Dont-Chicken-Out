@@ -86,6 +86,8 @@ public class PoolingManager : MonoBehaviour
         {
             if (capsule != null) capsule.SetActive(false);
         }
+
+        MocoPatch.ClearAll();
     }
 
     public void ResetSingleBlocks(GameObject parent)

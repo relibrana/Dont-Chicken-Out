@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+  <!-- Prototipo: placeholder hecho con IA, no es de Arte. Blanca: el color lo pone el juego. -->
+  <defs><radialGradient id="g" cx="48" cy="48" r="46" gradientUnits="userSpaceOnUse"><stop offset=".3" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+  <circle cx="48" cy="48" r="46" fill="url(#g)"/><circle cx="48" cy="48" r="15" fill="#fff"/>
+</svg>

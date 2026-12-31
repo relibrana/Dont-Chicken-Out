@@ -73,24 +73,41 @@ MonoBehaviour:
   kickYank: 0.18
   yankDecay: 1.2
   maxStuckSeconds: 2
-  stuckTint: {r: 0.55, g: 0.9, b: 0.3, a: 1}
   splatFrames:
-  - {fileID: -1631678599, guid: 14ba2bf74511a1c4d9a09b5b37cb2366, type: 3}
-  - {fileID: -1498490229, guid: 14ba2bf74511a1c4d9a09b5b37cb2366, type: 3}
-  - {fileID: 1244475100, guid: 14ba2bf74511a1c4d9a09b5b37cb2366, type: 3}
-  - {fileID: -758746088, guid: 14ba2bf74511a1c4d9a09b5b37cb2366, type: 3}
-  - {fileID: -2000965197, guid: 14ba2bf74511a1c4d9a09b5b37cb2366, type: 3}
-  - {fileID: 1125387479, guid: 14ba2bf74511a1c4d9a09b5b37cb2366, type: 3}
-  - {fileID: -1914085615, guid: 14ba2bf74511a1c4d9a09b5b37cb2366, type: 3}
-  - {fileID: 623068937, guid: 14ba2bf74511a1c4d9a09b5b37cb2366, type: 3}
-  - {fileID: 1002765650, guid: 14ba2bf74511a1c4d9a09b5b37cb2366, type: 3}
-  - {fileID: -1384732209, guid: 14ba2bf74511a1c4d9a09b5b37cb2366, type: 3}
+  - {fileID: 21300000, guid: 40b414d7fbfd452285a09547e7415df9, type: 3}
+  - {fileID: 21300000, guid: ef488c5de2504ca4b849bb07d2ce7dcf, type: 3}
   flyingFrame: 1
-  pieceFillFrom: 2
-  pieceLoopFrom: 4
-  splatFps: 12
-  pieceOverlayOffset: {x: 0, y: 0.15}
-  pieceOverlayScale: 1
+  floorFrames:
+  - {fileID: 21300000, guid: fb0d66ee71eb49e4a8403ac9d1688cfa, type: 3}
+  - {fileID: 21300000, guid: d6d70d3dd0a7408c964a4b2c954138fd, type: 3}
+  - {fileID: 21300000, guid: 99726635c41148eaa7fb30429cd89e29, type: 3}
+  - {fileID: 21300000, guid: b8ab3d0bc23f4ab59a96508e5cb42412, type: 3}
+  - {fileID: 21300000, guid: 9ff3d7c076b84a8495167ae42d58f058, type: 3}
+  - {fileID: 21300000, guid: f2d5924744cc475a8d7a58065c0d0bfd, type: 3}
+  wallFrames:
+  - {fileID: 21300000, guid: 0917e39f128341c9b93fe7279b7f49fb, type: 3}
+  - {fileID: 21300000, guid: 9b2ca6f166d743b09c4e105d7bdbe1de, type: 3}
+  - {fileID: 21300000, guid: e3346eeb3b8a4eb6b20f6dc2bf875c2c, type: 3}
+  - {fileID: 21300000, guid: f404d7c1373d4368af7f1cc0e3a07ef3, type: 3}
+  - {fileID: 21300000, guid: 008bcdd352914a1da8170c990b2794c6, type: 3}
+  - {fileID: 21300000, guid: 500d450157fb4d1691610fc6f28a3b59, type: 3}
+  pieceFrames:
+  - {fileID: 21300000, guid: b86afd6efdcb4f3baf7abb452f05d3d5, type: 3}
+  - {fileID: 21300000, guid: 77b9e0472ede4e88888b5cb0ef930709, type: 3}
+  - {fileID: 21300000, guid: 31d17ea098ac474f9fe6aa3237622519, type: 3}
+  - {fileID: 21300000, guid: 3f0dffb053dd46b78e6ee58da57e820b, type: 3}
+  - {fileID: 21300000, guid: 5a7b0ff09e034596b0f5933c098d6253, type: 3}
+  - {fileID: 21300000, guid: 27e60485ae40405ebe7376e38711fb96, type: 3}
+  stuckStages:
+  - {fileID: 21300000, guid: ea38279ffb2c457a81419059d0f24917, type: 3}
+  - {fileID: 21300000, guid: 64bf21edebb24f05945fecda6bab37bc, type: 3}
+  - {fileID: 21300000, guid: 6563fcb2b0694a669545707c5cefcd84, type: 3}
+  - {fileID: 21300000, guid: 28470328f69c45038c6d5ab365f5f967, type: 3}
+  - {fileID: 21300000, guid: 35fae5f87f914966921a0641ef0da7eb, type: 3}
+  - {fileID: 21300000, guid: ef2dbcaecd814602982c65d56c4a60da, type: 3}
+  - {fileID: 21300000, guid: 1da5a13b079c4603b1c8a8e747d14ce3, type: 3}
+  dropSprite: {fileID: 21300000, guid: 146aac2959874832b61281d943195b39, type: 3}
+  gooFps: 8
 --- !u!50 &4000000000000000004
 Rigidbody2D:
   serializedVersion: 5
@@ -212,7 +229,7 @@ SpriteRenderer:
   m_SortingLayer: 2
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -1631678599, guid: 14ba2bf74511a1c4d9a09b5b37cb2366, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 40b414d7fbfd452285a09547e7415df9, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0

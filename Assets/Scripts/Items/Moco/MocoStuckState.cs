@@ -1,3 +1,4 @@
+using DG.Tweening;
 using UnityEngine;
 
 /// <summary>
@@ -13,6 +14,11 @@ using UnityEngine;
 /// movement press, wider for a kick. The yank moves the visual rig, never the
 /// body: the body is frozen on purpose and driven by the Rigidbody2D.
 ///
+/// Prototipo: the goo is drawn over the chicken, one mass around the body, no
+/// wider than it. Every press or kick tears a bit off, from the top down, and
+/// it stays put while the chicken jerks inside it. There is no life bar over the
+/// head (the GDD has one): what is left of the goo already tells how much is left.
+///
 /// A short immunity after release keeps a lingering trap from re-catching the
 /// victim on the same frame they escape.
 /// </summary>
@@ -26,7 +32,6 @@ public sealed class MocoStuckState : PlayerItemState
     private float _drainPerSecond;
     private float _kickPoints;
     private float _movePoints;
-    private Color _stuckTint;
 
     private float _releasedAt = float.NegativeInfinity;
 
@@ -39,9 +44,16 @@ public sealed class MocoStuckState : PlayerItemState
     private Transform _visual;
     private Vector3   _visualBase;
 
-    /// <summary>0–1 fill of the struggle bar. For the HUD once real UI exists.</summary>
+    /// <summary>0 just caught, 1 free. Picks how torn the goo looks.</summary>
     public float StruggleNormalized =>
         _struggleNeeded <= 0f ? 1f : Mathf.Clamp01(_struggleFilled / _struggleNeeded);
+
+    /// <summary>In play, not stuck already and not just freed.</summary>
+    public static bool CanCatch(PlayerController chicken) =>
+        chicken != null && chicken.isOnGame && chicken.IsAlive
+        && !(chicken.TryGetComponent(out MocoStuckState stuck) && (stuck.IsActive || stuck.HasReleaseImmunity));
+
+    protected override bool UsesTint => false; // el moco encima ya lo dice
 
     public bool HasReleaseImmunity =>
         !IsActive && Time.time - _releasedAt < ReleaseImmunitySeconds;
@@ -55,7 +67,8 @@ public sealed class MocoStuckState : PlayerItemState
         float moveYank,
         float kickYank,
         float yankDecay,
-        Color tint)
+        Sprite[] stages,
+        Sprite drop)
     {
         _struggleNeeded = Mathf.Max(1, strugglePresses);
         _struggleFilled = 0f;
@@ -65,10 +78,11 @@ public sealed class MocoStuckState : PlayerItemState
         _moveYank       = moveYank;
         _kickYank       = kickYank;
         _yankDecay      = Mathf.Max(0.01f, yankDecay);
-        _stuckTint      = tint;
+        _stages         = stages;
+        _drop           = drop;
 
         // Sin tope de tiempo; solo sale al gastar la vida del moco.
-        BeginState(1e6f, tint);
+        BeginState(1e6f, Color.white);
     }
 
     /// <summary>
@@ -94,8 +108,10 @@ public sealed class MocoStuckState : PlayerItemState
         // un pollo tironeando, no como una sola sacudida que se reinicia.
         _yankOffset = Mathf.Clamp(_yankOffset + yank * sign, -yank * 2f, yank * 2f);
 
-        if (_struggleFilled >= _struggleNeeded)
-            EndState();
+        bool free = _struggleFilled >= _struggleNeeded;
+        _hit = 1f;
+        ThrowDrops(free ? 9 : 4);
+        if (free) EndState();
     }
 
     /// <summary>Freed at once from outside: another chicken kicked them (GDD). The kick does not move them.</summary>
@@ -112,6 +128,7 @@ public sealed class MocoStuckState : PlayerItemState
         _visual     = Controller.VisualRoot;
         _visualBase = _visual != null ? _visual.localPosition : Vector3.zero;
         _yankOffset = 0f;
+        _hit        = 1f;
     }
 
     protected override void OnTick()
@@ -121,14 +138,7 @@ public sealed class MocoStuckState : PlayerItemState
             _struggleFilled = Mathf.Max(0f, _struggleFilled - _drainPerSecond * Time.fixedDeltaTime);
     }
 
-    protected override void OnRender()
-    {
-        TickYank();
-
-        // Placeholder feedback until the bar has real UI: the tint washes out
-        // as the victim gets closer to breaking free.
-        SetTintColor(Color.Lerp(_stuckTint, Color.white, StruggleNormalized * 0.7f));
-    }
+    protected override void OnRender() => TickYank();
 
     private void TickYank()
     {
@@ -140,68 +150,58 @@ public sealed class MocoStuckState : PlayerItemState
         _visual.localPosition = _visualBase + new Vector3(_yankOffset, 0f, 0f);
     }
 
-    // ── Barra de vida del moco sobre la cabeza (como la de la súper patada) ──
-    private static readonly Vector3 BarOffset = new(0f, 2f, 0f);
-    private const float BarWidth = 1.2f, BarHeight = 0.16f;
-    private SpriteRenderer _barBack, _barFill;
-    private readonly System.Collections.Generic.List<SpriteRenderer> _barMarks = new();
+    // ── El moco encima del pollito ───────────────────────────────────────────
+    // El dibujo no pasa del ancho del pollito: así nadie cree que tocarlo también lo pega.
+    private const float GooDrop = 0.48f; // cuánto baja del centro: cubre el cuerpo y deja ver la cara
+    private const float HitPop = 0.1f, HitSeconds = 0.15f; // cuánto se hincha con cada golpe y lo que tarda en volver
+    private const float DropReach = 1.3f, DropSeconds = 0.45f;
 
-    private void LateUpdate()
+    private Sprite[] _stages; // de entero a casi roto
+    private Sprite   _drop;
+    private SpriteRenderer _goo;
+    private float _hit;
+
+    private void DrawGoo()
     {
-        if (!IsActive)
-        {
-            if (_barBack != null) { _barBack.enabled = _barFill.enabled = false; foreach (var m in _barMarks) m.enabled = false; }
-            return;
-        }
+        if (_stages == null || _stages.Length == 0) return;
+        if (_goo == null) _goo = SpriteFlipbook.SpawnSprite("MocoStuck", _stages[0], transform.position, 1f, SortingLayer.NameToID("Characters"), 454);
 
-        if (_barBack == null)
-        {
-            Sprite px = Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 4, 4), new Vector2(0.5f, 0.5f), 4f);
-            _barBack = MakeBar("MocoBarBack", px, new Color(0f, 0f, 0f, 0.6f), 460);
-            _barBack.transform.localScale = new Vector3(BarWidth + 0.08f, BarHeight + 0.08f, 1f);
-            _barFill = MakeBar("MocoBarFill", px, new Color(0.55f, 0.9f, 0.3f, 1f), 461);
-            // Una raya entre cada punto de vida.
-            int lives = Mathf.RoundToInt(_struggleNeeded);
-            for (int i = 1; i < lives; i++)
-            {
-                SpriteRenderer m = MakeBar("MocoBarMark", px, Color.black, 462);
-                m.transform.localScale = new Vector3(0.04f, BarHeight, 1f);
-                _barMarks.Add(m);
-            }
-        }
+        _hit = Mathf.MoveTowards(_hit, 0f, Time.deltaTime / HitSeconds);
+        float wobble = Mathf.Sin(Time.time * 7f) * 0.03f;
+        _goo.enabled = true;
+        _goo.sprite  = _stages[Mathf.Min(_stages.Length - 1, Mathf.FloorToInt(StruggleNormalized * _stages.Length + 0.001f))];
+        _goo.transform.position   = transform.position + Vector3.down * GooDrop;
+        _goo.transform.localScale = new Vector3(1f + wobble, 1f - wobble, 1f) * (1f + HitPop * _hit);
+    }
 
-        float life = 1f - StruggleNormalized;
-        Vector3 p = transform.position + BarOffset;
-        _barBack.enabled = _barFill.enabled = true;
-        _barBack.transform.position   = p;
-        _barFill.transform.localScale = new Vector3(BarWidth * life, BarHeight, 1f);
-        _barFill.transform.position   = p + Vector3.left * (BarWidth * (1f - life) * 0.5f);
-        for (int i = 0; i < _barMarks.Count; i++)
+    /// <summary>Bits of goo that fly off and fall.</summary>
+    private void ThrowDrops(int count)
+    {
+        if (_drop == null) return;
+        for (int i = 0; i < count; i++)
         {
-            _barMarks[i].enabled = true;
-            _barMarks[i].transform.position = p + Vector3.right * (BarWidth * ((i + 1f) / (_barMarks.Count + 1f) - 0.5f));
+            Vector2 from = (Vector2)transform.position + Random.insideUnitCircle * 0.4f + Vector2.down * 0.4f;
+            SpriteRenderer drop = SpriteFlipbook.SpawnSprite("MocoDrop", _drop, from, Random.Range(0.5f, 0.9f), SortingLayer.NameToID("Characters"), 455);
+            Vector2 to = from + new Vector2(Random.Range(-DropReach, DropReach), Random.Range(-1.2f, -0.4f));
+            drop.transform.DOScale(0f, DropSeconds * 0.4f).SetDelay(DropSeconds * 0.6f).SetLink(drop.gameObject);
+            drop.transform.DOJump(to, Random.Range(0.5f, 1.1f), 1, DropSeconds).SetLink(drop.gameObject)
+                .OnComplete(() => Destroy(drop.gameObject));
         }
     }
 
-    private static SpriteRenderer MakeBar(string name, Sprite sprite, Color color, int order)
+    private void LateUpdate()
     {
-        var sr = new GameObject(name).AddComponent<SpriteRenderer>();
-        sr.sprite = sprite;
-        sr.color  = color;
-        sr.sortingLayerName = "Characters";
-        sr.sortingOrder     = order;
-        return sr;
+        if (IsActive) DrawGoo();
     }
 
     private void OnDestroy()
     {
-        if (_barBack != null) Destroy(_barBack.gameObject);
-        if (_barFill != null) Destroy(_barFill.gameObject);
-        foreach (var m in _barMarks) if (m != null) Destroy(m.gameObject);
+        if (_goo != null) Destroy(_goo.gameObject);
     }
 
     protected override void OnStateEnded()
     {
+        if (_goo != null) _goo.enabled = false;
         Movement.HoldPosition = false;
         Controller.PopMovementLock();
 

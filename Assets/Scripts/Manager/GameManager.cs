@@ -377,10 +377,7 @@ public class GameManager : MonoBehaviour
 
         Vector2 deathPosition = player.transform.position;
 
-        // A dead chicken keeps no power-up (design, oct 2026). The hot potato
-        // goes off on the spot, so it must detonate before the body is switched off.
-        if (player.TryGetComponent(out HotPotatoState potato))
-            potato.DetonateOnCarrierDeath();
+        // A dead chicken keeps no power-up (design, oct 2026). Prototipo: la papa caliente (ovni) ya no explota aquí, se va.
         PlayerItemState.EndAll(player.gameObject);
 
         // Switched off where it died, not moved to a "death zone": a body parked
@@ -395,7 +392,7 @@ public class GameManager : MonoBehaviour
 
         FeatherVFXController.Instance?.EmitDeath(deathPosition);
 
-        CheckWinner();
+        CheckWinner(abducted: player.Skin != null && player.Skin.AbductedBy != null);
     }
 
     // ── Start sequence ────────────────────────────────────────────────────────
@@ -498,7 +495,7 @@ public class GameManager : MonoBehaviour
         return GameStatus.Neutral;
     }
 
-    private void CheckWinner()
+    private void CheckWinner(bool abducted)
     {
         currPlayersAlive = 0;
         for (int i = 0; i < playersAlive.Length; i++)
@@ -511,6 +508,17 @@ public class GameManager : MonoBehaviour
         if (currPlayersAlive == 1)
         {
             StopCheckerCoroutine();
+
+            // Prototipo (ovni): si se lleva al último rival, la cámara y el marcador esperan a que se vaya con él.
+            // La ronda ya está ganada: en esa espera el ganador no puede morir.
+            if (abducted)
+            {
+                ChangeGameState(GameState.Win);
+                winSequence?.Kill();
+                winSequence = DOVirtual.DelayedCall(HotPotatoVisual.AbductionSeconds, CelebrateWinner, false);
+                return;
+            }
+
             cameraRig.FocusWinner(winner.transform);
 
             DOVirtual.DelayedCall(tieThresHold, () =>
@@ -527,7 +535,7 @@ public class GameManager : MonoBehaviour
 
             // Tie: nobody scores, next round.
             matchWon = false;
-            if (scoreboard != null) scoreboard.Show(inGamePlayers, RoundsToWin);
+            if (scoreboard != null && !PlayersManager.IsSandbox) scoreboard.Show(inGamePlayers, RoundsToWin);
             winSequence?.Kill();
             winSequence = DOVirtual.DelayedCall(betweenRoundsTime, () => CheckGameWon(false), false);
         }
@@ -538,7 +546,12 @@ public class GameManager : MonoBehaviour
         if (gameState == GameState.Win) return;
 
         ChangeGameState(GameState.Win);
-        winner.roundsWon++;
+        CelebrateWinner();
+    }
+
+    private void CelebrateWinner()
+    {
+        if (!PlayersManager.IsSandbox) winner.roundsWon++; // Prototipo (sandbox): la partida nunca termina
         cameraRig.FocusWinner(winner.transform);
         winSequence?.Kill();
 
@@ -546,7 +559,7 @@ public class GameManager : MonoBehaviour
         // the match result is decided here, from the chickens' own round count.
         bool wonGame = winner.roundsWon >= RoundsToWin;
         matchWon = wonGame;
-        if (scoreboard != null) scoreboard.Show(inGamePlayers, RoundsToWin);
+        if (scoreboard != null && !PlayersManager.IsSandbox) scoreboard.Show(inGamePlayers, RoundsToWin);
 
         // Match won: menu music entering at "Victory C" (GameState 1 in
         // event:/BGM/Menu) instead of from the top of the track.

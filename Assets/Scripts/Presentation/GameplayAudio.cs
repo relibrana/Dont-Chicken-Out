@@ -49,9 +49,8 @@ public static class GameplayAudio
             case SimEvent.BombFuseLit:        audio.PlaySoundFor("bomb_lighter", e.Source, e.Position); break;
             case SimEvent.BombFuseOut:        audio.StopSoundFor("bomb_lighter", e.Source);    break;
             case SimEvent.BombExploded:       audio.PlaySoundAt("bomb_explosion", e.Position); break;
-            // Same blast as the bomb (design, oct 2026). Give it its own id if
-            // Audio authors a different sound for it.
-            case SimEvent.HotPotatoExploded:  audio.PlaySoundAt("bomb_explosion", e.Position); break;
+            // Prototipo: el ovni se lleva al portador. Sonido prestado del teleporte hasta que Audio haga el suyo.
+            case SimEvent.HotPotatoExploded:  audio.PlaySoundAt("teleport", e.Position);       break;
             // The event covers the whole 3-2-1-JUMP! sequence (Audio synced it in FMOD).
             case SimEvent.PowCountdownStarted: audio.PlaySound("pow");                         break;
             // Round ended mid-countdown: cut the sequence sound (the row is sustained for this).

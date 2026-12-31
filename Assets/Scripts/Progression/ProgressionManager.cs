@@ -170,7 +170,7 @@ public sealed class ProgressionManager : MonoBehaviour
     /// </summary>
     public void Tick(float deltaTime)
     {
-        if (values == null) return;
+        if (values == null || PlayersManager.IsSandbox) return; // Prototipo (sandbox): sin listón, nada se acelera
 
         if (_recoveryTimer > 0f)
             _recoveryTimer -= deltaTime;

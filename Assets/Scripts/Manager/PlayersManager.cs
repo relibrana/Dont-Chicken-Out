@@ -30,6 +30,9 @@ public class PlayersManager : MonoBehaviour
 
     private int _seated;
 
+    /// <summary>Prototipo (sandbox): Play directo en el nivel, en el editor. Ver <see cref="Sandbox"/>.</summary>
+    public static bool IsSandbox { get; private set; }
+
     private void Awake()
     {
         // Leftover from the old in-arena join: if a PlayerInputManager is still
@@ -40,6 +43,16 @@ public class PlayersManager : MonoBehaviour
 
     private void Start()
     {
+        IsSandbox = false;
+#if UNITY_EDITOR
+        if (!MatchSetup.HasSeats && Keyboard.current != null)
+        {
+            IsSandbox = true;
+            SeatSandbox();
+            StartCoroutine(StartMatchWhenVisible());
+            return;
+        }
+#endif
         foreach (LobbySeat seat in MatchSetup.Seats)
         {
             if (seat.IsCpu)
@@ -81,6 +94,20 @@ public class PlayersManager : MonoBehaviour
 
         GameManager.instance.TriggerStartSequence();
     }
+
+#if UNITY_EDITOR
+    /// <summary>Prototipo (sandbox): P1 con teclado y mando a la vez, y un muñeco quieto al centro.</summary>
+    private void SeatSandbox()
+    {
+        Seat(Keyboard.current, "Keyboard1", 0);
+        PlayerInput p1 = PlayerInput.all[0];
+        foreach (Gamepad pad in Gamepad.all)
+            UnityEngine.InputSystem.Users.InputUser.PerformPairingWithDevice(pad, p1.user);
+        p1.actions.bindingMask = null; // sin esto solo escucha el esquema del teclado
+
+        SeatCpu(1, 0);
+    }
+#endif
 
     /// <param name="slot">Lobby room (0..3): fixes spawn, colour and player index.</param>
     private void Seat(InputDevice device, string schemeName, int slot)
@@ -132,20 +159,24 @@ public class PlayersManager : MonoBehaviour
         cpu.name = $"CPU_P{slot + 1}";
         if (cpu.TryGetComponent(out PlayerInput playerInput)) playerInput.enabled = false;
         cpu.GetComponent<PlayerInputHandler>().DriveByCpu();
-        cpu.AddComponent<CpuBrain>().Configure(level, CpuLevels.Get(level, cpuTuning));
+        bool dummy = level == 0; // Prototipo (sandbox): sin cerebro no hace nada
+        if (!dummy) cpu.AddComponent<CpuBrain>().Configure(level, CpuLevels.Get(level, cpuTuning));
 
         cpu.transform.SetParent(null, true); // wakes up here, already a CPU
         Destroy(holder);
 
         PlayerController playerController = cpu.GetComponent<PlayerController>();
-        playerController.TeleportTo(spawnPoints[slot].position);
+        Vector3 spawn = spawnPoints[slot].position;
+        if (dummy && Camera.main != null) spawn.x = Camera.main.transform.position.x;
+        playerController.TeleportTo(spawn);
         GameManager.instance.AddPlayer(
             playerController,
-            spawnPoints[slot].position,
+            spawn,
             materialsSO.playerMaterials[slot],
             slot
         );
-        playerController.SetDisplayName($"CPU {slot + 1} · Nv{CpuLevels.Clamp(level)}");
+        playerController.SetDisplayName(dummy ? "Muñeco" : $"CPU {slot + 1} · Nv{CpuLevels.Clamp(level)}");
+        if (dummy) gameObject.AddComponent<Sandbox>().Setup(playerController);
         _seated++;
     }
 }

@@ -80,9 +80,9 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 1152462753
   m_SortingLayer: 4
-  m_SortingOrder: 10
+  m_SortingOrder: 380
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 19c7460e2e421fd49be0e573ba26c2ec, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 20a36663f70b46ffaa7617264fea18fd, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -105,18 +105,9 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   spriteRenderer: {fileID: 5150000000000000003}
-  breathStartHz: 1.5
-  breathEndHz: 9
-  breathStartAmplitude: 0.04
-  breathEndAmplitude: 0.16
-  explosionFrames:
-  - {fileID: 1740000105, guid: 45839f3b8f333664ba1a944b25ba2bd8, type: 3}
-  - {fileID: 1740000106, guid: 45839f3b8f333664ba1a944b25ba2bd8, type: 3}
-  - {fileID: 1740000107, guid: 45839f3b8f333664ba1a944b25ba2bd8, type: 3}
-  - {fileID: 1740000108, guid: 45839f3b8f333664ba1a944b25ba2bd8, type: 3}
-  - {fileID: 1740000109, guid: 45839f3b8f333664ba1a944b25ba2bd8, type: 3}
-  - {fileID: 1740000110, guid: 45839f3b8f333664ba1a944b25ba2bd8, type: 3}
-  - {fileID: 1740000111, guid: 45839f3b8f333664ba1a944b25ba2bd8, type: 3}
-  explosionFps: 12
-  shakeDuration: 0.25
-  shakeAmplitude: 0.55
+  stages:
+  - {fileID: 21300000, guid: 20a36663f70b46ffaa7617264fea18fd, type: 3}
+  - {fileID: 21300000, guid: f8a3d258841d40419191efd756492d2f, type: 3}
+  - {fileID: 21300000, guid: aec24ca0cf044490ad2b6455c4651a00, type: 3}
+  lightSprite: {fileID: 21300000, guid: 9964637a0d6f436aa525395415c6a3cb, type: 3}
+  beamSprite: {fileID: 21300000, guid: 059520fbc6734956827a82d892d9b890, type: 3}

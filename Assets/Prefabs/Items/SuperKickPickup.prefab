@@ -47,4 +47,22 @@ MonoBehaviour:
   duration: 15
   blockDamage: 1
   impulseMultiplier: 2
-  carrierTint: {r: 1, g: 0.55, b: 0.1, a: 1}
+  carrierTint: {r: 1, g: 0.28, b: 0.22, a: 1}
+  version: 0
+  chargingFlame:
+  - {fileID: 21300000, guid: 97e78b6e91554dc6ba81c0466cd36b69, type: 3}
+  - {fileID: 21300000, guid: 4a33e1016c7940568d3ff1681d2f4043, type: 3}
+  - {fileID: 21300000, guid: 800e7566d5c0452786bd14e0eb0b1047, type: 3}
+  - {fileID: 21300000, guid: 7269b906c51e45c3922c3b00ba78667c, type: 3}
+  stunFlame:
+  - {fileID: 21300000, guid: 1feaca1ec03d480cbf18fe55c5934a94, type: 3}
+  - {fileID: 21300000, guid: 339622a537fe466a854caa6fca7a4b46, type: 3}
+  - {fileID: 21300000, guid: daec86df7181429896f19092ece05f59, type: 3}
+  - {fileID: 21300000, guid: f5a2185f2d2d4e7e8f091d3184829809, type: 3}
+  killFlame:
+  - {fileID: 21300000, guid: 7914c98c49d84b7dbfe41b2f8d200227, type: 3}
+  - {fileID: 21300000, guid: e1a6f73205b14e96b579b6f58b4c1607, type: 3}
+  - {fileID: 21300000, guid: a33f54f3bba1485e84b0bb68437091f3, type: 3}
+  - {fileID: 21300000, guid: c5906294680f4077b880bd88661570a9, type: 3}
+  smoke: {fileID: 21300000, guid: 7ca7347505ac445288af6a6f863e14e2, type: 3}
+  glove: {fileID: 21300000, guid: 0c70989e0d3f440e8193a2d8e5956f72, type: 3}

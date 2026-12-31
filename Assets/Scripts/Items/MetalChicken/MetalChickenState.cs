@@ -6,12 +6,13 @@ using UnityEngine;
 /// kills or stuns it, and its own kick is stronger. The only defensive item.
 /// Queried by KickCollider for the kick impulse multiplier.
 ///
-/// Look (nov 2026): the new rig puts on its "Metal" pieces (helmet, armour,
-/// wing guards, boots) instead of the grey tint; the old rig keeps the tint.
+/// Prototipo (dic 2026): ahora es el POLLO GORDO, porque el metal no se leía y chocaba con las skins.
+/// Mismas habilidades, pero quien lo patea sale rebotado (KickCollider) y se ve con panza (ChickenSkin).
+/// El código conserva el nombre "Metal".
 /// </summary>
 public sealed class MetalChickenState : PlayerItemState
 {
-    protected override string Label => "Metal Body";
+    protected override string Label => "Fat Body";
 
     protected override bool UsesTint => Controller == null || Controller.Skin == null;
 
@@ -26,7 +27,7 @@ public sealed class MetalChickenState : PlayerItemState
     private float _baseMass;
     private bool  _blinkOff;
 
-    // Last second: the metal pieces blink so everyone sees it is ending (GDD).
+    // Last second: the belly (antes, the metal pieces) blinks so everyone sees it is ending (GDD).
     private const float BlinkWindow = 1f;
     private const float BlinkPeriod = 0.15f;
 

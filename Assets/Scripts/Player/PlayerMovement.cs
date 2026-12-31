@@ -106,6 +106,7 @@ public sealed class PlayerMovement : MonoBehaviour
     private int                  _solidMask;     // groundLayer without chickens (corner correction)
     private float                _descentTime;   // seconds falling this time (glide entry delay)
     private Rigidbody2D          _groundBody;    // what the feet stand on (a pushed piece carries the chicken)
+    private float                _groundCarryX;  // Prototipo: velocidad lateral del último suelo pisado, para llevársela al saltar
     private readonly RaycastHit2D[] _castHits    = new RaycastHit2D[4];
     private readonly Collider2D[]   _overlapHits = new Collider2D[4];
     private readonly ContactPoint2D[] _contacts  = new ContactPoint2D[8];
@@ -168,9 +169,9 @@ public sealed class PlayerMovement : MonoBehaviour
 
     private float _coyoteTimer;
 
-    // Running off an edge, the chicken stays up, level with the platform, for as long
-    // as it can still jump (coyote time); then it falls. 1 = all of it, 0 = falls at once.
-    private const float CoyoteHang = 1f;
+    // Prototipo: al salir del borde flota a su altura solo estos segundos y luego cae; el resto
+    // del coyote time (PlatformerValuesSO) todavía puede saltar. Antes flotaba todo el coyote time. 0 = cae al instante.
+    public const float EdgeHang = 0.05f;
     private bool _coyoteHanging;
     private float _jumpBufferTimer;
     private float _jumpLockTimer;
@@ -277,6 +278,8 @@ public sealed class PlayerMovement : MonoBehaviour
         // Thrown by a hit: not held to the jump's limit, but to a safety one in case forces add up.
         _currentVelocity.y = Mathf.Min(_currentVelocity.y, _launched ? MaxLaunchSpeed : valuesSO.maxJumpSpeed);
         ApplyCornerCorrection(dt);
+        ApplyLedgeCorrection(dt);
+        HeadbuttPieces(); // después de las correcciones: esquivar la esquina no daña
         ApplyCeilingCut();
         ApplyVelocityToRigidbody();
 
@@ -436,6 +439,11 @@ public sealed class PlayerMovement : MonoBehaviour
         else
         {
             _jumpLockTimer = JumpLockSeconds;
+
+            // Prototipo: al saltar de una pieza empujada se lleva su velocidad. Va por _knockX, que se
+            // suma a lo que pulsa el jugador y se apaga solo en el aire; antes se perdía al despegar.
+            _knockX            += _groundCarryX;
+            _currentVelocity.x += _groundCarryX;
         }
 
         SimEvents.Raise(SimEvent.PlayerJumped, _rb.position, this);
@@ -445,7 +453,7 @@ public sealed class PlayerMovement : MonoBehaviour
     }
 
     // A jump, a hit or a teleport set _coyoteTimer to 0 and end it.
-    private bool HangsInCoyote => _coyoteHanging && !_isGrounded && _coyoteTimer > valuesSO.coyoteTime * (1f - CoyoteHang);
+    private bool HangsInCoyote => _coyoteHanging && !_isGrounded && _coyoteTimer > Mathf.Max(0f, valuesSO.coyoteTime - EdgeHang);
 
     private void HandleGravity(float dt)
     {
@@ -559,7 +567,7 @@ public sealed class PlayerMovement : MonoBehaviour
 
         if (!BodyBlocked(centre, size, filter, distance)) return;
 
-        const float step = 0.03f;
+        const float step = 0.02f;
         for (float shift = step; shift <= valuesSO.cornerCorrection + 0.0001f; shift += step)
         {
             foreach (float side in new[] { -1f, 1f })
@@ -569,18 +577,83 @@ public sealed class PlayerMovement : MonoBehaviour
                 if (BodyBlocked(moved, size, filter, distance)) continue;
 
                 _rb.position += new Vector2(side * shift, 0f);
+                // Prototipo: si venía andando hacia el bloque, ese impulso lo metía otra vez debajo en el mismo tick.
+                if (_currentVelocity.x * side < 0f && !_launched) StopHorizontal();
                 return;
             }
         }
     }
 
     /// <summary>
+    /// Prototipo: la misma ayuda con los pies. Cayendo (o en lo más alto del salto) hacia una
+    /// plataforma, si faltó muy poco para llegar al borde, sube justo encima. Solo si el jugador
+    /// va hacia ella y arriba hay sitio para el cuerpo entero.
+    /// </summary>
+    private void ApplyLedgeCorrection(float dt)
+    {
+        float dir = Mathf.Sign(_input.moveDirection);
+        if (_capsule == null || valuesSO.ledgeCorrection <= 0f || HoldPosition || _isGrounded) return;
+        if (_input.moveDirection == 0f || _currentVelocity.y > 0f || _currentVelocity.x * dir <= 0f) return;
+
+        var filter = new ContactFilter2D { useTriggers = false };
+        filter.SetLayerMask(_solidMask);
+
+        Vector2 centre = _rb.position + _capsule.offset;
+        Vector2 size   = _capsule.size - new Vector2(0.02f, 0f);
+        Vector2 ahead  = new(dir * Mathf.Max(0.05f, Mathf.Abs(_currentVelocity.x) * dt), 0f); // donde estará en este tick
+
+        if (Physics2D.OverlapBox(centre + ahead, size, 0f, filter, _overlapHits) == 0) return;
+
+        const float step = 0.02f;
+        for (float rise = step; rise <= valuesSO.ledgeCorrection + 0.0001f; rise += step)
+        {
+            Vector2 up = new(0f, rise);
+            if (Physics2D.OverlapBox(centre + up, size, 0f, filter, _overlapHits) > 0) return; // techo
+            if (Physics2D.OverlapBox(centre + up + ahead, size, 0f, filter, _overlapHits) > 0) continue;
+
+            _rb.position      += up;
+            _currentVelocity.y = 0f;
+            return;
+        }
+    }
+
+    /// <summary>
+    /// Prototipo: cabezazo. Subiendo (salto propio, patada, llanta...), darle a una pieza con la cabeza le
+    /// quita 1 vida, como una patada, y ahí se acaba la subida: un golpe por subida. Si toca dos piezas a la
+    /// vez, daña las dos. Cayendo o quieto no daña, tampoco si le cae una pieza encima.
+    /// Los huevos siguen en HeadCollider, que antes también dañaba piezas con solo rozarlas.
+    /// </summary>
+    private void HeadbuttPieces()
+    {
+        if (_capsule == null || _currentVelocity.y <= 0f) return;
+
+        var filter = new ContactFilter2D { useTriggers = false };
+        filter.SetLayerMask(_solidMask);
+
+        // Franja fina en lo alto de la cabeza, algo más estrecha que el cuerpo: lo que roza de lado no cuenta.
+        Vector2 size   = new Vector2(_capsule.size.x - 0.1f, 0.2f);
+        Vector2 centre = _rb.position + _capsule.offset + Vector2.up * (_capsule.size.y * 0.5f - 0.1f);
+        int n = Physics2D.BoxCast(centre, size, 0f, Vector2.up, filter, _castHits, HeadReach);
+
+        PlayerController self = GetComponent<PlayerController>();
+        var hit = new System.Collections.Generic.HashSet<UnityEngine.Object>(); // la vida es de la pieza: un golpe por pieza, no por bloque
+        for (int i = 0; i < n; i++)
+        {
+            if (!_castHits[i].collider.TryGetComponent(out BlockDamageable block)) continue;
+            if (hit.Add(block.Piece != null ? block.Piece : (UnityEngine.Object)block)) block.TakeDamage(1, self);
+        }
+        if (hit.Count > 0) _currentVelocity.y = 0f;
+    }
+
+    private const float HeadReach = 0.05f;
+
+    /// <summary>
     /// Head against a block the corner correction could not clear: the rise
     /// ends there. Before, the jump speed was re-applied every tick, so the
     /// chicken stayed glued under the block (up to ~0.4 s with the jump held)
     /// and pushed the piece up, then dropped (dic 2026, "pollos atrapados").
-    /// Only on real contact, so the chicken still reaches the block (the head
-    /// hit that damages it is unchanged) and never stops short of it.
+    /// Only on real contact, so the chicken still reaches the block and never
+    /// stops short of it.
     /// </summary>
     private void ApplyCeilingCut()
     {
@@ -633,6 +706,7 @@ public sealed class PlayerMovement : MonoBehaviour
         if (wasGrounded && !_isGrounded)
             _coyoteHanging = _currentVelocity.y <= 0f && Mathf.Abs(_currentVelocity.x - _knockX) > 1f;
         _groundBody = PickGroundBody(footC) ?? PickGroundBody(footL) ?? PickGroundBody(footR);
+        if (_isGrounded) _groundCarryX = _groundBody != null ? _groundBody.linearVelocity.x : 0f;
         // Needs a foot ray on a chicken: wedged between pieces hits no ray at all.
         IsOnPlayer  = (footL != null || footC != null || footR != null)
                    && (footL == null || IsPlayerCollider(footL))
@@ -704,6 +778,7 @@ public sealed class PlayerMovement : MonoBehaviour
     private void MetalLandingDamage(params Collider2D[] feet)
     {
         if (-_currentVelocity.y < MetalLandingMinSpeed) return;
+        if (_isGliding) return; // Prototipo: si llega aleteando no daña; solo la caída normal.
         if (!TryGetComponent(out MetalChickenState metal) || !metal.IsActive) return;
         PlayerController self = GetComponent<PlayerController>();
 

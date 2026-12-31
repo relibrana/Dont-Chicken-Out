@@ -46,11 +46,5 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   fuseSeconds: 8
   speedMultiplier: 1.2
-  explosionRadius: 2
-  explosionImpulse: 60
-  explosionBlockDamage: 999
-  explosionLayers:
-    serializedVersion: 2
-    m_Bits: 1152
   visualPrefab: {fileID: 5150000000000000004, guid: 693206a3f0d347d2bfb5755c437062a5, type: 3}
   visualOffset: {x: 0, y: 2.25, z: 0}

@@ -28,7 +28,7 @@ public sealed class PlayerAnimController : MonoBehaviour
     // The new rig (Con_Player, nov 2026) names its states "Anim_X"; the old one
     // used "X". Each state resolves to whichever the controller has.
 
-    private int _stateKick, _statePlace, _stateHitBack, _stateHitFront, _stateIdle, _stateStun;
+    private int _stateKick, _statePunch, _statePlace, _stateHitBack, _stateHitFront, _stateIdle, _stateStun;
 
     // ── Private refs ──────────────────────────────────────────────────────────
 
@@ -41,6 +41,7 @@ public sealed class PlayerAnimController : MonoBehaviour
         _animator = GetComponent<Animator>();
 
         _stateKick     = ResolveState("Kick");
+        _statePunch    = ResolveState("Punch");
         _statePlace    = ResolveState("Place");
         _stateHitBack  = ResolveState("HitBack");
         _stateHitFront = ResolveState("HitFront");
@@ -90,6 +91,64 @@ public sealed class PlayerAnimController : MonoBehaviour
 
     /// <summary>Plays the Kick animation state directly.</summary>
     public void PlayKick() => PlayState(_stateKick);
+
+    // Prototipo (puñete de la súper patada): PLACEHOLDER hecho con IA, no es de Arte. Lo que se propone es
+    // la anticipación (el brazo se echa atrás y el puño vibra cada vez más); la animación final la hace Arte.
+    // Mismos tiempos de golpe que Anim_Kick, así que la mecánica no cambia.
+
+    /// <summary>Plays the Punch state: how the super kick is thrown. Without it in the controller, the kick.</summary>
+    public void PlayPunch() => PlayState(_statePunch != 0 ? _statePunch : _stateKick);
+
+    private const string ArmPath = "Huesos/Torso/Neck/Wing_R";
+    private Transform _arm, _forearm;
+
+    private bool FindArm()
+    {
+        if (_arm == null) _arm = transform.Find(ArmPath);
+        if (_arm != null && _forearm == null) _forearm = _arm.Find("WingLower_R");
+        return _forearm != null;
+    }
+
+    /// <summary>Where the fist is. Null if this rig has no arm.</summary>
+    public Vector3? FistPosition => FindArm() ? _forearm.TransformPoint(0.28f, 0.07f, 0f) : null; // centro de la mano: el dibujo del ala no va centrado en su hueso
+
+    /// <summary>
+    /// Fits something drawn apart (a glove pointing right) over the fist: it turns, flips and grows with it.
+    /// Not a child of the bone, because the chicken is drawn as one whole and the fire has to fit between them.
+    /// </summary>
+    public void FitToFist(Transform glove, float size)
+    {
+        if (!FindArm()) return;
+        Vector3 along = _forearm.TransformVector(Quaternion.Euler(0f, 0f, 15f) * Vector3.right), up = _forearm.TransformVector(Vector3.up);
+        float grown = size * _forearm.localScale.x;
+        glove.SetPositionAndRotation(FistPosition.Value, Quaternion.Euler(0f, 0f, Mathf.Atan2(along.y, along.x) * Mathf.Rad2Deg));
+        glove.localScale = new Vector3(grown, along.x * up.y - along.y * up.x < 0f ? -grown : grown, 1f); // mirando a la izquierda, volteado
+    }
+
+    /// <summary>Makes the fist bigger on top of whatever the pose says. Same rule as WindUp: every LateUpdate while it lasts.</summary>
+    public void EnlargeFist(float times)
+    {
+        if (_forearm != null) _forearm.localScale *= times;
+    }
+
+    /// <summary>
+    /// Holds the arm cocked back over whatever the chicken is doing (it keeps running and jumping): charge and how far up the arm is, 0 to 1.
+    /// Call every LateUpdate while charging: the Animator writes these bones again each frame, so letting go needs no cleanup.
+    /// </summary>
+    public void WindUp(float charge, float raise)
+    {
+        if (!FindArm()) return;
+
+        // Perillas: cuánto retrocede (grados), cuánto vibra y cuánto crece el puño con la barra llena.
+        float shake = charge * charge;
+        float a     = Mathf.Sin(Time.time * 2f * Mathf.PI * 19f) * shake;
+        float b     = Mathf.Sin(Time.time * 2f * Mathf.PI * 23f) * shake;
+
+        _arm.localRotation     = Quaternion.Slerp(_arm.localRotation,     Quaternion.Euler(0f, 0f, Mathf.Lerp(95f, 75f, charge) + 6f * a),  raise);
+        _forearm.localRotation = Quaternion.Slerp(_forearm.localRotation, Quaternion.Euler(0f, 0f, Mathf.Lerp(120f, 90f, charge) + 10f * b), raise);
+        _arm.localPosition    += new Vector3(b, a, 0f) * 0.05f;
+        _forearm.localScale    = Vector3.one * Mathf.Lerp(1f, 1.25f, charge);
+    }
 
     /// <summary>Plays the Block placement animation state directly.</summary>
     public void PlayPlace() => PlayState(_statePlace);

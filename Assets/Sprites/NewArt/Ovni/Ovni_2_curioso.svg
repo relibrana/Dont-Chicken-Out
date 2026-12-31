@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="240" viewBox="0 0 360 240">
+  <!-- Prototipo: placeholder hecho con IA, no es de Arte -->
+  <defs>
+    <clipPath id="cupula"><path d="M98 134 C98 48 130 7 180 7 C230 7 262 48 262 134 Z"/></clipPath>
+    <clipPath id="platillo"><path d="M14 150 C14 124 86 112 180 112 C274 112 346 124 346 150 C346 178 274 200 180 200 C86 200 14 178 14 150 Z"/></clipPath>
+  </defs>
+  <path d="M98 134 C98 48 130 7 180 7 C230 7 262 48 262 134 Z" fill="#a9ecff"/>
+  <g clip-path="url(#cupula)">
+    <g transform="translate(0 -16)">
+    <path d="M150 52 Q140 40 146 36 M210 52 Q220 40 214 36" fill="none" stroke="#2f7a1c" stroke-width="5"/>
+    <circle cx="146" cy="38" r="6" fill="#ffd23e"/><circle cx="214" cy="38" r="6" fill="#ffd23e"/>
+    <path d="M150 170 Q152 122 180 122 Q208 122 210 170 Z" fill="#5fbd2f"/>
+    <ellipse cx="180" cy="84" rx="50" ry="40" fill="#8fe04f"/>
+    <path d="M130 84 A50 40 0 0 0 230 84 A50 32 0 0 1 130 84 Z" fill="#6fcf3a"/>
+    <ellipse cx="159" cy="80" rx="14" ry="18" fill="#12081f"/><circle cx="155" cy="74" r="5.5" fill="#fff"/><ellipse cx="201" cy="80" rx="14" ry="18" fill="#12081f"/><circle cx="197" cy="74" r="5.5" fill="#fff"/><ellipse cx="180" cy="107" rx="6" ry="6.5" fill="#12081f"/>
+    </g>
+    <path d="M112 116 C110 72 124 44 146 34 C130 56 124 84 126 116 Z" fill="#fff" opacity=".75"/>
+  </g>
+  <path d="M98 134 C98 48 130 7 180 7 C230 7 262 48 262 134" fill="none" stroke="#1d1036" stroke-width="9" stroke-linecap="round"/>
+  <path d="M128 192 Q180 228 232 192 Z" fill="#ffd23e" stroke="#1d1036" stroke-width="9" stroke-linejoin="round"/>
+  <path d="M14 150 C14 124 86 112 180 112 C274 112 346 124 346 150 C346 178 274 200 180 200 C86 200 14 178 14 150 Z" fill="#7d3fc8"/>
+  <g clip-path="url(#platillo)">
+    <path d="M0 158 Q180 206 360 158 V240 H0 Z" fill="#552697"/>
+    <path d="M34 140 Q100 118 180 119 Q250 119 300 130 Q180 124 34 140 Z" fill="#c79bff"/>
+  </g>
+  <path d="M14 150 C14 124 86 112 180 112 C274 112 346 124 346 150 C346 178 274 200 180 200 C86 200 14 178 14 150 Z" fill="none" stroke="#1d1036" stroke-width="9"/>
+  <g fill="#2a1450" stroke="#1d1036" stroke-width="5"><circle cx="86" cy="160" r="17"/><circle cx="180" cy="168" r="17"/><circle cx="274" cy="160" r="17"/></g>
+</svg>

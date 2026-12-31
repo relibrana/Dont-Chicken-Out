@@ -1,6 +1,8 @@
 # Prototipo de diseño — registro de cambios para programación
 
-> **Integrado el 24 dic 2026** (sin la zona de pruebas). Qué entró, qué se resolvió distinto y qué falta confirmar: `Docs/integracion-mateo.md`. Los comentarios `// Prototipo` ya no están en el código. Lo de abajo es el registro original de Mateo.
+> **Rama `2026-12-18`: integrada el 24 dic 2026** (sin la zona de pruebas). Qué entró, qué se resolvió distinto y qué falta confirmar: `Docs/integracion-mateo.md`. Los comentarios `// Prototipo` de esa tanda ya no están en el código.
+>
+> **Rama `design-2026-12-30`: por revisar.** Es la primera sección de abajo.
 
 Rama de prototipo de diseño de Mateo. No va a `main` tal cual: es un prototipo jugable para que programación vea **cómo tiene que sentirse** cada cosa y escriba el código de verdad.
 
@@ -11,6 +13,101 @@ Rama de prototipo de diseño de Mateo. No va a `main` tal cual: es un prototipo 
 - Lo marcado **[SANDBOX]** es solo para probar rápido. **No copiarlo al juego.**
 - Nada de esto se probó con tests. Se probó jugando, en el sandbox de `Main_Level`.
 - Lo que cambia el diseño respecto al GDD también está en la sección "Deuda de documentación" del doc de feedback de Mateo.
+
+---
+
+## Rama `design-2026-12-30` (desde `main` 84875d2)
+
+Todo va en un solo commit. Son arreglos de prototipo: valen como diagnóstico y como una solución posible, no como la final.
+
+### Arte: placeholders hechos con IA
+
+**No los hizo el equipo de Arte y no son la versión final, pero hay que guardarlos en `main` como placeholders** hasta que Arte haga los suyos:
+
+- `Sprites/NewArt/Anim_Punch.anim`: el puñete de la súper patada. Se trajo para probar la **anticipación** (brazo atrás, puño que vibra), no como animación definitiva. El estado `Punch` está en `Con_Player.controller`.
+- `Sprites/NewArt/Fuego/`: fuego amarillo, rojo y morado, humo y guante de boxeo.
+- `Sprites/NewArt/Ovni/`: el ovni de la papa caliente, sus luces y el rayo.
+- `Sprites/NewArt/Moco/`: manchas, capa de los bloques, moco sobre el pollito y gota. `Moco_item` y `Moco_vuelo` son copias en verde de `Item_MocoSplash`, que sí es de Arte y no se tocó.
+
+Cada dibujo tiene su SVG al lado del PNG. El juego usa el PNG.
+
+### Movimiento
+
+- **Coyote time más corto.** 0,25 → 0,15 s, y solo flota a la altura del borde los primeros 0,05 s; después cae, pero todavía puede saltar. `coyoteTime` en `SOs/MateoSet1.asset`; `PlayerMovement.EdgeHang`.
+- **Corrección de esquinas más generosa.** Hasta 0,28 (antes 0,15). `cornerCorrection` en `MateoSet1.asset`.
+  - *Bug:* si venía andando hacia el bloque, el impulso lo metía otra vez debajo en el mismo tick. **Arreglo:** se corta la velocidad lateral en ese caso.
+- **Corrección de borde con los pies.** Cayendo hacia una plataforma, si le faltan hasta 0,2 para llegar, sube. `ledgeCorrection`; `PlayerMovement.ApplyLedgeCorrection`.
+- **Búfer para colocar (0,10 s) y para patear (0,05 s).** `placeBufferTime` y `kickBufferTime`; `PlayerController.FireBufferedActions`.
+- **Impulso al saltar de una pieza empujada.** Se lleva la velocidad de la pieza (`_groundCarryX`). Antes se perdía al despegar.
+- **Cabezazo.** Subiendo, darle a una pieza con la cabeza le quita 1 vida y corta la subida. Si toca dos piezas, daña las dos. No cuenta cayendo, rozando de lado ni al esquivar la esquina. `PlayerMovement.HeadbuttPieces`; `HeadCollider` queda solo para los huevos.
+  - *Diagnóstico:* `HeadCollider` dañaba la pieza con solo rozarla.
+- **Estado:** los valores nuevos están en `MateoSet1.asset`, que es el que usa `PlayerPrefab`.
+
+### Pollo metálico → pollo gordo
+
+El código conserva el nombre `Metal`.
+
+- **Le crece la panza** en vez de volverse de metal (`ChickenSkin`). Es el mismo dibujo del cuerpo estirado, con un resorte; no es arte final. Mismas habilidades.
+- **Quien lo patea sale rebotado**, a 0,64 de una patada normal (`KickCollider.BellyBounce`). No rebotan otro gordo ni una súper patada cargada.
+- **Si llega aleteando no daña la pieza** (`PlayerMovement`, daño al aterrizar).
+
+### Bomba
+
+- **El alcance es un relleno rojo que late** con la respiración de la bomba, en vez del círculo punteado. Se dibuja por delante de piezas, pollitos e ítems (orden 390 en `Characters`). Perillas en `BombItem`: `RadiusEdgeAlpha`, `RadiusCentreAlpha`, `RadiusFalloff`.
+
+### Súper patada (en prueba)
+
+La versión principal cambia por completo (`SuperKickState`, `SuperKickPickup`, `PlayerAnimController`):
+
+| Etapa | Cuándo | Qué hace al soltar | Velocidad |
+|---|---|---|---|
+| Amarillo | Al empezar | Patada normal | 0,7 |
+| Rojo | A los 2 s | Aturde 1,25 s y rompe la pieza de un golpe | 0,6 |
+| Morado | A los 5 s | Mata | 0,5 |
+
+- **Sin barra ni tinte.** Un guante de boxeo dice quién tiene el ítem, cargue o no. El fuego sale al cargar, por delante del guante, y crece con él.
+- **Anticipación:** el brazo se echa atrás y el puño vibra y crece (`WindUp`, `EnlargeFist`). Se mueven los huesos en `LateUpdate`, encima de lo que diga el Animator.
+- **Aviso del final:** los últimos 3 s el guante y el fuego parpadean; al terminar, humo.
+- **Alternativas guardadas, para comparar.** `SuperKickAlt1Pickup` (la barra de antes, con el puñete) y `SuperKickAlt2Pickup` (un toque lanza sola la carga de 1,25 s y siempre mata). Están en `ItemsPool` con **peso 0**, así que no salen en partidas. **No integrarlas** salvo que se pidan.
+- **Riesgo:** el guante se alineó con las medidas de la pose quieta. Falta mirar cómo queda al correr, saltar y golpear.
+
+### Papa caliente → ovni (en prueba)
+
+El código conserva el nombre `HotPotato`.
+
+- **Un ovni persigue al portador** y avisa con una, dos y tres luces, sin número (`HotPotatoVisual`). Se pasa con una patada, como antes. Mecha de 8 s, igual.
+- **Elimina solo al portador.** Ya no hay explosión en área, así que no mata a otros ni rompe piezas, cajas o llantas.
+- **Al pollo gordo solo le quita la panza.** Si el portador muere antes por otra causa, el ovni se va; antes la papa explotaba ahí.
+- **La cámara y el marcador esperan** a que el ovni se vaya si se lleva al último rival (`GameManager.CheckWinner`). En esa espera el ganador no puede morir.
+- **Sonido prestado:** usa el del teleporte (`GameplayAudio`) hasta que Audio haga el suyo.
+
+### Moco
+
+- **Ya no rebota.** En una pared o en el suelo deja una mancha de 1 bloque × 0,3 (`MocoPatch`, nuevo) que atrapa al primer pollito que la toque y desaparece. No tiene collider, para no estorbar al colocar piezas. Si choca con un huevo, una bomba o una llanta, se pierde.
+- **Cubre cada bloque entero de la pieza** (`MocoPiece`).
+- **El pollito atrapado queda cubierto por una masa** que pierde un pedazo por pulsación (`MocoStuckState`). Son 7 pulsaciones, igual que antes. El dibujo mide lo mismo que la zona que afecta, para que no engañe.
+- **Sin barra de vida:** ya lo dice el moco que queda.
+
+### CPU
+
+- Se adaptó a la súper patada por etapas, dejó de huir de la papa caliente ajena y esquiva las manchas de moco (`CpuBrain`, `CpuBrain.Fight`, `CpuItems`). **No se probó en partida.**
+
+### Sin probar
+
+- Partidas completas de 2 a 4 jugadores entrando por el Lobby. Mateo lo jugó en el área de pruebas, con un muñeco quieto.
+- Ningún cambio se probó pensando en netcode.
+
+### [SANDBOX] Área de pruebas — no copiar al juego
+
+Se activa con **Play directo en `Main_Level`**, solo en el editor. Entrando desde el Lobby no hace nada. Casi todo vive en `Manager/Sandbox.cs`; el resto depende de `PlayersManager.IsSandbox`.
+
+| Qué hace | Dónde |
+|---|---|
+| P1 con teclado y mando a la vez, y un muñeco quieto al centro | `PlayersManager` (`Start`, `SeatSandbox`, `SeatCpu` con nivel 0) |
+| Un huevo siempre disponible; con 1–5 se elige el ítem (ovni, súper patada, alternativas 1 y 2, moco) | `Sandbox`, `ItemsPoolSO.GetWeightedPrefab`, `HorizontalSpawner` |
+| G: el muñeco se vuelve gordo o normal | `Sandbox` |
+| Dos piezas colgadas y la tecla H, para probar el cabezazo (provisional) | `Sandbox` |
+| Nadie suma rondas ni sale el marcador, la cámara no sube y no hay listón | `GameManager`, `CinemachineVerticalRig2D`, `ProgressionManager` |
 
 ---
 

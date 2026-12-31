@@ -206,55 +206,65 @@ public sealed class BombItem : ThrowableItem
         TickRadiusPreview();
     }
 
-    // ── Círculo punteado con el alcance de la explosión ────────────
-    private const int   RadiusDashes = 32;
-    private const float RadiusLineWidth = 0.07f;
-    private LineRenderer[] _radiusDashes;
+    // ── Alcance de la explosión ──────────────────────────────────────────────
+
+    // Prototipo: relleno rojo con degradado radial (borde intenso, centro casi invisible) en vez del
+    // círculo punteado. Late con la respiración: se ve con la bomba hinchada y desaparece cuando se achica.
+    private const float RadiusEdgeAlpha   = 0.42f; // opacidad del borde con la bomba hinchada del todo
+    private const float RadiusCentreAlpha = 0.05f; // la del centro, como parte de la del borde
+    private const float RadiusFalloff     = 1.9f;  // más alto = el rojo se queda más pegado al borde
+    private static readonly Color RadiusColor = new(1f, 0.1f, 0.08f);
+    private static Sprite _radiusSprite;
+    private SpriteRenderer _radiusFill;
 
     private void TickRadiusPreview()
     {
         // Desde que se pega a una superficie, y también en el aire tras una patada: puede explotar en pleno vuelo.
-        bool show = Launched && (_fixed || _kickTime >= 0f) && !hasExploded && explosionPoint != null;
-        if (!show) { SetRadiusVisible(false); return; }
-
-        if (_radiusDashes == null)
+        bool  show  = fuseLit && Launched && (_fixed || _kickTime >= 0f) && !hasExploded && explosionPoint != null;
+        float swell = show ? Mathf.Clamp01(Mathf.Sin(_breathPhase * 2f * Mathf.PI)) : 0f; // el mismo pulso de TickBreathing
+        if (swell <= 0f)
         {
-            if (_sharedFuseMaterial == null) _sharedFuseMaterial = new Material(Shader.Find("Sprites/Default"));
-            _radiusDashes = new LineRenderer[RadiusDashes];
-            for (int i = 0; i < RadiusDashes; i++)
-            {
-                var lr = new GameObject("RadiusDash").AddComponent<LineRenderer>();
-                lr.transform.SetParent(transform, false);
-                lr.useWorldSpace = true;
-                lr.positionCount = 4;
-                lr.startWidth = lr.endWidth = RadiusLineWidth;
-                lr.numCapVertices = 2;
-                lr.sortingOrder = 9;
-                lr.sharedMaterial = _sharedFuseMaterial;
-                _radiusDashes[i] = lr;
-            }
+            if (_radiusFill != null) _radiusFill.enabled = false;
+            return;
         }
 
-        Color c = new Color(1f, 0.2f, 0.15f, 0.9f);
-        Vector3 centre = explosionPoint.position;
-        float step = 2f * Mathf.PI / RadiusDashes;
-        for (int i = 0; i < RadiusDashes; i++)
+        if (_radiusFill == null)
         {
-            LineRenderer lr = _radiusDashes[i];
-            lr.enabled = true;
-            lr.startColor = lr.endColor = c;
-            for (int k = 0; k < 4; k++)
-            {
-                float a = step * (i + k / 3f * 0.5f); // cada raya ocupa la mitad de su tramo
-                lr.SetPosition(k, centre + new Vector3(Mathf.Cos(a), Mathf.Sin(a)) * explosionRadius);
-            }
+            if (_radiusSprite == null) _radiusSprite = MakeRadiusSprite();
+            _radiusFill = new GameObject("BlastRadius").AddComponent<SpriteRenderer>();
+            _radiusFill.transform.SetParent(transform, false);
+            _radiusFill.sprite       = _radiusSprite;
+            // Delante de piezas, pollos e ítems, para ver qué va a romper; solo quedan encima los iconos y etiquetas de los pollos.
+            _radiusFill.sortingLayerName = "Characters";
+            _radiusFill.sortingOrder     = 390;
         }
+
+        _radiusFill.enabled = true;
+        _radiusFill.color   = new Color(RadiusColor.r, RadiusColor.g, RadiusColor.b, RadiusEdgeAlpha * swell);
+
+        // Siempre del tamaño real de la explosión, aunque la bomba se infle o tenga escala.
+        Vector3 scale = transform.lossyScale;
+        _radiusFill.transform.position   = explosionPoint.position;
+        _radiusFill.transform.localScale = new Vector3(2f * explosionRadius / scale.x, 2f * explosionRadius / scale.y, 1f);
     }
 
-    private void SetRadiusVisible(bool visible)
+    /// <summary>Círculo blanco de 1 unidad de diámetro; el degradado va en la transparencia.</summary>
+    private static Sprite MakeRadiusSprite()
     {
-        if (_radiusDashes == null) return;
-        foreach (LineRenderer lr in _radiusDashes) if (lr != null) lr.enabled = visible;
+        const int size = 256;
+        var pixels = new Color32[size * size];
+        for (int y = 0; y < size; y++)
+        for (int x = 0; x < size; x++)
+        {
+            float px    = new Vector2(x + 0.5f - size * 0.5f, y + 0.5f - size * 0.5f).magnitude;
+            float alpha = Mathf.Lerp(RadiusCentreAlpha, 1f, Mathf.Pow(px / (size * 0.5f), RadiusFalloff));
+            alpha *= Mathf.Clamp01(size * 0.5f - px); // borde sin dientes
+            pixels[y * size + x] = new Color32(255, 255, 255, (byte)(alpha * 255f));
+        }
+        var texture = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+        texture.SetPixels32(pixels);
+        texture.Apply(false, true);
+        return Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), size);
     }
 
     /// <summary>

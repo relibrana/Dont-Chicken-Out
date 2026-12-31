@@ -13,7 +13,8 @@ using UnityEngine.U2D.Animation;
 ///   label; nothing is tinted by shader any more.
 /// - Wear (Headwear, Clothing, Wing/Footwear): hidden unless something asks
 ///   for it. The Stun clip turns the headwear into the "Stunned" stars by
-///   itself; Metal Chicken switches on every "Metal" piece.
+///   itself. Prototipo: the "Metal" pieces are not used any more, SetMetal
+///   grows a belly instead (pollo gordo).
 /// - Death: the body is switched off on the spot (PlayerController.SetAlive),
 ///   so the Die clip plays on a detached copy of the rig that fades away.
 ///
@@ -47,7 +48,7 @@ public sealed class ChickenSkin : MonoBehaviour
 
     private const string HeadwearCategory = "Headwear";
     private const string StunnedLabel     = "Stunned";
-    private const string MetalLabel       = "Metal";
+    private const string BodyCategory     = "Body_Base";
 
     // Arte renamed them in nov 2026 (Wing_wear → WingWear, Footwear → FootWear):
     // both spellings count, case aside, so an older rig still works.
@@ -77,11 +78,17 @@ public sealed class ChickenSkin : MonoBehaviour
     private SpriteResolver[] _resolvers;
     private SpriteRenderer   _headwear;          // the animated headwear (Stun stars)
     private SpriteResolver   _headwearResolver;
-    private Sprite           _headwearMetal;     // used when there is no standalone metal helmet
-    private bool             _hasStandaloneMetalHelmet;
+    private SpriteRenderer   _body;
 
-    private readonly List<SpriteRenderer> _metalParts     = new();
-    private readonly List<bool>           _metalWasActive = new();
+    // Prototipo (pollo gordo): la panza es el mismo dibujo del cuerpo, estirado y pegado al hueso del torso.
+    // Se infla con un resorte. No es arte final.
+    private static readonly Vector3 BellyScale = new(2.3f, 1.25f, 1f); // perilla: ancho y alto respecto al cuerpo
+    private const float BellySpring  = 220f;
+    private const float BellyDamping = 12f;
+    private SpriteRenderer _belly;
+    private Matrix4x4      _bellyMount;
+    private float          _bellySize, _bellySpeed; // 0 = cuerpo normal, 1 = panza llena
+
     private readonly List<SpriteRenderer> _plainRenderers = new(); // coloured parts without a resolver
     private readonly Dictionary<Sprite, (string category, string label)> _spriteKeys = new();
 
@@ -98,6 +105,9 @@ public sealed class ChickenSkin : MonoBehaviour
     /// </summary>
     public Vector3 FeetPosition => transform.position;
 
+    /// <summary>Prototipo (ovni): si no es null al morir, el ovni se lleva el cuerpo en vez de caer muerto.</summary>
+    public HotPotatoVisual AbductedBy { get; set; }
+
     public int  ColorSlot => _colorSlot;
     public bool IsMetal   => _metal;
 
@@ -113,7 +123,11 @@ public sealed class ChickenSkin : MonoBehaviour
 
     private void OnDisable() => SimEvents.Raised -= OnSimEvent;
 
-    private void LateUpdate() => ApplyHeadwear();
+    private void LateUpdate()
+    {
+        ApplyHeadwear();
+        DrawBelly();
+    }
 
     // ── Public API ────────────────────────────────────────────────────────────
 
@@ -151,22 +165,58 @@ public sealed class ChickenSkin : MonoBehaviour
         }
     }
 
-    /// <summary>Metal Chicken look: helmet, armour, wing guards and boots.</summary>
+    /// <summary>Prototipo: el pollo gordo (antes metálico). Le crece o se le quita la panza.</summary>
     public void SetMetal(bool metal)
     {
         Build();
         _metal = metal;
+        if (metal && _belly == null) CreateBelly();
+    }
 
-        for (int i = 0; i < _metalParts.Count; i++)
-        {
-            SpriteRenderer sr = _metalParts[i];
-            if (sr == null) continue;
-            if (metal) sr.gameObject.SetActive(true);
-            else if (!_metalWasActive[i]) sr.gameObject.SetActive(false);
-            sr.forceRenderingOff = !metal;
-        }
+    /// <summary>Prototipo: la panza se hunde y rebota al recibir un golpe.</summary>
+    public void JiggleBelly() => _bellySpeed = -10f;
 
-        ApplyHeadwear();
+    private void CreateBelly()
+    {
+        if (_body == null || _body.sprite == null || !_body.TryGetComponent(out SpriteSkin skin)) return;
+
+        var bindPoses = _body.sprite.GetBindPoses();
+        int torso     = Mathf.Min(bindPoses.Length, skin.boneTransforms?.Length ?? 0) - 1;
+        if (torso < 0 || skin.boneTransforms[torso] == null) return;
+
+        // Sin SpriteSkin, porque un sprite con huesos ignora la escala de su objeto.
+        _bellyMount = bindPoses[torso];
+        _belly      = new GameObject("Belly").AddComponent<SpriteRenderer>();
+        _belly.gameObject.layer = _body.gameObject.layer;
+        _belly.transform.SetParent(skin.boneTransforms[torso], false);
+        _belly.sortingLayerID = _body.sortingLayerID;
+        _belly.sortingOrder   = _body.sortingOrder;
+        DrawBelly();
+    }
+
+    private void DrawBelly()
+    {
+        if (_belly == null) return;
+
+        float dt = Mathf.Min(Time.deltaTime, 1f / 30f); // un tirón de fps no dispara el resorte
+        _bellySpeed += (((_metal ? 1f : 0f) - _bellySize) * BellySpring - _bellySpeed * BellyDamping) * dt;
+        _bellySize  += _bellySpeed * dt;
+
+        bool show = _metal || _bellySize > 0.02f;
+        if (!show) _bellySize = _bellySpeed = 0f;
+
+        // La panza reemplaza al cuerpo: mismo sitio en el orden de dibujo, debajo de alas y cabeza.
+        _body.forceRenderingOff  = show;
+        _belly.forceRenderingOff = !show;
+        _belly.enabled = _body.enabled;
+        _belly.sprite  = _body.sprite;
+        _belly.color   = _body.color;
+
+        Vector3 scale  = Vector3.LerpUnclamped(Vector3.one, BellyScale, _bellySize);
+        Vector3 centre = _body.sprite.bounds.center;
+        _belly.transform.localPosition = _bellyMount.MultiplyPoint3x4(centre - Vector3.Scale(centre, scale));
+        _belly.transform.localRotation = _bellyMount.rotation;
+        _belly.transform.localScale    = scale;
     }
 
     /// <summary>
@@ -201,11 +251,12 @@ public sealed class ChickenSkin : MonoBehaviour
         // (forceRenderingOff is not copied by Instantiate).
         foreach (SpriteRenderer sr in copy.GetComponentsInChildren<SpriteRenderer>())
             sr.enabled = true;
-        skin.HideAllWear();
+        skin.ApplyHeadwear();
         if (_colorSlot >= 0) skin.SetColor(_colorSlot);
         skin.SetMetal(_metal);
 
-        skin.StartCoroutine(skin.DeathRoutine());
+        skin.AbductedBy = AbductedBy;
+        skin.StartCoroutine(AbductedBy != null ? skin.AbductionRoutine() : skin.DeathRoutine());
     }
 
     // ── Death ─────────────────────────────────────────────────────────────────
@@ -215,6 +266,38 @@ public sealed class ChickenSkin : MonoBehaviour
         if (e.Type != SimEvent.PlayerDied || _owner == null) return;
         if (e.Source != _owner) return;
         SpawnDeathCopy();
+    }
+
+    // El rayo lo despega del suelo, sube aleteando desesperado y se va colgado de la cabeza hasta que el ovni desaparece.
+    private IEnumerator AbductionRoutine()
+    {
+        const float height = 1.9f, carriedSize = 0.8f, hop = 0.35f; // alto del pollito, tamaño al que queda colgado, primer tirón
+
+        if (TryGetComponent(out Animator animator))
+        {
+            animator.SetBool("OnGround", false);
+            animator.SetBool("IsGliding", true);
+            animator.Play("Anim_Glide", 0, 0f);
+        }
+
+        Vector3 head  = transform.position + Vector3.up * height;
+        Vector3 scale = transform.localScale;
+        for (float t = 0f; AbductedBy != null; t += Time.deltaTime)
+        {
+            float lift = Mathf.SmoothStep(0f, 1f, (t - HotPotatoVisual.CatchSeconds) / HotPotatoVisual.LiftSeconds);
+            float size = Mathf.Lerp(1f, carriedSize, lift);
+            float jerk = Mathf.SmoothStep(0f, hop, t / 0.12f);
+
+            // Se mece desde la cabeza, no desde los pies.
+            Quaternion swing = Quaternion.Slerp(Quaternion.identity, AbductedBy.transform.rotation, lift)
+                             * Quaternion.Euler(0f, 0f, Mathf.Sin(t * 2f * Mathf.PI * 1.6f) * 14f);
+            Vector3 held = Vector3.Lerp(head + Vector3.up * jerk, AbductedBy.HangPoint, lift);
+
+            transform.localScale = scale * size;
+            transform.SetPositionAndRotation(held - swing * Vector3.up * (height * size), swing);
+            yield return null;
+        }
+        Destroy(gameObject);
     }
 
     private IEnumerator DeathRoutine()
@@ -289,44 +372,32 @@ public sealed class ChickenSkin : MonoBehaviour
                 _headwear         = sr;
                 _headwearResolver = resolver;
             }
+            if (resolver.GetCategory() == BodyCategory && (_body == null || resolver.gameObject.activeSelf))
+                _body = sr;
         }
 
         foreach (SpriteRenderer sr in GetComponentsInChildren<SpriteRenderer>(true))
         {
             if (sr == _headwear) continue;
 
-            string category = null, label = null;
+            string category = null;
             if (resolved.Contains(sr))
             {
-                var resolver = sr.GetComponent<SpriteResolver>();
-                category = resolver.GetCategory();
-                label    = resolver.GetLabel();
+                category = sr.GetComponent<SpriteResolver>().GetCategory();
             }
             else if (sr.sprite != null && _spriteKeys.TryGetValue(sr.sprite, out var key))
             {
                 category = key.category;
-                label    = key.label;
                 _plainRenderers.Add(sr);
             }
 
             if (category == null || !WearCategories.Contains(category)) continue;
 
-            if (label == MetalLabel)
-            {
-                _metalParts.Add(sr);
-                _metalWasActive.Add(sr.gameObject.activeSelf);
-                if (category == HeadwearCategory) _hasStandaloneMetalHelmet = true;
-            }
-            else
-            {
-                sr.forceRenderingOff = true; // other wear (Crown, Grandma, BigJump…) has no use yet
-            }
+            sr.forceRenderingOff = true; // wear (Crown, Grandma, BigJump, Metal…) has no use yet
         }
 
-        if (_library != null) _headwearMetal = _library.GetSprite(HeadwearCategory, MetalLabel);
-
         HideStrayVariants(resolved);
-        HideAllWear();
+        ApplyHeadwear();
     }
 
     /// <summary>
@@ -336,8 +407,7 @@ public sealed class ChickenSkin : MonoBehaviour
     /// at import IDs that change when Arte renames layers: in nov 2026 headwear
     /// "Stunnet" became "Stunned", same name as the dizzy eyes, and the dizzy eyes
     /// came back on under the animated ones (seen with the closed "Hurt" eyes).
-    /// So hide any leftover here, whatever the prefab says. Wear is not touched:
-    /// its plain pieces are the metal parts, handled by SetMetal.
+    /// So hide any leftover here, whatever the prefab says. Wear is already hidden.
     /// </summary>
     private void HideStrayVariants(HashSet<SpriteRenderer> resolved)
     {
@@ -356,13 +426,6 @@ public sealed class ChickenSkin : MonoBehaviour
         }
     }
 
-    private void HideAllWear()
-    {
-        foreach (SpriteRenderer sr in _metalParts)
-            if (sr != null) sr.forceRenderingOff = !_metal;
-        ApplyHeadwear();
-    }
-
     /// <summary>
     /// The headwear resolver is animated (Stun clip) and the Animator writes its
     /// default label back every frame, so its visibility is decided every frame.
@@ -372,15 +435,7 @@ public sealed class ChickenSkin : MonoBehaviour
         if (_headwear == null) return;
 
         bool stunned = _headwearResolver != null && _headwearResolver.GetLabel() == StunnedLabel;
-        bool visible = stunned;
-
-        if (!stunned && _metal && !_hasStandaloneMetalHelmet && _headwearMetal != null)
-        {
-            _headwear.sprite = _headwearMetal;
-            visible = true;
-        }
-
-        _headwear.forceRenderingOff = !visible;
+        _headwear.forceRenderingOff = !stunned;
     }
 
     /// <summary>

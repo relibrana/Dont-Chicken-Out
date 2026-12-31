@@ -174,6 +174,9 @@ public sealed class PlayerBlockHandler : MonoBehaviour
         StartGenerationDelay();
     }
 
+    /// <summary>Prototipo: pulsar colocar ahora haría algo (colocar, o el aviso de que no cabe). Si no, PlayerController guarda la pulsación.</summary>
+    public bool ReadyToPlace => CurrentBlock != null && CanPlaceBlock && (CurrentBlock.BypassPlacementChecks || _movement.IsGrounded);
+
     /// <summary>
     /// Attempts to place the current block. Called by PlayerController when
     /// PlaceBlock input is received.

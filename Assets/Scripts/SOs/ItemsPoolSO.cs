@@ -22,6 +22,7 @@ public class ItemsPoolSO : ScriptableObject
     public GameObject GetWeightedPrefab(int viewThird)
     {
         if (items == null || items.Count == 0) return null;
+        if (Sandbox.ForcedItem != null) return Sandbox.ForcedItem; // Prototipo (sandbox)
 
         if (ItemTestFilter.Active)
         {

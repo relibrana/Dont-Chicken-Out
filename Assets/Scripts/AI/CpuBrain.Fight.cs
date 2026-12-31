@@ -83,7 +83,7 @@ public sealed partial class CpuBrain
         {
             if (_noticed.ContainsKey(d.Source)) continue;
             // Its own potato is not something to run from: that one it has to hand over. Nor its own full bar.
-            if (d.Owner == _controller && (d.Source is HotPotatoState or SuperKickState)) { _noticed[d.Source] = float.PositiveInfinity; continue; }
+            if (d.Owner == _controller && (d.Source is SuperKickState)) { _noticed[d.Source] = float.PositiveInfinity; continue; }
             bool sees = d.Owner == _controller || Random.value < Settings.caution;
             _noticed[d.Source] = sees ? Now + Settings.reactionTime * Random.Range(1f, 1.8f) : float.PositiveInfinity;
         }
@@ -274,18 +274,19 @@ public sealed partial class CpuBrain
 
     // ── Super kick ───────────────────────────────────────────────────────────
 
-    private const float HalfBar = 0.5f;
+    /// <summary>Charge from which it does something: half in the version with the bar, the red flame in the main one.</summary>
+    private float UsefulBar => _super != null ? _super.UsefulAt : 1f;
 
     private float Bar => _superKick && _super != null ? _super.ChargeT : 0f;
 
     /// <summary>The bar is where it wants it. With the state about to end, half of it will do.</summary>
-    private bool BarReady => Bar >= (_wantsFull && _super.TimeLeft > 1f ? 1f : HalfBar);
+    private bool BarReady => Bar >= (_wantsFull && _super.TimeLeft > 1f ? 1f : UsefulBar);
 
     /// <summary>
     /// The super kick is charged by holding the button: it holds it while it
     /// goes about its business and lets go with a rival in front. The better it
     /// is with items, the more often it waits for the full bar, the one that
-    /// kills. From half a bar it runs slower, so escaping the bottom comes first.
+    /// kills. It runs slower while charging, so escaping the bottom comes first.
     /// </summary>
     private void ChargeSuperKick(in CpuSenses s)
     {
@@ -293,13 +294,13 @@ public sealed partial class CpuBrain
 
         if (_holdsKick && _super.Charging)
         {
-            if (s.Urgent && Bar >= HalfBar && !_pressKick) LetGo();
+            if (s.Urgent && Bar >= UsefulBar && !_pressKick) LetGo();
             return;
         }
 
         _holdsKick = false;
         // Not with too little time left to get to half, nor with something more pressing at hand.
-        if (_pressKick || _hot || s.Urgent || _inDanger || _super.TimeLeft < SuperKickState.ChargeSeconds * HalfBar + 0.3f) return;
+        if (_pressKick || _hot || s.Urgent || _inDanger || _super.TimeLeft < _super.UsefulSeconds + 0.3f) return;
         if (Now < _nextStrike) return;
         _holdsKick = true;
         _wantsFull = Random.value < 0.15f + 0.8f * Settings.itemSkill;

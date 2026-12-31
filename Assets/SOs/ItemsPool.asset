@@ -67,6 +67,18 @@ MonoBehaviour:
     bottomChance: 10
     middleChance: 15
     topChance: 15
+  - prefab: {fileID: 1000000000000000001, guid: 3369f06e54434193af5bd502ab7fbf2f,
+      type: 3}
+    chance: 0
+    bottomChance: 0
+    middleChance: 0
+    topChance: 0
+  - prefab: {fileID: 1000000000000000001, guid: 20280e289ec64525a1aec983f37593bc,
+      type: 3}
+    chance: 0
+    bottomChance: 0
+    middleChance: 0
+    topChance: 0
   - prefab: {fileID: 1000000000000000001, guid: fedc1c53f84c47d4a6602f187167d245,
       type: 3}
     chance: 4

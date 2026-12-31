@@ -139,6 +139,10 @@ public sealed class PlayerController : MonoBehaviour, IKickable
     private bool  _isGliding;
     private float _nextKickTime;
 
+    // Prototipo: colocar y patear recuerdan la pulsación un instante, como el salto (placeBufferTime, kickBufferTime).
+    private float _kickBufferedUntil  = float.NegativeInfinity;
+    private float _placeBufferedUntil = float.NegativeInfinity;
+
     /// <summary>
     /// When the last kick was pressed. The hitbox opens later, on an animation
     /// event (Anim_Kick, 0.083 s), so a kick can be "in the air" for a moment:
@@ -252,6 +256,23 @@ public sealed class PlayerController : MonoBehaviour, IKickable
         // The placement cooldown lives inside PlayerBlockHandler.IsAvailable and
         // must not be touched every frame, or the cooldown never applies.
         _blockHandler.IsInGame = isOnGame;
+
+        FireBufferedActions();
+    }
+
+    private void FireBufferedActions()
+    {
+        if (Time.time <= _kickBufferedUntil && Time.time >= _nextKickTime)
+        {
+            _kickBufferedUntil = float.NegativeInfinity;
+            if (!IsOnPause() && IsAlive && !IsMovementLocked) DoKick(false);
+        }
+
+        if (Time.time <= _placeBufferedUntil && _blockHandler.ReadyToPlace)
+        {
+            _placeBufferedUntil = float.NegativeInfinity;
+            HandlePlaceBlock();
+        }
     }
 
     private void TickFlapVFX()
@@ -331,12 +352,17 @@ public sealed class PlayerController : MonoBehaviour, IKickable
         // With the super kick, pressing starts the charge; the kick comes out on release.
         if (TryGetComponent(out SuperKickState charging) && charging.IsActive)
         {
+            if (charging.AutoCharge && (charging.Charging || Time.time < _nextKickTime)) return; // alternativa 2: ya está en marcha
             charging.StartCharge();
             return;
         }
 
         // GDD (patear): a minimum time between two kicks of the same chicken.
-        if (Time.time < _nextKickTime) return;
+        if (Time.time < _nextKickTime)
+        {
+            _kickBufferedUntil = Time.time + valuesSO.kickBufferTime;
+            return;
+        }
         DoKick(false);
     }
 
@@ -344,20 +370,28 @@ public sealed class PlayerController : MonoBehaviour, IKickable
     private void HandleKickReleased()
     {
         if (!TryGetComponent(out SuperKickState charging) || !charging.Charging) return;
-        int level = charging.ReleaseCharge();
-        if (IsOnPause() || !IsAlive || IsMovementLocked) return;
-        if (_inputHandler.KickReleasedByDisconnect) return; // the charge is lost, not kicked
-        // Quick taps still wait for the time between kicks, as without the item.
-        if (Time.time < _nextKickTime) return;
-        DoKick(level > 0);
+        if (charging.AutoCharge) return; // alternativa 2: soltar el botón no cambia nada
+        if (_inputHandler.KickReleasedByDisconnect) { charging.ReleaseCharge(); return; } // the charge is lost, not kicked
+        ThrowChargedKick(charging);
     }
 
-    private void DoKick(bool superKick)
+    /// <summary>The charge ends in a kick. Called on release, or by the state itself in alternative 2 (Falcon Punch).</summary>
+    public void ThrowChargedKick(SuperKickState charging)
+    {
+        int level = charging.ReleaseCharge();
+        if (IsOnPause() || !IsAlive || IsMovementLocked) return;
+        // Quick taps still wait for the time between kicks, as without the item.
+        if (Time.time < _nextKickTime) return;
+        DoKick(level > 0, punch: true);
+    }
+
+    private void DoKick(bool superKick, bool punch = false)
     {
         _nextKickTime = Time.time + valuesSO.kickCooldown;
         LastKickTime  = Time.time;
 
-        animController.PlayKick();
+        if (punch) animController.PlayPunch();
+        else animController.PlayKick();
 
         SimEvents.Raise(superKick ? SimEvent.PlayerSuperKicked : SimEvent.PlayerKicked, transform.position, this);
 
@@ -405,6 +439,11 @@ public sealed class PlayerController : MonoBehaviour, IKickable
         // (POW, teleport, throws).
         if (GameManager.instance != null && !GameManager.instance.IsRoundLive) return;
 
+        if (!_blockHandler.ReadyToPlace)
+        {
+            _placeBufferedUntil = Time.time + valuesSO.placeBufferTime;
+            return;
+        }
         _blockHandler.TryPlaceBlock();
     }
 

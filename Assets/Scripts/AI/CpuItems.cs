@@ -24,9 +24,9 @@ public static class CpuItems
 
     public enum DangerKind
     {
-        Blast,   // a bomb, or someone's hot potato, about to go off: get out of its reach
+        Blast,   // a bomb about to go off: get out of its reach
         Column,  // the anvil's lane: get out from under it
-        Goo,     // a mucous piece: do not touch it
+        Goo,     // a mucous piece or patch: do not touch it
         Kick,    // a rival charging a super kick: half a bar stuns, a full one kills
     }
 
@@ -64,14 +64,13 @@ public static class CpuItems
     public const float TireRadius = 0.95f;
 
     // How far from the source a chicken's centre has to be, with a little margin.
-    private const float BlastRadius   = 2.25f;  // the bomb's 2 (the potato's too), with a little margin
+    private const float BlastRadius   = 2.25f;  // the bomb's 2, with a little margin
     private const float BlastReach    = 3.3f;   // box around it that holds any chicken it could touch
     private const float AnvilHalfLane = 1.15f;
     private const float BarSeen       = 0.6f;   // past half, on its way to the red one: anyone would step back by now
     private const float KickHalfWidth = 3.4f;   // its reach (1.7) and as much again, to either side: it runs and turns in no time
     private const float KickBelow     = 1.7f;   // it hits those standing a bit lower…
     private const float KickAbove     = 0.9f;   // …hardly those higher up: one hop is enough
-    private const float PotatoSeconds = 1.8f;   // fuse left when whoever carries it is worth running from: its blast kills those around
 
     private static float _refreshedAt = float.NegativeInfinity;
     private static readonly RaycastHit2D[] Hits = new RaycastHit2D[8];
@@ -115,11 +114,7 @@ public static class CpuItems
             });
         }
 
-        foreach (PlayerController chicken in PlayerController.Active)
-        {
-            if (!chicken.IsAlive || !chicken.TryGetComponent(out HotPotatoState potato) || !potato.IsActive || potato.FuseRemaining > PotatoSeconds) continue;
-            AddBlast(potato, chicken, chicken.transform.position);
-        }
+        foreach (MocoPatch patch in MocoPatch.Active) AddGoo(patch, patch.Area.min, patch.Area.max);
 
         foreach (GameObject parent in pool.blockList)
         {
@@ -206,9 +201,14 @@ public static class CpuItems
         }
         if (min.x > max.x) return;
 
+        AddGoo(moco, min, max);
+    }
+
+    private static void AddGoo(Object source, Vector2 min, Vector2 max)
+    {
         // Half a chicken around it: standing on it or against it is touching it.
         min -= new Vector2(0.5f, 1.05f);
         max += new Vector2(0.5f, 1.15f);
-        Dangers.Add(new Danger { Kind = DangerKind.Goo, Source = moco, Area = new Rect(min, max - min) });
+        Dangers.Add(new Danger { Kind = DangerKind.Goo, Source = source, Area = new Rect(min, max - min) });
     }
 }
