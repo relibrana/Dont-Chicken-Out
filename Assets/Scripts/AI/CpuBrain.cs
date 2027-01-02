@@ -1771,6 +1771,7 @@ public sealed partial class CpuBrain : MonoBehaviour
 #if UNITY_EDITOR
     private void OnDrawGizmos()
     {
+        if (PlayersManager.IsSandbox) return; // Prototipo (sandbox): sin las rayas de a dónde va cada CPU
         if (!Application.isPlaying || _rb == null) return;
 
         Plan plan = _active.Valid ? _active : _pending;

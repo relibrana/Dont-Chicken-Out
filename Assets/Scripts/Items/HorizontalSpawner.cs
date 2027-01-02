@@ -55,7 +55,7 @@ public class HorizontalSpawner : MonoBehaviour
 
     private void Spawn()
     {
-        if (PlayersManager.IsSandbox) return; // Prototipo (sandbox): el huevo lo pone Sandbox
+        if (PlayersManager.IsDummySandbox) return; // Prototipo (sandbox): el huevo lo pone Sandbox
         if (GameManager.instance.playersPosX.Count == 0) return;
 
         int   randomPlayerIndex = Random.Range(0, GameManager.instance.playersPosX.Count);

@@ -181,7 +181,7 @@ public class CinemachineVerticalRig2D : MonoBehaviour
             return;
         }
 
-        if (!PlayersManager.IsSandbox) // Prototipo (sandbox): cámara fija
+        if (!PlayersManager.IsDummySandbox) // Prototipo (sandbox): cámara fija
         {
             UpdateMaxHeightFromPlayers();
             FollowUpOnly(MaxHeightReached);

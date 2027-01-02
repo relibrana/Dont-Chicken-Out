@@ -18,6 +18,6 @@ MonoBehaviour:
   - prefab: {fileID: 8559084241221279014, guid: 8e83006b931494924b971616f1e4bc55, type: 3}
     chance: 20
   - prefab: {fileID: 1974060792461469227, guid: 6a2887f2f9596e143af7bf36d5ccbbed, type: 3}
-    chance: 25
+    chance: 20
   - prefab: {fileID: 6534725237409436186, guid: 7f6cf830a7259402d862e91e0fed1873, type: 3}
-    chance: 45
+    chance: 50

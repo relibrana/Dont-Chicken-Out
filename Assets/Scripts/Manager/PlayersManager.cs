@@ -33,6 +33,9 @@ public class PlayersManager : MonoBehaviour
     /// <summary>Prototipo (sandbox): Play directo en el nivel, en el editor. Ver <see cref="Sandbox"/>.</summary>
     public static bool IsSandbox { get; private set; }
 
+    /// <summary>Prototipo (sandbox): la del muñeco quieto: cámara fija, sin listón y con huevo propio. La de 3 CPU juega normal.</summary>
+    public static bool IsDummySandbox { get; private set; }
+
     private void Awake()
     {
         // Leftover from the old in-arena join: if a PlayerInputManager is still
@@ -43,11 +46,12 @@ public class PlayersManager : MonoBehaviour
 
     private void Start()
     {
-        IsSandbox = false;
+        IsSandbox = IsDummySandbox = false;
 #if UNITY_EDITOR
         if (!MatchSetup.HasSeats && Keyboard.current != null)
         {
             IsSandbox = true;
+            IsDummySandbox = !Sandbox.WantsCpuMatch;
             SeatSandbox();
             StartCoroutine(StartMatchWhenVisible());
             return;
@@ -96,7 +100,7 @@ public class PlayersManager : MonoBehaviour
     }
 
 #if UNITY_EDITOR
-    /// <summary>Prototipo (sandbox): P1 con teclado y mando a la vez, y un muñeco quieto al centro.</summary>
+    /// <summary>Prototipo (sandbox): P1 con teclado y mando a la vez, y un muñeco quieto al centro o tres CPU de nivel 5.</summary>
     private void SeatSandbox()
     {
         Seat(Keyboard.current, "Keyboard1", 0);
@@ -105,7 +109,12 @@ public class PlayersManager : MonoBehaviour
             UnityEngine.InputSystem.Users.InputUser.PerformPairingWithDevice(pad, p1.user);
         p1.actions.bindingMask = null; // sin esto solo escucha el esquema del teclado
 
-        SeatCpu(1, 0);
+        if (IsDummySandbox)
+        {
+            SeatCpu(1, 0);
+            return;
+        }
+        for (int slot = 1; slot <= 3; slot++) SeatCpu(slot, 5);
     }
 #endif
 

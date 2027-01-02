@@ -18,7 +18,7 @@ Rama de prototipo de diseño de Mateo. No va a `main` tal cual: es un prototipo 
 
 ## Rama `design-2026-12-30` (desde `main` 84875d2)
 
-Todo va en un solo commit. Son arreglos de prototipo: valen como diagnóstico y como una solución posible, no como la final.
+Van dos tandas: `0ed80c3` (30 dic) y el reparto por fila con la partida contra CPU (2 ene, en el commit de este registro). Son arreglos de prototipo: valen como diagnóstico y como una solución posible, no como la final.
 
 ### Arte: placeholders hechos con IA
 
@@ -88,6 +88,30 @@ El código conserva el nombre `HotPotato`.
 - **El pollito atrapado queda cubierto por una masa** que pierde un pedazo por pulsación (`MocoStuckState`). Son 7 pulsaciones, igual que antes. El dibujo mide lo mismo que la zona que afecta, para que no engañe.
 - **Sin barra de vida:** ya lo dice el moco que queda.
 
+### Reparto por tercio de la cámara (en prueba, 2 ene)
+
+Solo cambian pesos; el sistema de tercios es el mismo. Cada columna suma 100.
+
+**Piezas, tercio superior** (`SOs/Blocks Pool/HardBlocks.asset`): Punto 45 → 50 y L/J 25 → 20. La O sigue en 20, la T en 10 y la I no sale. Los otros dos tercios no cambian.
+
+**Ítems** (`SOs/ItemsPool.asset`), antes → ahora:
+
+| Ítem | Abajo | Medio | Arriba |
+|---|---|---|---|
+| Doble salto | 20 | 15 → 0 | 0 |
+| Llanta | 15 → 10 | 10 → 15 | 5 → 10 |
+| Teleporte | 10 → 15 | 5 → 0 | 5 → 0 |
+| POW | 10 | 10 | 5 → 15 |
+| Moco | 5 | 5 → 20 | 20 → 25 |
+| Pollo gordo | 0 → 5 | 5 → 15 | 20 → 10 |
+| Bomba | 10 | 15 | 10 → 5 |
+| Súper patada | 5 | 15 | 5 → 0 |
+| Ovni | 10 → 5 | 15 → 5 | 15 → 25 |
+| Yunque | 15 | 5 | 15 → 10 |
+
+- **Intención:** abajo, ítems para remontar; al medio, para pelear; arriba, para complicarle la ventaja al primero.
+- **Por confirmar jugando:** si el que va primero llega de verdad al tercio superior. Leyendo el código de la cámara, parece quedarse casi siempre en el del medio.
+
 ### CPU
 
 - Se adaptó a la súper patada por etapas, dejó de huir de la papa caliente ajena y esquiva las manchas de moco (`CpuBrain`, `CpuBrain.Fight`, `CpuItems`). **No se probó en partida.**
@@ -99,12 +123,16 @@ El código conserva el nombre `HotPotato`.
 
 ### [SANDBOX] Área de pruebas — no copiar al juego
 
-Se activa con **Play directo en `Main_Level`**, solo en el editor. Entrando desde el Lobby no hace nada. Casi todo vive en `Manager/Sandbox.cs`; el resto depende de `PlayersManager.IsSandbox`.
+Se activa con **Play directo en `Main_Level`**, solo en el editor. Entrando desde el Lobby no hace nada. Casi todo vive en `Manager/Sandbox.cs`; el resto depende de `PlayersManager.IsSandbox` e `IsDummySandbox`.
 
 | Qué hace | Dónde |
 |---|---|
+| Por defecto: P1 contra 3 CPU de nivel 5, con cámara, listón y huevos normales, sin sumar rondas | `PlayersManager.SeatSandbox` |
+| Tools > Don't Chicken Out > Zona de pruebas contra 3 CPU: desmarcada, vuelve el muñeco. Lo de abajo solo vale con el muñeco | `Sandbox.WantsCpuMatch`, `PlayersManager.IsDummySandbox` |
+| Sin las rayas del plan de cada CPU (Gizmos), en las dos | `CpuBrain.OnDrawGizmos` |
 | P1 con teclado y mando a la vez, y un muñeco quieto al centro | `PlayersManager` (`Start`, `SeatSandbox`, `SeatCpu` con nivel 0) |
 | Un huevo siempre disponible; con 1–5 se elige el ítem (ovni, súper patada, alternativas 1 y 2, moco) | `Sandbox`, `ItemsPoolSO.GetWeightedPrefab`, `HorizontalSpawner` |
+| 6: el huevo cae sobre P1 y el ítem se sortea según su tercio | `Sandbox` |
 | G: el muñeco se vuelve gordo o normal | `Sandbox` |
 | Dos piezas colgadas y la tecla H, para probar el cabezazo (provisional) | `Sandbox` |
 | Nadie suma rondas ni sale el marcador, la cámara no sube y no hay listón | `GameManager`, `CinemachineVerticalRig2D`, `ProgressionManager` |

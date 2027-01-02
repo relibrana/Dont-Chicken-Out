@@ -3,8 +3,11 @@ using UnityEngine.InputSystem;
 
 /// <summary>
 /// Prototipo (sandbox): zona de pruebas al darle Play directo a un nivel en el editor. NO es comportamiento del juego.
-/// PlayersManager la monta: P1 (teclado y mando a la vez) + un muñeco quieto, sin rondas, sin listón y con la cámara fija.
+/// Hay dos, y se elige en Tools > Don't Chicken Out > Zona de pruebas contra 3 CPU, antes de darle Play. En ninguna se suman rondas.
+/// 1) Contra 3 CPU de nivel 5 (marcada): partida normal, con cámara, listón y huevos. Nada de esta clase actúa.
+/// 2) Con el muñeco (desmarcada). PlayersManager la monta: P1 (teclado y mando a la vez) + un muñeco quieto, sin listón y con la cámara fija.
 /// - Siempre hay un huevo abajo a la izquierda. Del 1 al 5 se elige qué da: papa caliente (el ovni), súper patada, sus alternativas 1 y 2, o moco.
+/// - Con 6 el huevo cae sobre P1 y el ítem se sortea según la fila en la que está, como en el juego; 6 otra vez lo vuelve a soltar.
 /// - El muñeco empieza normal; con G se vuelve gordo para siempre o se le quita.
 /// - Cabezazo: dos piezas cuadradas pegadas, a tres bloques del suelo, que vuelven al romperse. H lanza a P1 hacia
 ///   arriba, como un golpe. Provisional: quitar al terminar de probarlo.
@@ -23,6 +26,7 @@ public sealed class Sandbox : MonoBehaviour
     private MetalChickenPickup _fatPickup;
     private bool  _dummyFat;
     private float _nextRenew;
+    private float _eggBackAt; // sorteo por fila: cuándo cae el siguiente
 
     // Cabezazo: x del borde izquierdo de cada pieza (2 de ancho). FloorCollider de Main_Level acaba en -4.51.
     private static readonly Vector2[] PieceSpots = { new(3f, -4.51f + 3.5f), new(5f, -4.51f + 3.5f) };
@@ -30,10 +34,27 @@ public sealed class Sandbox : MonoBehaviour
     private readonly float[]       _pieceBackAt = new float[2];
     private PlayerController _p1;
 
+#if UNITY_EDITOR
+    private const string CpuMenu = "Tools/Don't Chicken Out/Zona de pruebas contra 3 CPU";
+
+    public static bool WantsCpuMatch => UnityEditor.EditorPrefs.GetBool(CpuMenu, true);
+
+    [UnityEditor.MenuItem(CpuMenu)]
+    private static void ToggleCpuMatch() => UnityEditor.EditorPrefs.SetBool(CpuMenu, !WantsCpuMatch);
+
+    [UnityEditor.MenuItem(CpuMenu, true)]
+    private static bool CheckCpuMatch()
+    {
+        UnityEditor.Menu.SetChecked(CpuMenu, WantsCpuMatch);
+        return true;
+    }
+#endif
+
     public void Setup(PlayerController dummy) => _dummy = dummy;
 
     private void Start()
     {
+        _p1 = PlayerInput.all[0].GetComponent<PlayerController>();
         foreach (ItemData item in GameManager.instance.poolManager.itemsPool.items)
             if (item?.prefab != null && item.prefab.TryGetComponent(out _fatPickup)) break;
         foreach (ItemData item in GameManager.instance.poolManager.itemsPool.items)
@@ -45,7 +66,6 @@ public sealed class Sandbox : MonoBehaviour
         }
         ForcedItem = _choices[1]; // con el que empieza
 
-        _p1 = PlayerInput.all[0].GetComponent<PlayerController>();
         GameObject square = GameManager.instance.poolManager.pooledBlocks
             .Find(b => b.pooledObjPrefab != null && b.pooledObjPrefab.name == "Block_Square").pooledObjPrefab;
         for (int i = 0; i < _pieces.Length; i++)
@@ -85,6 +105,14 @@ public sealed class Sandbox : MonoBehaviour
         for (int i = 0; Keyboard.current != null && i < _choices.Length; i++)
             if (Keyboard.current[Key.Digit1 + i].wasPressedThisFrame && _choices[i] != null) ForcedItem = _choices[i];
 
+        if (Keyboard.current != null && Keyboard.current.digit6Key.wasPressedThisFrame)
+        {
+            ForcedItem = null;
+            _eggBackAt = Time.time;
+            foreach (GameObject egg in GameManager.instance.poolManager.capsuleList)
+                if (egg != null) egg.SetActive(false);
+        }
+
         if (Keyboard.current != null && Keyboard.current.hKey.wasPressedThisFrame)
             _p1.AddImpulse(new Vector2(0f, 14f), isKick: true, resetSpeed: true); // 14 = kickForce.y de MateoSet1
 
@@ -106,13 +134,22 @@ public sealed class Sandbox : MonoBehaviour
 
         PoolingManager pool = GameManager.instance.poolManager;
         foreach (GameObject egg in pool.capsuleList)
-            if (egg != null && egg.activeSelf) return;
+            if (egg != null && egg.activeSelf) { _eggBackAt = Time.time + 3f; return; }
 
         Camera cam = Camera.main;
         if (cam == null) return;
         Vector3 c = cam.transform.position;
+        if (ForcedItem == null)
+        {
+            if (Time.time >= _eggBackAt)
+                pool.GetCapsule().transform.position = new Vector3(_p1.transform.position.x, c.y + cam.orthographicSize + 1f, 0f);
+            return;
+        }
         pool.GetCapsule().transform.position = new Vector3(c.x + EggOffset.x, c.y - cam.orthographicSize + EggOffset.y, 0f);
     }
 
-    private void OnGUI() => GUI.Label(new Rect(10f, 10f, 900f, 24f), $"Zona de pruebas · 1 ovni, 2 súper patada, 3 alternativa 1, 4 alternativa 2, 5 moco (ahora: {ChoiceNames[Mathf.Max(0, System.Array.IndexOf(_choices, ForcedItem))]}) · G: muñeco {(_dummyFat ? "gordo" : "normal")} · H: lánzate hacia arriba");
+    private void OnGUI()
+    {
+        GUI.Label(new Rect(10f, 10f, 900f, 24f), $"Zona de pruebas · 1 ovni, 2 súper patada, 3 alternativa 1, 4 alternativa 2, 5 moco, 6 según la fila (ahora: {(ForcedItem == null ? "según la fila" : ChoiceNames[Mathf.Max(0, System.Array.IndexOf(_choices, ForcedItem))])}) · G: muñeco {(_dummyFat ? "gordo" : "normal")} · H: lánzate hacia arriba");
+    }
 }
